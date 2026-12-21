@@ -1,10 +1,7 @@
-# 👨‍💻 My Portfolio
+# Hashem Wannous
 
-> A modern, responsive, and dynamic portfolio built with the React.js, to showcase my experience in web development, projects, skills, and journey.
+Portfolio for Hashem Wannous, Software Engineer and Full-Stack Developer in Damascus.
 
-![Portfolio Preview](https://via.placeholder.com/800x400?text=Portfolio+Screenshot+Here) <!-- Replace with actual screenshot or GIF -->
-
-🔗 **Live Demo**: [https://ashamethedestroyer.dev](https://ashamethedestroyer.dev)
-📧 **Contact**: hashem.wannous@gmail.com
-💼 **LinkedIn**: [linkedin.com/in/ashamethedestroyer](https://linkedin.com/in/ashamethedestroyer)
-🐙 **GitHub**: [github.com/ashamethedestroyer](https://github.com/ashamethedestroyer)
+Contact: hashem.wannous@gmail.com
+LinkedIn: https://www.linkedin.com/in/ashamethedestroyer/
+GitHub: https://github.com/AshameTheDestroyer
