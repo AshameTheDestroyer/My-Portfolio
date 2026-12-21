@@ -1,18 +1,16 @@
 import { type FC } from "react";
-import { Home } from "./pages/Home";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "./contexts/ThemeProvider";
-import { CursorEffects } from "./components/CursorEffects";
+import { Home } from "./pages/Home";
+import { NotFound } from "./pages/NotFound";
 
 import "./global.css";
 
 export const Main: FC = () => {
-    return (
-        <ThemeProvider>
-            <Home />
-            <CursorEffects />
-        </ThemeProvider>
-    );
+    const path = window.location.pathname;
+    const known = path === "/" || path === "/index.html";
+
+    return <ThemeProvider>{known ? <Home /> : <NotFound />}</ThemeProvider>;
 };
 
 const w = window as unknown as {

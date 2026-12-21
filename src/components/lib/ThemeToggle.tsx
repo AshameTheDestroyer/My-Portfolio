@@ -1,29 +1,15 @@
-import { type FC, useRef } from "react";
-import { MoonIcon, SunIcon } from "lucide-react";
-import { useTheme } from "../../contexts/ThemeProvider";
+import { type FC } from "react";
+import { useTheme } from "../../contexts/theme-context";
 
-export type ThemeToggleProps = {
-    id?: string;
-    className?: string;
-};
-
-export const ThemeToggle: FC<ThemeToggleProps> = ({ id, className }) => {
+export const ThemeToggle: FC = () => {
     const { isDarkTheme, setTheme } = useTheme();
-    const buttonReference = useRef<HTMLButtonElement>(null);
-
     return (
         <button
-            id={id}
-            ref={buttonReference}
-            className={className}
-            onClick={(_e) =>
-                setTheme(
-                    isDarkTheme ? "light" : "dark",
-                    buttonReference.current?.getBoundingClientRect()
-                )
-            }
+            type="button"
+            className="theme-btn"
+            onClick={() => setTheme(isDarkTheme ? "light" : "dark")}
         >
-            {isDarkTheme ? <SunIcon /> : <MoonIcon />}
+            {isDarkTheme ? "Switch to light theme" : "Switch to dark theme"}
         </button>
     );
 };
