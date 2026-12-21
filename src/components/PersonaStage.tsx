@@ -1,21 +1,43 @@
 import { useEffect, useRef, useState, type FC } from "react";
 import { useReducedMotion } from "../hooks/useReducedMotion";
+import type { ClayStageHandle } from "../scene/mountClayStage";
 
 const LOOK_LIMIT = 12;
 const DRAG_LIMIT = 80;
+const FIGURE_ALT =
+    "Clay figurine of Hashem Wannous holding a laptop, with a backpack, a MATH book, and a paint palette.";
+
+function detectWebGL() {
+    try {
+        const probe = document.createElement("canvas");
+        return Boolean(
+            probe.getContext("webgl2") ?? probe.getContext("webgl")
+        );
+    } catch {
+        return false;
+    }
+}
 
 export const PersonaStage: FC = () => {
     const reduced = useReducedMotion();
     const stageRef = useRef<HTMLDivElement>(null);
-    const figureRef = useRef<HTMLDivElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const clayRef = useRef<ClayStageHandle | null>(null);
     const [paused, setPaused] = useState(false);
     const [inView, setInView] = useState(true);
     const [entered, setEntered] = useState(reduced);
+    const [webglOk, setWebglOk] = useState(false);
+    const [modelReady, setModelReady] = useState(false);
     const dragYaw = useRef(0);
     const look = useRef({ x: 0, y: 0 });
     const dragging = useRef(false);
     const dragStart = useRef({ x: 0, yaw: 0 });
     const frame = useRef(0);
+    const showModel = !reduced && webglOk;
+
+    useEffect(() => {
+        setWebglOk(detectWebGL());
+    }, []);
 
     useEffect(() => {
         if (reduced || entered) return;
@@ -35,35 +57,74 @@ export const PersonaStage: FC = () => {
     }, []);
 
     useEffect(() => {
-        const figure = figureRef.current;
-        if (figure == null) return;
-
-        const apply = (idle: number) => {
-            const yaw = dragYaw.current + look.current.x + idle;
-            const pitch = look.current.y;
-            figure.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg)`;
-        };
-
-        if (reduced) {
-            figure.style.transform = "none";
+        if (!showModel) {
+            setModelReady(false);
             return;
         }
+        const canvas = canvasRef.current;
+        if (canvas == null) return;
+
+        let cancelled = false;
+        let handle: ClayStageHandle | null = null;
+
+        const onLost = (event: Event) => {
+            event.preventDefault();
+            setWebglOk(false);
+            setModelReady(false);
+        };
+        canvas.addEventListener("webglcontextlost", onLost);
+
+        void import("../scene/mountClayStage")
+            .then((module) => module.mountClayStage(canvas))
+            .then((mounted) => {
+                if (cancelled) {
+                    mounted.dispose();
+                    return;
+                }
+                handle = mounted;
+                clayRef.current = handle;
+                setModelReady(true);
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setWebglOk(false);
+                    setModelReady(false);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+            canvas.removeEventListener("webglcontextlost", onLost);
+            handle?.dispose();
+            clayRef.current = null;
+            setModelReady(false);
+        };
+    }, [showModel]);
+
+    useEffect(() => {
+        if (reduced || !modelReady) return;
 
         const tick = (time: number) => {
             const idle =
                 paused || !inView || dragging.current
                     ? 0
                     : Math.sin(time / 1400) * 1.6;
-            apply(idle);
+            const yaw = -10 + dragYaw.current + look.current.x + idle;
+            const pitch = 4 + look.current.y;
+            const clay = clayRef.current;
+            if (clay != null) {
+                clay.setOrientation(yaw, pitch);
+                clay.tick(time, idle !== 0);
+            }
             frame.current = requestAnimationFrame(tick);
         };
 
         frame.current = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(frame.current);
-    }, [reduced, paused, inView]);
+    }, [reduced, paused, inView, modelReady]);
 
     const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-        if (reduced) return;
+        if (reduced || !modelReady) return;
         const bounds = event.currentTarget.getBoundingClientRect();
         const nx = (event.clientX - bounds.left) / bounds.width - 0.5;
         const ny = (event.clientY - bounds.top) / bounds.height - 0.5;
@@ -81,7 +142,7 @@ export const PersonaStage: FC = () => {
     };
 
     const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-        if (reduced) return;
+        if (reduced || !modelReady) return;
         if (event.pointerType === "mouse" && event.button !== 0) return;
         dragging.current = true;
         dragStart.current = { x: event.clientX, yaw: dragYaw.current };
@@ -106,7 +167,7 @@ export const PersonaStage: FC = () => {
             </a>
             <div
                 className={`persona-scene${entered ? " is-entered" : ""}${
-                    reduced ? " is-still" : ""
+                    reduced || !showModel ? " is-still" : ""
                 }`}
                 onPointerMove={onPointerMove}
                 onPointerDown={onPointerDown}
@@ -114,17 +175,24 @@ export const PersonaStage: FC = () => {
                 onPointerCancel={endDrag}
                 onPointerLeave={onPointerLeave}
             >
-                <div className="persona-figure" ref={figureRef}>
-                    <img
-                        src="/artifacts/persona-figurine.jpg"
-                        alt="Clay figurine of Hashem Wannous holding a laptop, with a backpack, a MATH book, and a paint palette."
-                        width={768}
-                        height={1024}
+                {showModel && (
+                    <canvas
+                        ref={canvasRef}
+                        className={`persona-canvas${modelReady ? " is-ready" : ""}`}
+                        role="img"
+                        aria-label={FIGURE_ALT}
                     />
-                </div>
+                )}
+                <img
+                    className={`persona-photo${showModel && modelReady ? " is-hidden" : ""}`}
+                    src="/artifacts/persona-figurine.jpg"
+                    alt={FIGURE_ALT}
+                    width={768}
+                    height={1024}
+                />
                 <div className="persona-shadow" aria-hidden="true" />
             </div>
-            {!reduced && (
+            {!reduced && showModel && (
                 <button
                     type="button"
                     className="figure-pause"
