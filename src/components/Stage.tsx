@@ -146,7 +146,10 @@ export const Stage: FC = () => {
                         className="stage-canvas"
                         camera={{ position: [0.42, 0.42, 4.15], fov: 32 }}
                         gl={{ antialias: true, alpha: true }}
-                        onCreated={() => setReady(true)}
+                        onCreated={({ gl }) => {
+                            gl.setClearColor(0x000000, 0);
+                            setReady(true);
+                        }}
                         onPointerMove={(event) => {
                             if (dragStart.current) return;
                             const rect = event.currentTarget.getBoundingClientRect();
@@ -156,15 +159,14 @@ export const Stage: FC = () => {
                         }}
                         onPointerLeave={() => setPointer((current) => ({ ...current, active: false }))}
                     >
-                        <color attach="background" args={["#e7d3b0"]} />
                         <ambientLight intensity={0.62} />
                         <directionalLight position={[-2.4, 3.2, 2.2]} intensity={1.45} color="#ffe6c4" />
                         <directionalLight position={[2.2, 1.4, 1.2]} intensity={0.38} color="#fff6ea" />
                         <Suspense fallback={null}>
-                            <Bounds fit clip margin={1.12}>
+                            <Bounds fit clip margin={1.08}>
                                 <Figurine paused={paused} pointer={pointer} drag={drag} onReady={() => setReady(true)} />
                             </Bounds>
-                            <ContactShadows position={[0.2, 0.01, 0]} opacity={0.38} scale={8} blur={2.4} far={3} />
+                            <ContactShadows position={[0.2, 0.01, 0]} opacity={0.22} scale={6} blur={2.8} far={2.4} />
                         </Suspense>
                     </Canvas>
                 </div>
@@ -180,18 +182,18 @@ export const Stage: FC = () => {
                     onError={() => setFailed(true)}
                 />
             )}
-            <div className="stage-note">
-                <p className="caption">
-                    {reducedMotion || failed
-                        ? "Still render of the clay figurine."
-                        : "Clay figurine, modeled from the studio photograph. Drag or use arrow keys to turn it."}
-                </p>
-                {!showStill && !showPhoto && !reducedMotion && (
-                    <button type="button" className="pause-btn" onClick={() => setPaused((value) => !value)}>
+            {!showStill && !showPhoto && !reducedMotion && (
+                <div className="stage-note">
+                    <button
+                        type="button"
+                        className="pause-btn"
+                        aria-pressed={paused}
+                        onClick={() => setPaused((value) => !value)}
+                    >
                         {paused ? "Play figure motion" : "Pause figure motion"}
                     </button>
-                )}
-            </div>
+                </div>
+            )}
         </div>
     );
 };
