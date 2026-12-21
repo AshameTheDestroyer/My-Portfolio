@@ -1,121 +1,53 @@
-import { flushSync } from "react-dom";
-import {
-    useState,
-    useEffect,
-    useContext,
-    createContext,
-    type PropsWithChildren,
-} from "react";
+import { useEffect, useMemo, useState, type PropsWithChildren } from "react";
+import { ThemeProviderContext, type Theme, type ThemeProviderState } from "./theme-context";
 
-export type Theme = "dark" | "light" | "system";
+function systemPrefersDark() {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
 
-export type ThemeProviderProps = PropsWithChildren<{
-    storageKey?: string;
-    defaultTheme?: Theme;
-}>;
-
-export type ThemeProviderState = {
-    theme: Theme;
-    isDarkTheme: boolean;
-    setTheme: (theme: Theme, buttonRect?: DOMRect) => void;
-};
-
-const initialState: ThemeProviderState = {
-    theme: "system",
-    isDarkTheme:
-        typeof window != "undefined"
-            ? window.matchMedia("(prefers-color-scheme: dark)").matches
-            : false,
-    setTheme: () => null,
-};
-
-const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
+function applyTheme(theme: Theme) {
+    const root = document.documentElement;
+    const dark = theme === "dark" || (theme === "system" && systemPrefersDark());
+    root.classList.toggle("dark", dark);
+    root.classList.toggle("light", !dark);
+}
 
 export function ThemeProvider({
     children,
     storageKey = "theme",
-    defaultTheme = "system",
-    ...props
-}: ThemeProviderProps) {
-    const [theme, setTheme] = useState<Theme>(
-        () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
+    defaultTheme = "light",
+}: PropsWithChildren<{ storageKey?: string; defaultTheme?: Theme }>) {
+    const [theme, setThemeState] = useState<Theme>(() => {
+        const stored = localStorage.getItem(storageKey) as Theme | null;
+        return stored ?? defaultTheme;
+    });
+    const [systemDark, setSystemDark] = useState(() =>
+        typeof window === "undefined" ? false : systemPrefersDark(),
     );
 
     useEffect(() => {
-        const root = window.document.documentElement;
+        applyTheme(theme);
+    }, [theme, systemDark]);
 
-        root.classList.remove("light", "dark");
+    useEffect(() => {
+        const media = window.matchMedia("(prefers-color-scheme: dark)");
+        const onChange = () => setSystemDark(media.matches);
+        media.addEventListener("change", onChange);
+        return () => media.removeEventListener("change", onChange);
+    }, []);
 
-        if (theme == "system") {
-            const systemTheme = window.matchMedia(
-                "(prefers-color-scheme: dark)"
-            ).matches
-                ? "dark"
-                : "light";
-
-            root.classList.add(systemTheme);
-            return;
-        }
-
-        root.classList.add(theme);
-    }, [theme]);
-
-    const value = {
-        theme,
-        isDarkTheme:
-            theme == "dark" ||
-            (theme == "system" &&
-                typeof window != "undefined" &&
-                window.matchMedia("(prefers-color-scheme: dark)").matches),
-        setTheme: (theme: Theme, buttonRect?: DOMRect) => {
-            localStorage.setItem(storageKey, theme);
-            document
-                .startViewTransition(() => flushSync(() => setTheme(theme)))
-                .ready.then(() => {
-                    const { top, left, width, height } = buttonRect ?? {
-                        top: window.innerHeight / 2,
-                        left: window.innerWidth / 2,
-                        width: 0,
-                        height: 0,
-                    };
-
-                    document.documentElement.animate(
-                        {
-                            clipPath: [
-                                `circle(0px at ${left + width / 2}px ${
-                                    top + height / 2
-                                }px)`,
-                                `circle(${Math.hypot(
-                                    Math.max(left, window.innerWidth - left),
-                                    Math.max(top, window.innerHeight - top)
-                                )}px at ${left + width / 2}px ${
-                                    top + height / 2
-                                }px)`,
-                            ],
-                        },
-                        {
-                            duration: 500,
-                            easing: "ease-in-out",
-                            pseudoElement: "::view-transition-new(root)",
-                        }
-                    );
-                });
-        },
-    };
-
-    return (
-        <ThemeProviderContext.Provider {...props} value={value}>
-            {children}
-        </ThemeProviderContext.Provider>
+    const value = useMemo<ThemeProviderState>(
+        () => ({
+            theme,
+            isDarkTheme: theme === "dark" || (theme === "system" && systemDark),
+            setTheme: (next) => {
+                localStorage.setItem(storageKey, next);
+                setThemeState(next);
+                applyTheme(next);
+            },
+        }),
+        [theme, systemDark, storageKey],
     );
+
+    return <ThemeProviderContext.Provider value={value}>{children}</ThemeProviderContext.Provider>;
 }
-
-export const useTheme = () => {
-    const context = useContext(ThemeProviderContext);
-
-    if (context == undefined) {
-        throw new Error("useTheme must be used within a ThemeProvider");
-    }
-
-    return context;
-};
