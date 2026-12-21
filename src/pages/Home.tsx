@@ -40,39 +40,43 @@ export const Home: FC = () => {
             <Header />
             <main id="main">
                 <section id="home" className="wrap hero">
-                    <div>
-                        <p className="kicker">
-                            <a href={LINKS.location}>Damascus, Syria</a>
-                        </p>
-                        <h1>Hashem Wannous</h1>
-                        <p className="role">Software Engineer and Full-Stack Developer</p>
-                        <p className="lede">
-                            Full-stack development with the MERN stack, 3+ years building scalable,
-                            responsive web applications with React.js, Next.js, Node.js, Express.js,
-                            and MongoDB, and proficiency in TypeScript and Material-UI. Currently
-                            Software Engineer Team Lead at the{" "}
-                            <a href={LINKS.ministryLinkedin}>Syrian Ministry of Administrative Development</a>
-                            , Jun 2026 to Present.
-                        </p>
-                        <div className="hero-actions">
-                            <a className="btn btn-primary" href="#projects">
-                                Projects
-                            </a>
-                            <a className="btn btn-ghost" href="#experience">
-                                Experience
-                            </a>
-                            <a className="btn btn-ghost" href="#contact">
-                                Contact
-                            </a>
-                            <a className="btn btn-ghost" href={LINKS.github}>
-                                GitHub
-                            </a>
-                            <a className="btn btn-ghost" href={LINKS.linkedin}>
-                                LinkedIn
-                            </a>
+                    <div className="hero-copy">
+                        <div className="hero-intro">
+                            <p className="kicker">
+                                <a href={LINKS.location}>Damascus, Syria</a>
+                            </p>
+                            <h1>Hashem Wannous</h1>
+                            <p className="role">Software Engineer and Full-Stack Developer</p>
                         </div>
-                        <div className="hero-rule" aria-hidden="true">
-                            <span className="plinth" />
+                        <div className="hero-rest">
+                            <p className="lede">
+                                Full-stack development with the MERN stack, 3+ years building scalable,
+                                responsive web applications with React.js, Next.js, Node.js, Express.js,
+                                and MongoDB, and proficiency in TypeScript and Material-UI. Currently
+                                Software Engineer Team Lead at the{" "}
+                                <a href={LINKS.ministryLinkedin}>Syrian Ministry of Administrative Development</a>
+                                , Jun 2026 to Present.
+                            </p>
+                            <div className="hero-actions">
+                                <a className="btn btn-primary" href="#projects">
+                                    Projects
+                                </a>
+                                <a className="btn btn-ghost" href="#experience">
+                                    Experience
+                                </a>
+                                <a className="btn btn-ghost" href="#contact">
+                                    Contact
+                                </a>
+                                <a className="btn btn-ghost" href={LINKS.github}>
+                                    GitHub
+                                </a>
+                                <a className="btn btn-ghost" href={LINKS.linkedin}>
+                                    LinkedIn
+                                </a>
+                            </div>
+                            <div className="hero-rule" aria-hidden="true">
+                                <span className="plinth" />
+                            </div>
                         </div>
                     </div>
                     <Stage />
