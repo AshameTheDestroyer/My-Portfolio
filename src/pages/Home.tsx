@@ -2,17 +2,7 @@ import { useEffect, useState, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
-import { PersonaStage } from "../components/PersonaStage";
-import {
-    certificates,
-    education,
-    experience,
-    languages,
-    links,
-    projects,
-    skillGroups,
-    summary,
-} from "../data/resume";
+import { certificates, education, experience, languages, links, projects, skillGroups, summary } from "../data/resume";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 
 const INITIAL_CERTIFICATES = 5;
@@ -42,20 +32,16 @@ export const Home: FC = () => {
                     }
                 });
             },
-            { threshold: 0.15 }
+            { threshold: 0.15 },
         );
         headings.forEach((heading) => observer.observe(heading));
         return () => {
             observer.disconnect();
-            headings.forEach((heading) =>
-                heading.classList.remove("will-arrive", "is-arrived")
-            );
+            headings.forEach((heading) => heading.classList.remove("will-arrive", "is-arrived"));
         };
     }, [reduced]);
 
-    const visibleCertificates = showAllCertificates
-        ? certificates
-        : certificates.slice(0, INITIAL_CERTIFICATES);
+    const visibleCertificates = showAllCertificates ? certificates : certificates.slice(0, INITIAL_CERTIFICATES);
 
     return (
         <>
@@ -77,14 +63,10 @@ export const Home: FC = () => {
                         <ExternalLink href={links.github} destination="github.com/AshameTheDestroyer">
                             GitHub
                         </ExternalLink>
-                        <ExternalLink
-                            href={links.linkedin}
-                            destination="linkedin.com/in/ashamethedestroyer"
-                        >
+                        <ExternalLink href={links.linkedin} destination="linkedin.com/in/ashamethedestroyer">
                             LinkedIn
                         </ExternalLink>
                     </p>
-                    <PersonaStage />
                 </section>
 
                 <section id="about" className="section" aria-labelledby="about-heading">
@@ -100,11 +82,7 @@ export const Home: FC = () => {
                     </ul>
                 </section>
 
-                <section
-                    id="experience"
-                    className="section"
-                    aria-labelledby="experience-heading"
-                >
+                <section id="experience" className="section" aria-labelledby="experience-heading">
                     <h2 id="experience-heading" data-arrive>
                         Experience
                     </h2>
@@ -113,10 +91,7 @@ export const Home: FC = () => {
                             <li key={job.employer} className="plate">
                                 <h3>
                                     {job.employerHref ? (
-                                        <ExternalLink
-                                            href={job.employerHref}
-                                            destination="LinkedIn company page"
-                                        >
+                                        <ExternalLink href={job.employerHref} destination="LinkedIn company page">
                                             {job.employer}
                                         </ExternalLink>
                                     ) : (
@@ -146,17 +121,8 @@ export const Home: FC = () => {
                     </h2>
                     <div className="project-list">
                         {projects.map((project) => (
-                            <article
-                                key={project.name}
-                                className={`plate project-plate${
-                                    project.mathware ? " mathware-plate" : ""
-                                }`}
-                            >
-                                {project.mathware ? (
-                                    <h3 className="mathware-label">{project.name}</h3>
-                                ) : (
-                                    <h3>{project.name}</h3>
-                                )}
+                            <article key={project.name} className={`plate project-plate${project.mathware ? " mathware-plate" : ""}`}>
+                                {project.mathware ? <h3 className="mathware-label">{project.name}</h3> : <h3>{project.name}</h3>}
                                 {project.stack && <p className="meta stack">{project.stack}</p>}
                                 <ul>
                                     {project.bullets.map((bullet) => (
@@ -164,10 +130,7 @@ export const Home: FC = () => {
                                     ))}
                                 </ul>
                                 <p>
-                                    <ExternalLink
-                                        href={project.href}
-                                        destination={project.destination}
-                                    >
+                                    <ExternalLink href={project.href} destination={project.destination}>
                                         {project.name}
                                     </ExternalLink>
                                 </p>
@@ -190,11 +153,7 @@ export const Home: FC = () => {
                     </dl>
                 </section>
 
-                <section
-                    id="education"
-                    className="section"
-                    aria-labelledby="education-heading"
-                >
+                <section id="education" className="section" aria-labelledby="education-heading">
                     <h2 id="education-heading" data-arrive>
                         Education
                     </h2>
@@ -203,10 +162,7 @@ export const Home: FC = () => {
                             <li key={item.school} className="plate">
                                 <h3>{item.degree}</h3>
                                 <p>
-                                    <ExternalLink
-                                        href={item.schoolHref}
-                                        destination={item.destination}
-                                    >
+                                    <ExternalLink href={item.schoolHref} destination={item.destination}>
                                         {item.school}
                                     </ExternalLink>
                                 </p>
@@ -218,11 +174,7 @@ export const Home: FC = () => {
                     </ul>
                 </section>
 
-                <section
-                    id="certificates"
-                    className="section"
-                    aria-labelledby="certificates-heading"
-                >
+                <section id="certificates" className="section" aria-labelledby="certificates-heading">
                     <h2 id="certificates-heading" data-arrive>
                         Certificates
                     </h2>
@@ -235,17 +187,11 @@ export const Home: FC = () => {
                             </li>
                         ))}
                     </ul>
-                    {!showAllCertificates &&
-                        certificates.length > INITIAL_CERTIFICATES && (
-                            <button
-                                type="button"
-                                className="disclosure"
-                                aria-expanded={showAllCertificates}
-                                onClick={() => setShowAllCertificates(true)}
-                            >
-                                Show all certificates
-                            </button>
-                        )}
+                    {!showAllCertificates && certificates.length > INITIAL_CERTIFICATES && (
+                        <button type="button" className="disclosure" aria-expanded={showAllCertificates} onClick={() => setShowAllCertificates(true)}>
+                            Show all certificates
+                        </button>
+                    )}
                 </section>
 
                 <section id="contact" className="section" aria-labelledby="contact-heading">
@@ -257,18 +203,12 @@ export const Home: FC = () => {
                             <a href={links.email}>Email hashem.wannous@gmail.com</a>
                         </li>
                         <li>
-                            <ExternalLink
-                                href={links.github}
-                                destination="github.com/AshameTheDestroyer"
-                            >
+                            <ExternalLink href={links.github} destination="github.com/AshameTheDestroyer">
                                 GitHub
                             </ExternalLink>
                         </li>
                         <li>
-                            <ExternalLink
-                                href={links.linkedin}
-                                destination="linkedin.com/in/ashamethedestroyer"
-                            >
+                            <ExternalLink href={links.linkedin} destination="linkedin.com/in/ashamethedestroyer">
                                 LinkedIn
                             </ExternalLink>
                         </li>
