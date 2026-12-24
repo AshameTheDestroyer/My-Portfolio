@@ -110,8 +110,7 @@ a:hover {
     border: 0;
 }
 
-.skip-link,
-.skip-figure {
+.skip-link {
     position: absolute;
     left: 0.75rem;
     top: 0.75rem;
@@ -123,32 +122,8 @@ a:hover {
     transform: translateY(-160%);
 }
 
-.skip-link:focus,
-.skip-figure:focus {
+.skip-link:focus {
     transform: none;
-}
-
-.skip-figure {
-    position: relative;
-    left: auto;
-    top: auto;
-    display: inline-flex;
-    align-items: center;
-    margin-bottom: 0.75rem;
-    transform: none;
-    clip: rect(0, 0, 0, 0);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    padding: 0;
-}
-
-.skip-figure:focus {
-    clip: auto;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    padding: 0.7rem 0.9rem;
 }
 
 .site-header {
@@ -217,7 +192,6 @@ a:hover {
 .menu-button,
 .theme-toggle,
 .disclosure,
-.figure-pause,
 .opening-actions a {
     display: inline-flex;
     align-items: center;
@@ -240,8 +214,7 @@ a:hover {
 
 .menu-button,
 .theme-toggle,
-.disclosure,
-.figure-pause {
+.disclosure {
     border: 0;
     background: var(--plate);
     color: var(--ink);
@@ -326,67 +299,6 @@ main {
     color: var(--secondary);
     font-size: 0.92em;
     overflow-wrap: break-word;
-}
-
-.persona-stage {
-    position: relative;
-    justify-self: center;
-    width: min(100%, 32rem);
-}
-
-.persona-scene {
-    position: relative;
-    touch-action: pan-y;
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 500ms ease, transform 500ms ease;
-}
-
-.persona-scene.is-entered,
-.persona-scene.is-still {
-    opacity: 1;
-    transform: none;
-}
-
-.persona-canvas,
-.persona-photo {
-    display: block;
-    width: 100%;
-    height: 320px;
-    margin: 0 auto;
-    object-fit: contain;
-    background: transparent;
-}
-
-.persona-canvas {
-    position: absolute;
-    inset: 0 0 1.4rem;
-    width: 100%;
-    height: calc(100% - 1.4rem);
-    aspect-ratio: auto;
-    opacity: 0;
-    cursor: grab;
-}
-
-.persona-canvas.is-ready {
-    opacity: 1;
-}
-
-.persona-photo.is-hidden {
-    visibility: hidden;
-}
-
-.persona-shadow {
-    width: 62%;
-    height: 1.35rem;
-    margin: -0.35rem auto 0;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgb(28 22 18 / 0.42), transparent 72%);
-    filter: blur(1px);
-}
-
-:root:not(.dark) .persona-photo {
-    mix-blend-mode: multiply;
 }
 
 .section-head {
@@ -506,10 +418,6 @@ main {
     }
 }
 
-.figure-pause {
-    margin-top: 0.75rem;
-}
-
 .plate {
     background: var(--plate);
     padding: 1rem 1.05rem 0.4rem;
@@ -621,11 +529,6 @@ main {
 }
 
 @media (min-width: 768px) {
-    .persona-canvas,
-    .persona-photo {
-        height: 540px;
-    }
-
     .certificate-list li,
     .certificate-plate {
         grid-template-columns: auto 1fr auto auto;
@@ -650,26 +553,17 @@ main {
     }
 }
 
-@media (min-width: 960px) {
-    .opening {
-        grid-template-columns: minmax(0, 1fr) min(32rem, 46%);
-        align-items: center;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
     }
 
     body,
-    .persona-scene,
     .project-plate,
     [data-arrive] {
         transition: none;
     }
 
-    .persona-scene,
     [data-arrive] {
         opacity: 1;
         transform: none;
