@@ -48,9 +48,10 @@ export type ExperienceRole = {
     to?: string;
     /** Name on the timeline. */
     label: string;
-    /** File in public/images/experience: a square-ish picture with a transparent background. */
+    /** File in public/images/experience: a portrait clay figurine with a transparent background. */
     image: string;
     imageAlt: string;
+    pose: "lead" | "engineer" | "ai" | "unifi" | "freelance";
     bullets: string[];
 };
 
@@ -72,8 +73,9 @@ export const experience: ExperienceItem[] = [
                 dates: "Jun 2026 – Present",
                 from: "2026-06",
                 label: "Team Lead",
-                image: "lead.webp",
-                imageAlt: "Clay model of a team lead at a task board with two teammates",
+                image: "01-experience-ministry-team-lead.png",
+                imageAlt: "Clay figurine of Hashem as Software Engineer Team Lead, pointing while holding a clipboard",
+                pose: "lead",
                 bullets: [
                     "Led and supervised junior developers, assigning and reviewing tasks on Jira and overseeing their execution.",
                     "Reviewed tens of merge requests on GitLab, providing feedback to maintain code quality and consistency.",
@@ -87,8 +89,9 @@ export const experience: ExperienceItem[] = [
                 from: "2025-12",
                 to: "2026-05",
                 label: "Ministry",
-                image: "engineer.webp",
-                imageAlt: "Clay model of a dashboard window with a chart and a form button being placed",
+                image: "02-experience-ministry-software-engineer.png",
+                imageAlt: "Clay figurine of Hashem as Software Engineer, tapping a tablet that shows a bar chart",
+                pose: "engineer",
                 bullets: [
                     "Engineered responsive Front-End architectures using Next.js, React.js and TypeScript, with libraries such as Material-UI and Zod, focused on performance and cross-browser compatibility for government websites.",
                     "Developed the ministry's public-facing website with SEO best practices and CMS integration, and built an administrative dashboard with role-based access control and state management for internal operations.",
@@ -109,8 +112,9 @@ export const experience: ExperienceItem[] = [
                 from: "2025-10",
                 to: "2026-02",
                 label: "Subul",
-                image: "ai.webp",
-                imageAlt: "Clay model of a network of nodes growing out of a computer chip",
+                image: "03-experience-subul-ai-software-engineer.png",
+                imageAlt: "Clay figurine of Hashem as AI Software Engineer, holding a molecular network model",
+                pose: "ai",
                 bullets: [
                     "Built AI-powered developer tools using LangChain, LangGraph and Retrieval-Augmented Generation (RAG) systems.",
                     "Developed a policy-aware code refactoring system that improves source code quality while complying with organization-specific governance rules.",
@@ -131,8 +135,9 @@ export const experience: ExperienceItem[] = [
                 from: "2024-05",
                 to: "2025-10",
                 label: "Unifi Solutions",
-                image: "frontend.webp",
-                imageAlt: "Clay model of interface parts stacked like toys: a toggle, a slider, a checkbox and a button",
+                image: "04-experience-unifi-frontend-developer.png",
+                imageAlt: "Clay figurine of Hashem as Front-End Developer, walking with a tile marked by a check",
+                pose: "unifi",
                 bullets: [
                     "Built 15+ reusable UI components with React.js, Next.js, TypeScript, Material-UI and Tailwind CSS for web, desktop and CMS projects, improving consistency and cutting UI development time by ~25%.",
                     "Collaborated with cross-functional teams in agile sprints to deliver 16+ features, using clear communication to reduce scope misunderstandings and rework.",
@@ -152,8 +157,9 @@ export const experience: ExperienceItem[] = [
                 from: "2023-09",
                 to: "2024-02",
                 label: "Freelance",
-                image: "freelance.webp",
-                imageAlt: "Clay model of a laptop with code, a cactus and a mug",
+                image: "05-experience-freelance-fullstack-developer.png",
+                imageAlt: "Clay figurine of Hashem as Full-Stack Developer, sitting with a laptop and a mug",
+                pose: "freelance",
                 bullets: [
                     "Built a Full-Stack web app with React.js, TypeScript, Node.js and Express.js, delivering a responsive interface that improved user task completion by an estimated 20–30% over the initial prototype.",
                     "Developed 10+ reusable UI components with Material-UI and SASS, reducing duplicate code and speeding up future feature work by ~25%.",

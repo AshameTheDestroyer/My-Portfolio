@@ -1,5 +1,6 @@
 import { useRef, useState, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
+import { Figurine } from "../components/Figurine";
 import { certificates, education, languages, skillGroups, summary } from "../data/resume";
 import { useScene } from "../hooks/useScene";
 import { asset } from "../lib";
@@ -16,12 +17,10 @@ export const About: FC = () => {
             <div className="about" ref={ref}>
                 <div className="wrap about-grid">
                     <div className="about-character">
-                        <img
-                            src={asset("images/character/laptop.webp")}
-                            width={630}
-                            height={1325}
-                            alt="Clay figurine of Hashem standing with his laptop open"
-                            loading="lazy"
+                        <Figurine
+                            src={asset("images/character/06-about-skills.png")}
+                            alt="Clay figurine of Hashem standing with a laptop, for About and Skills"
+                            pose="about"
                         />
                     </div>
                     <div className="about-copy">
