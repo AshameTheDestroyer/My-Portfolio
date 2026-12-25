@@ -588,164 +588,9 @@ main:focus {
 }
 
 .job-picture {
-    display: grid;
-    place-items: end center;
-    width: auto;
-    height: auto;
-    background: none;
-}
-
-.figurine {
-    --tilt-x: 0deg;
-    --tilt-y: 0deg;
-    position: relative;
-    isolation: isolate;
-    background: none;
-    aspect-ratio: 864 / 1152;
-}
-
-.figurine-idle {
-    display: grid;
-    place-items: end center;
-    width: 100%;
-    height: 100%;
-    transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-    transform-origin: 50% 100%;
-    transform-style: preserve-3d;
-    transition: transform 180ms ease-out;
-    will-change: transform;
-}
-
-.figurine img {
     display: block;
-    width: auto;
-    max-width: 100%;
-    height: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    background: none;
-    pointer-events: none;
-    user-select: none;
-}
-
-.figurine:not(.is-still) img {
-    transform-origin: 50% 100%;
-    animation: figurine-idle 4.6s ease-in-out infinite;
-}
-
-.figurine-lead:not(.is-still) img {
-    animation-name: figurine-lead;
-    animation-duration: 5.2s;
-}
-
-.figurine-engineer:not(.is-still) img {
-    animation-name: figurine-engineer;
-    animation-duration: 4.4s;
-}
-
-.figurine-ai:not(.is-still) img {
-    animation-name: figurine-ai;
-    animation-duration: 5s;
-}
-
-.figurine-unifi:not(.is-still) img {
-    animation-name: figurine-unifi;
-    animation-duration: 3.8s;
-}
-
-.figurine-freelance:not(.is-still) img {
-    animation-name: figurine-freelance;
-    animation-duration: 5.6s;
-}
-
-.figurine-about:not(.is-still) img {
-    animation-name: figurine-about;
-    animation-duration: 5.4s;
-}
-
-.figurine-contact:not(.is-still) img {
-    animation-name: figurine-contact;
-    animation-duration: 3.6s;
-}
-
-@keyframes figurine-idle {
-    0%,
-    100% {
-        transform: translateY(0) rotate(-0.45deg);
-    }
-    50% {
-        transform: translateY(-0.35rem) rotate(0.45deg);
-    }
-}
-
-@keyframes figurine-lead {
-    0%,
-    100% {
-        transform: translateY(0) rotate(-0.7deg);
-    }
-    50% {
-        transform: translateY(-0.28rem) rotate(0.35deg);
-    }
-}
-
-@keyframes figurine-engineer {
-    0%,
-    100% {
-        transform: translateY(0) rotate(0.3deg);
-    }
-    50% {
-        transform: translateY(-0.22rem) rotate(-0.4deg);
-    }
-}
-
-@keyframes figurine-ai {
-    0%,
-    100% {
-        transform: translateY(0) scale(1);
-    }
-    50% {
-        transform: translateY(-0.3rem) scale(1.012);
-    }
-}
-
-@keyframes figurine-unifi {
-    0%,
-    100% {
-        transform: translateY(0) rotate(-0.35deg);
-    }
-    50% {
-        transform: translateY(-0.42rem) rotate(0.55deg);
-    }
-}
-
-@keyframes figurine-freelance {
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-0.18rem);
-    }
-}
-
-@keyframes figurine-about {
-    0%,
-    100% {
-        transform: translateY(0) rotate(-0.4deg);
-    }
-    50% {
-        transform: translateY(-0.32rem) rotate(0.5deg);
-    }
-}
-
-@keyframes figurine-contact {
-    0%,
-    100% {
-        transform: translateY(0) rotate(-1.1deg);
-    }
-    50% {
-        transform: translateY(-0.2rem) rotate(1.4deg);
-    }
+    width: 100%;
+    height: auto;
 }
 
 .jobs-pinned {
@@ -765,18 +610,15 @@ main:focus {
 
 .jobs-pinned ol {
     position: relative;
-    min-height: 0;
-    height: 100%;
 }
 
 .jobs-pinned .stage > ol > li {
     position: absolute;
     inset: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    align-items: end;
-    gap: clamp(1.5rem, 4vw, 4.5rem);
-    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 6rem);
     pointer-events: none;
 }
 
@@ -798,30 +640,9 @@ main:focus {
 
 .jobs-pinned .job-picture {
     justify-self: center;
-    align-self: end;
-    box-sizing: border-box;
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: calc(100svh - var(--header-h) - 13.35rem);
-    aspect-ratio: auto;
-    transform: translateY(calc(var(--offset) * 1.6rem)) rotate(calc(var(--offset) * 2.4deg));
-    transform-origin: 50% 100%;
-    opacity: calc(1 - var(--distance) * 1.15);
+    width: min(100%, 72vh);
+    transform: translateY(calc(var(--offset) * 88vh)) rotate(calc(var(--offset) * 16deg)) scale(calc(1 - var(--distance) * 0.25));
     will-change: transform;
-}
-
-.jobs-pinned .job-picture .figurine-idle,
-.jobs-pinned .job-picture img {
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: calc(100svh - var(--header-h) - 13.35rem);
-    object-fit: contain;
-}
-
-.jobs-pinned .job-copy {
-    align-self: center;
 }
 
 .timeline {
@@ -896,28 +717,17 @@ main:focus {
 .jobs-listed ol > li {
     --enter: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 0.35rem;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+.jobs-listed ol > li:nth-child(even) .job-picture {
+    order: 1;
 }
 
 .jobs-listed .job-picture {
-    width: min(100%, 18rem);
-    height: auto;
-    aspect-ratio: 864 / 1152;
-    transform: translateY(calc((1 - min(1, var(--enter) * 1.9)) * 1.4rem)) rotate(calc((1 - min(1, var(--enter) * 1.9)) * -2.2deg));
-    transform-origin: 50% 100%;
-}
-
-.jobs-listed .job-picture .figurine-idle,
-.jobs-listed .job-picture img {
-    width: 100%;
-    height: auto;
-}
-
-.jobs-listed .job-copy {
-    justify-self: stretch;
-    width: 100%;
+    transform: translateY(calc((1 - min(1, var(--enter) * 1.9)) * 5rem)) rotate(calc((1 - min(1, var(--enter) * 1.9)) * -12deg));
 }
 
 .jobs-listed summary {
@@ -956,34 +766,21 @@ main:focus {
     height: calc(100vh - var(--header-h));
     height: calc(100svh - var(--header-h));
     padding-bottom: 2rem;
-    overflow: visible;
-    background: none;
+    background: radial-gradient(closest-side, #0a4a41 0%, transparent 100%) 50% 55% / 100% 88% no-repeat;
 }
 
-.about-character .figurine {
-    width: min(100%, calc(min(82svh, 46rem, 100svh - var(--header-h) - 2.5rem) * 864 / 1152));
-    height: auto;
-    max-width: 100%;
-    max-height: min(82svh, 46rem, calc(100svh - var(--header-h) - 2.5rem));
-    transform: translateX(calc((1 - var(--enter)) * -18%)) rotate(calc((1 - var(--enter)) * -2.4deg));
-    transform-origin: 50% 100%;
+.about-character img {
+    width: auto;
+    max-width: none;
+    height: min(82vh, 46rem);
+    transform: translateX(calc((1 - var(--enter)) * -70%));
     will-change: transform;
-}
-
-.about-character .figurine-idle,
-.about-character .figurine img {
-    width: 100%;
-    height: auto;
 }
 
 .about-copy {
     display: grid;
     gap: 5rem;
     padding-block: 5rem 6rem;
-}
-
-.skills-character {
-    display: none;
 }
 
 .about-copy section,
@@ -1111,19 +908,11 @@ main:focus {
 .contact-character {
     align-self: end;
     justify-self: end;
-    width: min(100%, calc(min(78svh, 38rem) * 864 / 1152));
+    width: min(118%, 34rem);
+    max-width: none;
     height: auto;
-    max-width: 100%;
-    background: none;
-    transform: translateY(calc((1 - var(--enter)) * 12%)) rotate(calc((1 - var(--enter)) * 2.2deg));
-    transform-origin: 50% 100%;
+    transform: translateY(calc((1 - var(--enter)) * 60%));
     will-change: transform;
-}
-
-.contact-character .figurine-idle,
-.contact-character img {
-    width: 100%;
-    height: auto;
 }
 
 /* Signature */
@@ -1237,12 +1026,6 @@ main:focus {
 
     .jobs-pinned .job-copy {
         gap: 0.7rem;
-    }
-
-    .jobs-pinned .job-picture,
-    .jobs-pinned .job-picture .figurine-idle,
-    .jobs-pinned .job-picture img {
-        max-height: calc(100svh - var(--header-h) - 11.15rem);
     }
 
     .jobs-pinned h3 {
@@ -1368,31 +1151,8 @@ main:focus {
         padding: 2.5rem 0 0;
     }
 
-    .about-character .figurine,
-    .skills-character .figurine {
-        width: min(100%, calc(min(58svh, 28rem) * 864 / 1152));
-        height: auto;
-        max-height: min(58svh, 28rem);
-        transform: none;
-    }
-
-    #about {
-        scroll-margin-top: calc(var(--header-h) + min(58vh, 28rem) + 2.5rem);
-    }
-
-    .skills-character {
-        display: grid;
-        place-items: end center;
-        padding: 0.5rem 0 1.25rem;
-    }
-
-    .skills-character .figurine {
-        width: min(100%, calc(min(42svh, 18rem) * 864 / 1152));
-        max-height: min(42svh, 18rem);
-    }
-
-    #skills {
-        scroll-margin-top: 0.75rem;
+    .about-character img {
+        height: 58vh;
     }
 
     .about-copy {
@@ -1404,29 +1164,13 @@ main:focus {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .contact {
-        padding-bottom: 1.25rem;
-    }
-
-    .contact-grid {
-        min-height: calc(100svh - var(--header-h));
-        align-content: start;
-        gap: 1.25rem;
-    }
-
     .contact-copy {
-        padding-block: clamp(2.6rem, 7svh, 4.5rem) 0.35rem;
+        padding-block: 7rem 0;
     }
 
     .contact-character {
         justify-self: center;
-        align-self: end;
-        width: min(100%, 13.5rem, calc(min(34svh, 16.5rem) * 864 / 1152));
-        height: auto;
-        max-width: min(100%, 13.5rem);
-        max-height: min(34svh, 16.5rem);
-        margin-block: 0.35rem 0.5rem;
-        transform: none;
+        width: min(100%, 24rem);
     }
 }
 
@@ -1436,25 +1180,13 @@ main:focus {
         gap: 0.25rem;
     }
 
-    .jobs-listed .job-picture {
-        width: min(86%, 16rem);
-        margin-inline: auto;
-    }
-}
-
-@media (max-height: 479px) {
-    .jobs-listed .job-picture {
-        width: auto;
-        height: min(46svh, 11.5rem);
-        max-width: min(70%, 12rem);
-        margin-inline: auto;
+    .jobs-listed ol > li:nth-child(even) .job-picture {
+        order: 0;
     }
 
-    .jobs-listed .job-picture .figurine-idle,
-    .jobs-listed .job-picture img {
-        width: auto;
-        height: 100%;
-        max-height: 100%;
+    .jobs-listed .job-picture {
+        width: 86%;
+        margin-inline: auto;
     }
 }
 
@@ -1470,23 +1202,4 @@ main:focus {
         animation: none !important;
     }
 
-    .figurine-idle,
-    .job-picture,
-    .about-character .figurine,
-    .contact-character {
-        transform: none !important;
-    }
-}
-
-@media (max-height: 479px) {
-    .figurine:not(.is-still) img {
-        animation: none;
-    }
-
-    .figurine-idle,
-    .job-picture,
-    .about-character .figurine,
-    .contact-character {
-        transform: none;
-    }
 }

@@ -15,7 +15,7 @@ npm run build
 | All text, links, projects, jobs | `src/data/resume.ts` |
 | Colours | the `:root` block at the top of `src/global.css` |
 | Project pictures | `public/images/projects/`, 5:3, about 1280 x 768 |
-| Job figurines | `public/images/experience/`, portrait PNG with a transparent background, 864 x 1152 |
+| Job models | `public/images/experience/`, transparent background, about 1000 x 920 |
 | Character | `public/images/character/`, transparent background |
 | Signature | `public/images/signature.webp`, with its pen strokes in `src/data/signature.ts` |
 
