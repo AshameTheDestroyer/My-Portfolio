@@ -10,6 +10,8 @@
         "preview": "vite preview"
     },
     "dependencies": {
+        "@fontsource-variable/source-sans-3": "^5.3.2",
+        "@fontsource/el-messiri": "^5.3.1",
         "@tailwindcss/vite": "^4.1.17",
         "autoprefixer": "^10.4.22",
         "lucide-react": "^0.555.0",
