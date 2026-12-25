@@ -1,4 +1,4 @@
-import { useRef, useState, type FC } from "react";
+import { useEffect, useRef, useState, type FC, type RefObject } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { Figurine } from "../components/Figurine";
 import { certificates, education, languages, skillGroups, summary } from "../data/resume";
@@ -7,9 +7,53 @@ import { asset } from "../lib";
 
 const INITIAL_CERTIFICATES = 5;
 
+/** Fade the sticky about figure as its sheet leaves, so a sliced body or pedestal does not sit above Education. */
+const useAboutLeave = (ref: RefObject<HTMLDivElement | null>) => {
+    useEffect(() => {
+        const about = ref.current;
+        if (about == null) return;
+        const figure = about.querySelector<HTMLElement>(".about-character");
+        if (figure == null) return;
+
+        const stacked = window.matchMedia("(max-width: 820px)");
+        let frame = 0;
+
+        const apply = () => {
+            frame = 0;
+            if (stacked.matches) {
+                figure.style.removeProperty("opacity");
+                return;
+            }
+            const bottom = about.getBoundingClientRect().bottom;
+            const start = window.innerHeight * 0.84;
+            const end = window.innerHeight * 0.66;
+            const opacity = Math.max(0, Math.min(1, (bottom - end) / Math.max(start - end, 1)));
+            figure.style.opacity = opacity.toFixed(3);
+        };
+
+        const schedule = () => {
+            if (frame !== 0) return;
+            frame = requestAnimationFrame(apply);
+        };
+
+        apply();
+        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule);
+        stacked.addEventListener("change", schedule);
+        return () => {
+            if (frame !== 0) cancelAnimationFrame(frame);
+            window.removeEventListener("scroll", schedule);
+            window.removeEventListener("resize", schedule);
+            stacked.removeEventListener("change", schedule);
+            figure.style.removeProperty("opacity");
+        };
+    }, [ref]);
+};
+
 export const About: FC = () => {
     const ref = useRef<HTMLDivElement>(null);
     useScene(ref);
+    useAboutLeave(ref);
     const [showAll, setShowAll] = useState(false);
 
     return (
