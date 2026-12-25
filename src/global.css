@@ -1142,18 +1142,19 @@ main:focus {
     padding: calc(var(--header-h) + 1.5rem) var(--gutter) 1.75rem;
 }
 
-.signature svg {
+.signature .mark {
     width: min(100%, 44rem);
     height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.signature mask path {
-    fill: none;
-    stroke: #fff;
-    stroke-width: 46;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1 1.2;
+.signature canvas {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    aspect-ratio: 910 / 830;
 }
 
 .signature p {
