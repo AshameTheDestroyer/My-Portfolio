@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState, type FC } from "react";
 import { navItems } from "../data/resume";
-import { ThemeToggle } from "./lib/ThemeToggle";
 
 export const Header: FC = () => {
     const [menuOpen, setMenuOpen] = useState(false);
@@ -25,7 +24,7 @@ export const Header: FC = () => {
                 header.clientWidth -
                 parseFloat(styles.paddingLeft) -
                 parseFloat(styles.paddingRight);
-            const needed = row.scrollWidth + 176;
+            const needed = row.scrollWidth + 260;
             const nextCompact = needed > available;
             setCompact(nextCompact);
             if (!nextCompact) setMenuOpen(false);
@@ -56,7 +55,7 @@ export const Header: FC = () => {
         const updateCurrent = () => {
             const headerBottom =
                 document.querySelector("header")?.getBoundingClientRect().bottom ?? 72;
-            const offset = headerBottom + 210;
+            const offset = headerBottom + window.innerHeight * 0.35;
             const hashId = window.location.hash.replace("#", "");
             const hashHeading = hashId
                 ? document.getElementById(`${hashId}-heading`)
@@ -143,8 +142,7 @@ export const Header: FC = () => {
     return (
         <header className="site-header" ref={headerRef}>
             <a className="brand" href="#home">
-                <span aria-hidden="true">HW</span>
-                <span className="visually-hidden">Hashem Wannous, home</span>
+                Hashem Wannous<span className="visually-hidden">, home</span>
             </a>
 
             <nav className="site-nav" aria-label="Primary">
@@ -204,8 +202,6 @@ export const Header: FC = () => {
                     </>
                 )}
             </nav>
-
-            <ThemeToggle />
         </header>
     );
 };

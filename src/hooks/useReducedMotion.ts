@@ -1,18 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMediaQuery } from "./useMediaQuery";
 
-export function useReducedMotion() {
-    const [reduced, setReduced] = useState(() =>
-        typeof window === "undefined"
-            ? false
-            : window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
-
-    useEffect(() => {
-        const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-        const onChange = () => setReduced(media.matches);
-        media.addEventListener("change", onChange);
-        return () => media.removeEventListener("change", onChange);
-    }, []);
-
-    return reduced;
-}
+/** Also true on very low screens (a phone on its side), where a pinned scene would not fit. */
+export const useReducedMotion = () => useMediaQuery("(prefers-reduced-motion: reduce), (max-height: 479px)");

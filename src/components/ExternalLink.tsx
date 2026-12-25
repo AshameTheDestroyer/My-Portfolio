@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import type { AnchorHTMLAttributes, FC, ReactNode } from "react";
 
 type ExternalLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
@@ -6,29 +7,10 @@ type ExternalLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
     children: ReactNode;
 };
 
-export const ExternalLink: FC<ExternalLinkProps> = ({
-    href,
-    destination,
-    children,
-    className,
-    ...props
-}) => {
-    const external = href.startsWith("http");
-
-    return (
-        <a
-            href={href}
-            className={className}
-            {...(external
-                ? { target: "_blank", rel: "noreferrer noopener" }
-                : {})}
-            {...props}
-        >
-            {children}
-            <span className="link-destination"> ({destination})</span>
-            {external && (
-                <span className="visually-hidden"> (opens in a new tab)</span>
-            )}
-        </a>
-    );
-};
+export const ExternalLink: FC<ExternalLinkProps> = ({ href, destination, children, ...props }) => (
+    <a href={href} target="_blank" rel="noreferrer noopener" title={destination} {...props}>
+        {children}
+        <ArrowUpRight className="icon" aria-hidden="true" />
+        <span className="visually-hidden"> ({destination}, opens in a new tab)</span>
+    </a>
+);
