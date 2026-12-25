@@ -22,9 +22,9 @@ export const links = {
 
 export const navItems = [
     { id: "home", label: "Home" },
-    { id: "about", label: "About" },
-    { id: "experience", label: "Experience" },
     { id: "projects", label: "Projects" },
+    { id: "experience", label: "Experience" },
+    { id: "about", label: "About" },
     { id: "skills", label: "Skills" },
     { id: "education", label: "Education" },
     { id: "certificates", label: "Certificates" },
@@ -43,6 +43,14 @@ export const languages = [
 export type ExperienceRole = {
     title: string;
     dates: string;
+    /** First and last month, for the timeline. No `to` means the job is current. */
+    from: string;
+    to?: string;
+    /** Name on the timeline. */
+    label: string;
+    /** File in public/images/experience: a square-ish picture with a transparent background. */
+    image: string;
+    imageAlt: string;
     bullets: string[];
 };
 
@@ -62,6 +70,10 @@ export const experience: ExperienceItem[] = [
             {
                 title: "Software Engineer Team Lead",
                 dates: "Jun 2026 – Present",
+                from: "2026-06",
+                label: "Team Lead",
+                image: "lead.webp",
+                imageAlt: "Clay model of a team lead at a task board with two teammates",
                 bullets: [
                     "Led and supervised junior developers, assigning and reviewing tasks on Jira and overseeing their execution.",
                     "Reviewed tens of merge requests on GitLab, providing feedback to maintain code quality and consistency.",
@@ -72,6 +84,11 @@ export const experience: ExperienceItem[] = [
             {
                 title: "Software Engineer",
                 dates: "Dec 2025 – May 2026",
+                from: "2025-12",
+                to: "2026-05",
+                label: "Ministry",
+                image: "engineer.webp",
+                imageAlt: "Clay model of a dashboard window with a chart and a form button being placed",
                 bullets: [
                     "Engineered responsive Front-End architectures using Next.js, React.js and TypeScript, with libraries such as Material-UI and Zod, focused on performance and cross-browser compatibility for government websites.",
                     "Developed the ministry's public-facing website with SEO best practices and CMS integration, and built an administrative dashboard with role-based access control and state management for internal operations.",
@@ -89,6 +106,11 @@ export const experience: ExperienceItem[] = [
             {
                 title: "AI Software Engineer (Internship)",
                 dates: "Oct 2025 – Feb 2026",
+                from: "2025-10",
+                to: "2026-02",
+                label: "Subul",
+                image: "ai.webp",
+                imageAlt: "Clay model of a network of nodes growing out of a computer chip",
                 bullets: [
                     "Built AI-powered developer tools using LangChain, LangGraph and Retrieval-Augmented Generation (RAG) systems.",
                     "Developed a policy-aware code refactoring system that improves source code quality while complying with organization-specific governance rules.",
@@ -106,6 +128,11 @@ export const experience: ExperienceItem[] = [
             {
                 title: "Front-End Developer",
                 dates: "May 2024 – Oct 2025",
+                from: "2024-05",
+                to: "2025-10",
+                label: "Unifi Solutions",
+                image: "frontend.webp",
+                imageAlt: "Clay model of interface parts stacked like toys: a toggle, a slider, a checkbox and a button",
                 bullets: [
                     "Built 15+ reusable UI components with React.js, Next.js, TypeScript, Material-UI and Tailwind CSS for web, desktop and CMS projects, improving consistency and cutting UI development time by ~25%.",
                     "Collaborated with cross-functional teams in agile sprints to deliver 16+ features, using clear communication to reduce scope misunderstandings and rework.",
@@ -122,6 +149,11 @@ export const experience: ExperienceItem[] = [
             {
                 title: "Full-Stack Developer (Freelance)",
                 dates: "Sep 2023 – Feb 2024",
+                from: "2023-09",
+                to: "2024-02",
+                label: "Freelance",
+                image: "freelance.webp",
+                imageAlt: "Clay model of a laptop with code, a cactus and a mug",
                 bullets: [
                     "Built a Full-Stack web app with React.js, TypeScript, Node.js and Express.js, delivering a responsive interface that improved user task completion by an estimated 20–30% over the initial prototype.",
                     "Developed 10+ reusable UI components with Material-UI and SASS, reducing duplicate code and speeding up future feature work by ~25%.",
@@ -135,6 +167,13 @@ export const experience: ExperienceItem[] = [
 
 export type ProjectItem = {
     name: string;
+    /** Short name, set large beside the picture. */
+    title: string;
+    /** One sentence for the scroll scene. The full bullets open under "Details". */
+    short: string;
+    /** File in public/images/projects. Replace the file to swap the picture (5:3). */
+    image: string;
+    imageAlt: string;
     href: string;
     destination: string;
     stack?: string;
@@ -146,6 +185,10 @@ export type ProjectItem = {
 export const projects: ProjectItem[] = [
     {
         name: "Syrian Ministry of Administrative Development Official Website",
+        title: "Ministry of Administrative Development",
+        short: "The ministry's official website, with a private CMS dashboard and the form builder behind its recruitment portal.",
+        image: "ministry.webp",
+        imageAlt: "Clay model of a civic building beside an application form with ticked boxes",
         href: links.ministrySite,
         destination: "moad.gov.sy",
         stack: "Next.js, Material-UI, Zod",
@@ -158,6 +201,10 @@ export const projects: ProjectItem[] = [
     },
     {
         name: "Bunat - Syrian Official Governmental Volunteering Platform",
+        title: "Bunat",
+        short: "Syria's official volunteering platform, connecting volunteers with government and institutional opportunities.",
+        image: "bunat.webp",
+        imageAlt: "Clay model of volunteers stacking blocks together, topped with a heart",
         href: links.bunat,
         destination: "bunat.moad.gov.sy",
         stack: "Next.js, Material-UI, Zod",
@@ -170,6 +217,10 @@ export const projects: ProjectItem[] = [
     },
     {
         name: "Mathware – Engineers' Mathematical Guide",
+        title: "Mathware",
+        short: "A graduation project that helps engineering students master core mathematics, with an AI assistant and structured learning paths.",
+        image: "mathware.webp",
+        imageAlt: "Clay model of a book with a golden pi, a sigma and geometric solids",
         href: links.mathware,
         destination: "github.com/AshameTheDestroyer/Engineers-Mathematical-Guide",
         stack: "MERN Stack, MathJax, OpenAI API, PWA",
@@ -183,6 +234,10 @@ export const projects: ProjectItem[] = [
     },
     {
         name: "Skill Sight (AI-Powered Hiring Assessment Platform)",
+        title: "Skill Sight",
+        short: "A hiring platform where HR teams build assessments and an AI service helps score the candidates.",
+        image: "skill-sight.webp",
+        imageAlt: "Clay model of three candidate cards under a golden magnifying glass",
         href: links.skillSight,
         destination: "github.com/AshameTheDestroyer/Skill-Sight",
         stack: "Python, FastAPI, React.js, TypeScript",
@@ -195,6 +250,10 @@ export const projects: ProjectItem[] = [
     },
     {
         name: "Wellness Vet Clinic",
+        title: "Wellness Vet Clinic",
+        short: "Core modules of a veterinary clinic management website, including appointment scheduling.",
+        image: "wellness.webp",
+        imageAlt: "Clay model of a paw print, a bone, a capsule and a green cross",
         href: links.wellness,
         destination: "github.com/AshameTheDestroyer/Wellness-Vet-Clinic",
         stack: "React.js, TypeScript, SASS/SCSS",
@@ -204,6 +263,10 @@ export const projects: ProjectItem[] = [
     },
     {
         name: "Solitaire",
+        title: "Solitaire",
+        short: "A complete Solitaire game, later ported from the web to the desktop with Electron.js.",
+        image: "solitaire.webp",
+        imageAlt: "Clay model of a fan of playing cards",
         href: links.solitaire,
         destination: "github.com/AshameTheDestroyer/Solitaire",
         stack: "Electron.js",
@@ -213,6 +276,10 @@ export const projects: ProjectItem[] = [
     },
     {
         name: "Chess",
+        title: "Chess",
+        short: "A fully playable Chess game with custom themes, rule toggles and move hints.",
+        image: "chess.webp",
+        imageAlt: "Clay model of a golden king among pawns on a chess board",
         href: links.chess,
         destination: "github.com/AshameTheDestroyer/Chess",
         stack: "React.js, Redux Toolkit",
@@ -222,6 +289,10 @@ export const projects: ProjectItem[] = [
     },
     {
         name: "Sudoku",
+        title: "Sudoku",
+        short: "A Sudoku game with puzzle generation, hints and a backtracking solver, in plain JavaScript.",
+        image: "sudoku.webp",
+        imageAlt: "Clay model of a Sudoku board with one golden tile",
         href: links.sudoku,
         destination: "github.com/AshameTheDestroyer/Sudoku",
         stack: "HTML, CSS, JavaScript",
