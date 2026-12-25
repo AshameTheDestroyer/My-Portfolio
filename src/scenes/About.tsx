@@ -25,10 +25,14 @@ const useAboutLeave = (ref: RefObject<HTMLDivElement | null>) => {
                 return;
             }
             const bottom = about.getBoundingClientRect().bottom;
-            const start = window.innerHeight * 0.84;
-            const end = window.innerHeight * 0.66;
-            const opacity = Math.max(0, Math.min(1, (bottom - end) / Math.max(start - end, 1)));
-            figure.style.opacity = opacity.toFixed(3);
+            const start = window.innerHeight * 0.88;
+            const end = window.innerHeight * 0.78;
+            const sheet = Math.max(0, Math.min(1, (bottom - end) / Math.max(start - end, 1)));
+            const img = figure.querySelector("img");
+            const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+            const imgTop = img?.getBoundingClientRect().top ?? header;
+            const fromHead = Math.max(0, Math.min(1, (imgTop - (header - 52)) / 32));
+            figure.style.opacity = Math.min(sheet, fromHead).toFixed(3);
         };
 
         const schedule = () => {
