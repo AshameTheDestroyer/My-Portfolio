@@ -904,8 +904,15 @@ main:focus {
 .jobs-listed .job-picture {
     width: min(100%, 18rem);
     height: auto;
+    aspect-ratio: 864 / 1152;
     transform: translateY(calc((1 - min(1, var(--enter) * 1.9)) * 1.4rem)) rotate(calc((1 - min(1, var(--enter) * 1.9)) * -2.2deg));
     transform-origin: 50% 100%;
+}
+
+.jobs-listed .job-picture .figurine-idle,
+.jobs-listed .job-picture img {
+    width: 100%;
+    height: auto;
 }
 
 .jobs-listed .job-copy {
@@ -949,17 +956,24 @@ main:focus {
     height: calc(100vh - var(--header-h));
     height: calc(100svh - var(--header-h));
     padding-bottom: 2rem;
-    overflow: clip;
+    overflow: visible;
     background: none;
 }
 
 .about-character .figurine {
-    width: auto;
-    height: min(82vh, 46rem);
+    width: min(100%, calc(min(82svh, 46rem, 100svh - var(--header-h) - 2.5rem) * 864 / 1152));
+    height: auto;
     max-width: 100%;
+    max-height: min(82svh, 46rem, calc(100svh - var(--header-h) - 2.5rem));
     transform: translateX(calc((1 - var(--enter)) * -18%)) rotate(calc((1 - var(--enter)) * -2.4deg));
     transform-origin: 50% 100%;
     will-change: transform;
+}
+
+.about-character .figurine-idle,
+.about-character .figurine img {
+    width: 100%;
+    height: auto;
 }
 
 .about-copy {
@@ -1093,13 +1107,19 @@ main:focus {
 .contact-character {
     align-self: end;
     justify-self: end;
-    width: auto;
-    height: min(78vh, 38rem);
+    width: min(100%, calc(min(78svh, 38rem) * 864 / 1152));
+    height: auto;
     max-width: 100%;
     background: none;
     transform: translateY(calc((1 - var(--enter)) * 12%)) rotate(calc((1 - var(--enter)) * 2.2deg));
     transform-origin: 50% 100%;
     will-change: transform;
+}
+
+.contact-character .figurine-idle,
+.contact-character img {
+    width: 100%;
+    height: auto;
 }
 
 /* Signature */
@@ -1345,7 +1365,9 @@ main:focus {
     }
 
     .about-character .figurine {
-        height: min(58vh, 28rem);
+        width: min(100%, calc(min(58svh, 28rem) * 864 / 1152));
+        height: auto;
+        max-height: min(58svh, 28rem);
         transform: none;
     }
 
@@ -1368,8 +1390,8 @@ main:focus {
 
     .contact-character {
         justify-self: center;
-        width: auto;
-        height: min(62vh, 28rem);
+        width: min(100%, 22rem, calc(min(62svh, 28rem) * 864 / 1152));
+        height: auto;
         max-width: min(100%, 22rem);
         transform: none;
     }
@@ -1384,6 +1406,22 @@ main:focus {
     .jobs-listed .job-picture {
         width: min(86%, 16rem);
         margin-inline: auto;
+    }
+}
+
+@media (max-height: 479px) {
+    .jobs-listed .job-picture {
+        width: auto;
+        height: min(46svh, 11.5rem);
+        max-width: min(70%, 12rem);
+        margin-inline: auto;
+    }
+
+    .jobs-listed .job-picture .figurine-idle,
+    .jobs-listed .job-picture img {
+        width: auto;
+        height: 100%;
+        max-height: 100%;
     }
 }
 
