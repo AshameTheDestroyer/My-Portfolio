@@ -1,29 +1,18 @@
-import { type FC, useRef } from "react";
-import { MoonIcon, SunIcon } from "lucide-react";
-import { useTheme } from "../../contexts/ThemeProvider";
+import type { FC } from "react";
+import { useTheme } from "../../hooks/useTheme";
 
-export type ThemeToggleProps = {
-    id?: string;
-    className?: string;
-};
-
-export const ThemeToggle: FC<ThemeToggleProps> = ({ id, className }) => {
+export const ThemeToggle: FC = () => {
     const { isDarkTheme, setTheme } = useTheme();
-    const buttonReference = useRef<HTMLButtonElement>(null);
+    const next = isDarkTheme ? "light" : "dark";
 
     return (
         <button
-            id={id}
-            ref={buttonReference}
-            className={className}
-            onClick={(_e) =>
-                setTheme(
-                    isDarkTheme ? "light" : "dark",
-                    buttonReference.current?.getBoundingClientRect()
-                )
-            }
+            type="button"
+            className="theme-toggle"
+            aria-label={isDarkTheme ? "Switch to light theme" : "Switch to dark theme"}
+            onClick={() => setTheme(next)}
         >
-            {isDarkTheme ? <SunIcon /> : <MoonIcon />}
+            {isDarkTheme ? "Light" : "Dark"}
         </button>
     );
 };

@@ -1,12 +1,30 @@
-import type { FC } from "react";
+import { useEffect, type FC } from "react";
 import { Header } from "../components/Header";
-import { HeroSection } from "../components/HeroSection";
+import { About } from "../scenes/About";
+import { Contact } from "../scenes/Contact";
+import { Experience } from "../scenes/Experience";
+import { Opening } from "../scenes/Opening";
+import { Projects } from "../scenes/Projects";
+import { Signature } from "../scenes/Signature";
 
 export const Home: FC = () => {
+    useEffect(() => {
+        const id = window.location.hash.replace("#", "");
+        if (!id) return;
+        requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+    }, []);
+
     return (
-        <main className="flex flex-col place-content-center p-8 gap-8 max-w-300 w-full mx-auto">
+        <>
             <Header />
-            <HeroSection />
-        </main>
+            <main id="main" tabIndex={-1}>
+                <Opening />
+                <Projects />
+                <Experience />
+                <About />
+                <Contact />
+            </main>
+            <Signature />
+        </>
     );
 };

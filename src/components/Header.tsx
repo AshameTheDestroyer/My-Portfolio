@@ -1,43 +1,207 @@
-import { useMemo, type FC } from "react";
-import { ThemeToggle } from "./lib/ThemeToggle";
+import { useEffect, useId, useRef, useState, type FC } from "react";
+import { navItems } from "../data/resume";
 
 export const Header: FC = () => {
-    const sections = useMemo(
-        () => [
-            "Home",
-            "Skills",
-            "About Me",
-            "Projects",
-            "Education",
-            "Experience",
-            "Certificates",
-        ],
-        []
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [compact, setCompact] = useState(
+        () => typeof window !== "undefined" && window.innerWidth < 1100
     );
+    const [current, setCurrent] = useState("home");
+    const headerRef = useRef<HTMLElement>(null);
+    const measureRef = useRef<HTMLUListElement>(null);
+    const menuButtonRef = useRef<HTMLButtonElement>(null);
+    const menuId = useId();
+
+    useEffect(() => {
+        const header = headerRef.current;
+        const row = measureRef.current;
+        if (header == null || row == null) return;
+
+        const measure = () => {
+            if (header.clientWidth < 200 || row.scrollWidth < 40) return;
+            const styles = getComputedStyle(header);
+            const available =
+                header.clientWidth -
+                parseFloat(styles.paddingLeft) -
+                parseFloat(styles.paddingRight);
+            const needed = row.scrollWidth + 260;
+            const nextCompact = needed > available;
+            setCompact(nextCompact);
+            if (!nextCompact) setMenuOpen(false);
+        };
+
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(header);
+        window.addEventListener("resize", measure);
+        void document.fonts.ready.then(measure);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", measure);
+        };
+    }, []);
+
+    useEffect(() => {
+        const syncHash = () => {
+            const id = window.location.hash.replace("#", "");
+            if (navItems.some((item) => item.id === id)) setCurrent(id);
+        };
+        syncHash();
+        window.addEventListener("hashchange", syncHash);
+        return () => window.removeEventListener("hashchange", syncHash);
+    }, []);
+
+    useEffect(() => {
+        const updateCurrent = () => {
+            const headerBottom =
+                document.querySelector("header")?.getBoundingClientRect().bottom ?? 72;
+            const offset = headerBottom + window.innerHeight * 0.35;
+            const hashId = window.location.hash.replace("#", "");
+            const hashHeading = hashId
+                ? document.getElementById(`${hashId}-heading`)
+                : null;
+            if (hashHeading != null) {
+                const top = hashHeading.getBoundingClientRect().top;
+                if (top >= headerBottom - 4 && top < window.innerHeight - 24) {
+                    setCurrent(hashId);
+                    return;
+                }
+            }
+
+            const scrolledToEnd =
+                window.innerHeight + window.scrollY >=
+                document.documentElement.scrollHeight - 8;
+            if (scrolledToEnd) {
+                setCurrent(navItems[navItems.length - 1].id);
+                return;
+            }
+
+            let next = "home";
+            for (const item of navItems) {
+                const heading = document.getElementById(`${item.id}-heading`);
+                const section = heading ?? document.getElementById(item.id);
+                if (section == null) continue;
+                if (section.getBoundingClientRect().top - offset <= 0) {
+                    next = item.id;
+                }
+            }
+            setCurrent(next);
+        };
+
+        const updateAfterJump = () => {
+            updateCurrent();
+            window.setTimeout(updateCurrent, 450);
+            window.setTimeout(updateCurrent, 1200);
+        };
+
+        updateCurrent();
+        window.addEventListener("scroll", updateCurrent, { passive: true });
+        window.addEventListener("scrollend", updateCurrent);
+        window.addEventListener("hashchange", updateAfterJump);
+        return () => {
+            window.removeEventListener("scroll", updateCurrent);
+            window.removeEventListener("scrollend", updateCurrent);
+            window.removeEventListener("hashchange", updateAfterJump);
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!menuOpen) return;
+
+        const menu = document.getElementById(menuId);
+        const focusables = menu?.querySelectorAll<HTMLElement>("a, button");
+        focusables?.[0]?.focus();
+
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setMenuOpen(false);
+                menuButtonRef.current?.focus();
+                return;
+            }
+            if (event.key !== "Tab" || focusables == null || focusables.length === 0) {
+                return;
+            }
+            const items = [...focusables];
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+
+        document.addEventListener("keydown", onKey);
+        return () => document.removeEventListener("keydown", onKey);
+    }, [menuOpen, menuId]);
+
+    const closeMenu = () => setMenuOpen(false);
 
     return (
-        <header className="flex gap-4 justify-between place-items-center">
-            <div className="font-extrabold w-15 overflow-hidden text-background-100 dark:text-foreground-950 flex text-2xl bg-primary-600 aspect-square place-content-center place-items-center">
-                <span className="scale-190 -rotate-45 pointer-events-none">
-                    HW
-                </span>
-            </div>
-            <nav>
-                <ul className="flex gap-4 mt-4">
-                    {sections.map((section, i) => (
-                        <li key={i} className="hover:underline font-bold">
-                            <a
-                                href={`#${section
-                                    .toLowerCase()
-                                    .replaceAll(" ", "-")}`}
-                            >
-                                {section}
+        <header className="site-header" ref={headerRef}>
+            <a className="brand" href="#home">
+                Hashem Wannous<span className="visually-hidden">, home</span>
+            </a>
+
+            <nav className="site-nav" aria-label="Primary">
+                <ul className="nav-row nav-measure" ref={measureRef} aria-hidden="true">
+                    {navItems.map((item) => (
+                        <li key={item.id}>
+                            <a href={`#${item.id}`} tabIndex={-1}>
+                                {item.label}
                             </a>
                         </li>
                     ))}
                 </ul>
+                {!compact && (
+                    <ul className="nav-row">
+                        {navItems.map((item) => (
+                            <li key={item.id}>
+                                <a
+                                    href={`#${item.id}`}
+                                    aria-current={current === item.id ? "true" : undefined}
+                                >
+                                    {item.label}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+
+                {compact && (
+                    <>
+                        <button
+                            type="button"
+                            className="menu-button"
+                            ref={menuButtonRef}
+                            aria-expanded={menuOpen}
+                            aria-controls={menuId}
+                            onClick={() => setMenuOpen((open) => !open)}
+                        >
+                            Menu
+                        </button>
+                        {menuOpen && (
+                            <ul className="nav-menu" id={menuId}>
+                                {navItems.map((item) => (
+                                    <li key={item.id}>
+                                        <a
+                                            href={`#${item.id}`}
+                                            aria-current={
+                                                current === item.id ? "true" : undefined
+                                            }
+                                            onClick={closeMenu}
+                                        >
+                                            {item.label}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </>
+                )}
             </nav>
-            <ThemeToggle />
         </header>
     );
 };
