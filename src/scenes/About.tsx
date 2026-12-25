@@ -1,64 +1,14 @@
-import { useEffect, useRef, useState, type FC, type RefObject } from "react";
+import { useRef, useState, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
-import { Figurine } from "../components/Figurine";
 import { certificates, education, languages, skillGroups, summary } from "../data/resume";
 import { useScene } from "../hooks/useScene";
 import { asset } from "../lib";
 
 const INITIAL_CERTIFICATES = 5;
 
-/** Fade the sticky about figure as its sheet leaves, so a sliced body or pedestal does not sit above Education. */
-const useAboutLeave = (ref: RefObject<HTMLDivElement | null>) => {
-    useEffect(() => {
-        const about = ref.current;
-        if (about == null) return;
-        const figure = about.querySelector<HTMLElement>(".about-character");
-        if (figure == null) return;
-
-        const stacked = window.matchMedia("(max-width: 820px)");
-        let frame = 0;
-
-        const apply = () => {
-            frame = 0;
-            if (stacked.matches) {
-                figure.style.removeProperty("opacity");
-                return;
-            }
-            const heading = document.getElementById("education-heading");
-            if (heading == null) {
-                figure.style.opacity = "1";
-                return;
-            }
-            const top = heading.getBoundingClientRect().top;
-            const end = window.innerHeight;
-            const start = end + 96;
-            const opacity = Math.max(0, Math.min(1, (top - end) / Math.max(start - end, 1)));
-            figure.style.opacity = opacity.toFixed(3);
-        };
-
-        const schedule = () => {
-            if (frame !== 0) return;
-            frame = requestAnimationFrame(apply);
-        };
-
-        apply();
-        window.addEventListener("scroll", schedule, { passive: true });
-        window.addEventListener("resize", schedule);
-        stacked.addEventListener("change", schedule);
-        return () => {
-            if (frame !== 0) cancelAnimationFrame(frame);
-            window.removeEventListener("scroll", schedule);
-            window.removeEventListener("resize", schedule);
-            stacked.removeEventListener("change", schedule);
-            figure.style.removeProperty("opacity");
-        };
-    }, [ref]);
-};
-
 export const About: FC = () => {
     const ref = useRef<HTMLDivElement>(null);
     useScene(ref);
-    useAboutLeave(ref);
     const [showAll, setShowAll] = useState(false);
 
     return (
@@ -66,10 +16,12 @@ export const About: FC = () => {
             <div className="about" ref={ref}>
                 <div className="wrap about-grid">
                     <div className="about-character">
-                        <Figurine
-                            src={asset("images/character/06-about-skills.png")}
-                            alt="Clay figurine of Hashem standing with a laptop, for About and Skills"
-                            pose="about"
+                        <img
+                            src={asset("images/character/laptop.webp")}
+                            width={630}
+                            height={1325}
+                            alt="Clay figurine of Hashem standing with his laptop open"
+                            loading="lazy"
                         />
                     </div>
                     <div className="about-copy">
@@ -88,13 +40,6 @@ export const About: FC = () => {
                             </ul>
                         </section>
                         <section id="skills" aria-labelledby="skills-heading">
-                            <div className="skills-character">
-                                <Figurine
-                                    src={asset("images/character/06-about-skills.png")}
-                                    alt="Clay figurine of Hashem standing with a laptop, for About and Skills"
-                                    pose="about"
-                                />
-                            </div>
                             <h2 id="skills-heading">Skills</h2>
                             <dl className="skills">
                                 {skillGroups.map((group) => (
