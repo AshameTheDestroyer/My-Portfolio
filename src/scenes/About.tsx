@@ -24,15 +24,16 @@ const useAboutLeave = (ref: RefObject<HTMLDivElement | null>) => {
                 figure.style.removeProperty("opacity");
                 return;
             }
-            const bottom = about.getBoundingClientRect().bottom;
-            const start = window.innerHeight * 0.88;
-            const end = window.innerHeight * 0.78;
-            const sheet = Math.max(0, Math.min(1, (bottom - end) / Math.max(start - end, 1)));
-            const img = figure.querySelector("img");
-            const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-            const imgTop = img?.getBoundingClientRect().top ?? header;
-            const fromHead = Math.max(0, Math.min(1, (imgTop - (header - 52)) / 32));
-            figure.style.opacity = Math.min(sheet, fromHead).toFixed(3);
+            const heading = document.getElementById("education-heading");
+            if (heading == null) {
+                figure.style.opacity = "1";
+                return;
+            }
+            const top = heading.getBoundingClientRect().top;
+            const end = window.innerHeight;
+            const start = end + 96;
+            const opacity = Math.max(0, Math.min(1, (top - end) / Math.max(start - end, 1)));
+            figure.style.opacity = opacity.toFixed(3);
         };
 
         const schedule = () => {
@@ -87,6 +88,13 @@ export const About: FC = () => {
                             </ul>
                         </section>
                         <section id="skills" aria-labelledby="skills-heading">
+                            <div className="skills-character">
+                                <Figurine
+                                    src={asset("images/character/06-about-skills.png")}
+                                    alt="Clay figurine of Hashem standing with a laptop, for About and Skills"
+                                    pose="about"
+                                />
+                            </div>
                             <h2 id="skills-heading">Skills</h2>
                             <dl className="skills">
                                 {skillGroups.map((group) => (

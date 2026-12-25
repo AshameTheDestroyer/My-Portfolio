@@ -982,6 +982,10 @@ main:focus {
     padding-block: 5rem 6rem;
 }
 
+.skills-character {
+    display: none;
+}
+
 .about-copy section,
 .record section {
     display: grid;
@@ -1364,7 +1368,8 @@ main:focus {
         padding: 2.5rem 0 0;
     }
 
-    .about-character .figurine {
+    .about-character .figurine,
+    .skills-character .figurine {
         width: min(100%, calc(min(58svh, 28rem) * 864 / 1152));
         height: auto;
         max-height: min(58svh, 28rem);
@@ -1373,6 +1378,21 @@ main:focus {
 
     #about {
         scroll-margin-top: calc(var(--header-h) + min(58vh, 28rem) + 2.5rem);
+    }
+
+    .skills-character {
+        display: grid;
+        place-items: end center;
+        padding: 0.5rem 0 1.25rem;
+    }
+
+    .skills-character .figurine {
+        width: min(100%, calc(min(42svh, 18rem) * 864 / 1152));
+        max-height: min(42svh, 18rem);
+    }
+
+    #skills {
+        scroll-margin-top: 0.75rem;
     }
 
     .about-copy {
@@ -1384,15 +1404,28 @@ main:focus {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .contact {
+        padding-bottom: 1.25rem;
+    }
+
+    .contact-grid {
+        min-height: calc(100svh - var(--header-h));
+        align-content: start;
+        gap: 1.25rem;
+    }
+
     .contact-copy {
-        padding-block: 7rem 0;
+        padding-block: clamp(2.6rem, 7svh, 4.5rem) 0.35rem;
     }
 
     .contact-character {
         justify-self: center;
-        width: min(100%, 22rem, calc(min(62svh, 28rem) * 864 / 1152));
+        align-self: end;
+        width: min(100%, 13.5rem, calc(min(34svh, 16.5rem) * 864 / 1152));
         height: auto;
-        max-width: min(100%, 22rem);
+        max-width: min(100%, 13.5rem);
+        max-height: min(34svh, 16.5rem);
+        margin-block: 0.35rem 0.5rem;
         transform: none;
     }
 }
