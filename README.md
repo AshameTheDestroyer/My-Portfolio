@@ -41,8 +41,10 @@ The lid's glowing emblem is drawn over the picture by `LidLogo` in `src/scenes/O
 
 > Clay figurine, full body, no base: swept-back dark hair, black glasses, full beard, black hoodie with a cream paint splash, blue jeans, dark brown boots. Mid-stride towards the viewer, a black backpack over one shoulder, the hand on the right of the picture raised in a small relaxed hello. Calm, slightly serious expression.
 
-**Contact (`contact.webp`), black suit, arms crossed**
+**Contact (`contact.webp`), black suit, open-hand invitation**
 
-> Clay figurine bust cut at the waist: medium-length black hair swept back off the forehead in loose, slightly wavy, textured strands with good volume on top and a natural hairline (not slicked down), black rectangular glasses, full beard, black suit, white shirt, green striped tie, small silver eagle lapel pin. Arms loosely crossed, looking at the viewer with a calm, confident, slightly serious expression.
+> Clay figurine bust cut at the waist: medium-length black hair swept back off the forehead in loose, slightly wavy, textured strands with good volume on top and a natural hairline (not slicked down), black rectangular glasses, full beard, black suit, white shirt, green striped tie, small silver eagle lapel pin. Facing the viewer, the hand on the left of the picture raised at chest height with the palm turned up in a welcoming "let's talk" gesture, a thumb and four clearly separated, slightly curled fingers. Calm, confident, slightly serious expression. Leave clear white space around the hand and both elbows so nothing touches the edge of the picture.
+
+The hand reaches into the gap beside the text, so `.contact-character` in `src/global.css` lets the figure grow a little past its column.
 
 Remove the background, then save as WebP with transparency, 630 pixels wide. Check the cutout at 2x over the dark green and near-black section backgrounds: no white or light rim along the hair and silhouette, and no leftover white backdrop in gaps such as between an ear and a hood or inside the glasses.

@@ -27,7 +27,9 @@ export const Contact: FC = () => {
             <div className="wrap contact-grid">
                 <div className="contact-copy">
                     <h2 id="contact-heading" className="contact-call">
-                        Let's build something <span>together!</span>
+                        <span>Let's build</span> <span>
+                            something <em>together!</em>
+                        </span>
                     </h2>
                     <h3 className="contact-title">Contact me</h3>
                     <p className="address">
@@ -69,7 +71,7 @@ export const Contact: FC = () => {
                     className="contact-character"
                     src={asset("images/character/contact.webp")}
                     width={630}
-                    height={919}
+                    height={759}
                     alt=""
                     loading="lazy"
                 />
