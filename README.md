@@ -29,20 +29,20 @@ No animation library is used. People who ask their device for less motion get a 
 
 ## New character poses
 
-Attach the figurine picture to an image tool, ask for a plain white background, and use one of these prompts.
+Attach the figurine picture to an image tool, ask for a plain white background, and use one of these prompts. Every figure keeps the same face: a calm, natural, slightly serious look with realistic proportions, never a cartoon grin.
 
 **Opening (`hero.webp`), green hoodie with the Predator Helios Neo 16S AI**
 
-> Keep this exact clay figurine, framing and lighting. Only change the laptop: a slim matte obsidian-black 16-inch lid seen from behind, slightly rounded corners, a crisp chamfered edge, and no logo or marks on it.
+This is the original opening figure with only the laptop's pixels repainted matte obsidian black; the figure, its cutout and its transparency are untouched. To change the laptop again, edit only that area of the picture rather than generating a new figure.
 
 The lid's glowing emblem is drawn over the picture by `LidLogo` in `src/scenes/Opening.tsx`. If the laptop moves, measure the lid's four corners again and update the `matrix(...)` there.
 
-**About (`about.webp`), black hoodie, walking and waving**
+**About (`about.webp`), black hoodie, walking in with a relaxed hello**
 
-> Clay figurine, full body, no base: swept-back dark hair, black glasses, full beard, black hoodie with a cream paint splash, blue jeans, black boots. Mid-stride towards the viewer, waving with the hand on the right of the picture, a black backpack over the other shoulder.
+> Clay figurine, full body, no base: swept-back dark hair, black glasses, full beard, black hoodie with a cream paint splash, blue jeans, dark brown boots. Mid-stride towards the viewer, a black backpack over one shoulder, the hand on the right of the picture raised in a small relaxed hello. Calm, slightly serious expression.
 
-**Contact (`contact.webp`), black suit, offering a handshake**
+**Contact (`contact.webp`), black suit, arms crossed**
 
-> Clay figurine bust cut at the waist: tight black curls, black glasses, full beard, black suit, white shirt, green striped tie, small silver eagle lapel pin. Smiling, reaching a hand towards the left of the picture for a handshake.
+> Clay figurine bust cut at the waist: short dense black curls, black rectangular glasses, full beard, black suit, white shirt, green striped tie, small silver eagle lapel pin. Arms loosely crossed, looking at the viewer with a calm, confident, slightly serious expression.
 
 Remove the background, then save as WebP with transparency, 630 pixels wide.
