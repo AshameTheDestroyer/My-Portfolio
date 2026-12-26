@@ -23,7 +23,8 @@
     --on-sand-quiet: #3f4a3c;
     --header-h: 4.25rem;
     --gutter: clamp(1.1rem, 4vw, 4rem);
-    --display: "El Messiri", "Times New Roman", serif;
+    --display: "Figtree", "Segoe UI", system-ui, sans-serif;
+    --mono: "Red Hat Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
     color-scheme: dark;
 }
 
@@ -43,7 +44,7 @@ body {
     overflow-x: clip;
     background: var(--ground);
     color: var(--ink);
-    font: 1.0625rem/1.55 "Source Sans 3 Variable", "Segoe UI", sans-serif;
+    font: 1rem/1.6 var(--mono);
 }
 
 h1,
@@ -211,7 +212,8 @@ main:focus {
     align-items: center;
     gap: 0.65rem;
     min-height: 44px;
-    font: 700 1.25rem/1 var(--display);
+    font: 800 1.25rem/1 var(--display);
+    letter-spacing: -0.01em;
     white-space: nowrap;
     text-decoration: none;
 }
@@ -239,7 +241,8 @@ main:focus {
 
 .nav-row {
     display: flex;
-    gap: 1.5rem;
+    gap: 1.25rem;
+    font-size: 0.9375rem;
 }
 
 .nav-measure {
@@ -290,7 +293,7 @@ main:focus {
 
 .nav-menu a {
     width: 100%;
-    font: 700 1.6rem/1 var(--display);
+    font: 700 1.3rem/1 var(--mono);
     min-height: 52px;
 }
 
@@ -322,7 +325,8 @@ main:focus {
     position: absolute;
     inset: 0;
     z-index: 2;
-    font-size: min(17vw, 38vh);
+    font-size: min(16vw, 36vh);
+    font-weight: 800;
     line-height: 0.82;
     letter-spacing: -0.045em;
     pointer-events: none;
@@ -370,8 +374,8 @@ main:focus {
 }
 
 .opening-foot > p:first-child {
-    max-width: 24rem;
-    font-size: 1.3rem;
+    max-width: 28rem;
+    font-size: 1.15rem;
     line-height: 1.35;
 }
 
@@ -467,7 +471,7 @@ main:focus {
 }
 
 .panel-copy > p:nth-of-type(1) {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     line-height: 1.45;
 }
 
@@ -590,7 +594,7 @@ main:focus {
 .job-place > :first-child {
     flex-basis: 100%;
     color: var(--on-sand);
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     font-weight: 700;
 }
 
@@ -799,8 +803,8 @@ main:focus {
 
 .lead {
     max-width: 38rem;
-    font-size: clamp(1.2rem, 1.6vw, 1.45rem);
-    line-height: 1.5;
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
 }
 
 .languages {
@@ -1076,7 +1080,7 @@ main:focus {
     }
 
     .opening h1 {
-        font-size: min(23.6vw, 21vh);
+        font-size: min(22vw, 20vh);
     }
 
     .name-first {
@@ -1103,7 +1107,7 @@ main:focus {
     }
 
     .opening-foot > p:first-child {
-        font-size: 1.15rem;
+        font-size: 1.05rem;
     }
 
     .actions {
@@ -1138,7 +1142,7 @@ main:focus {
     }
 
     .panel-copy > p:nth-of-type(1) {
-        font-size: 1.08rem;
+        font-size: 1rem;
     }
 
     .about-grid,
