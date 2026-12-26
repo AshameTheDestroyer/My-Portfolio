@@ -26,7 +26,10 @@ export const Contact: FC = () => {
         <section id="contact" className="contact" ref={ref} aria-labelledby="contact-heading">
             <div className="wrap contact-grid">
                 <div className="contact-copy">
-                    <h2 id="contact-heading">Contact me</h2>
+                    <h2 id="contact-heading" className="contact-call">
+                        Let's build something <span>together!</span>
+                    </h2>
+                    <h3 className="contact-title">Contact me</h3>
                     <p className="address">
                         <a href={links.email}>
                             hashem.wannous
@@ -66,7 +69,7 @@ export const Contact: FC = () => {
                     className="contact-character"
                     src={asset("images/character/contact.webp")}
                     width={630}
-                    height={560}
+                    height={796}
                     alt=""
                     loading="lazy"
                 />

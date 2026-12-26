@@ -1316,7 +1316,7 @@ main:focus {
 .contact-character {
     align-self: end;
     justify-self: end;
-    width: min(118%, 34rem);
+    width: min(100%, 31rem);
     max-width: none;
     height: auto;
     transform: translateY(calc((1 - var(--enter)) * 60%));
@@ -1329,6 +1329,43 @@ main:focus {
     height: 215vh;
     height: 215svh;
     /* Jumping to #brand lands at the end of the page, where the signature is fully drawn */
+.contact-call {
+    max-width: 11.5ch;
+    margin-bottom: 1.2rem;
+    font-size: clamp(3rem, 7vw, 7.25rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+}
+
+.contact-call span {
+    display: inline-block;
+    padding-right: 0.06em;
+    color: transparent;
+    background: linear-gradient(112deg, #c9993f 0%, #f8e2a6 38%, #e2c27f 55%, #c9993f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 0.04em 0 rgb(3 16 14 / 0.45));
+}
+
+.contact-title {
+    position: relative;
+    padding-top: 1.3rem;
+    font-size: clamp(1.9rem, 3.4vw, 3rem);
+    letter-spacing: -0.02em;
+}
+
+.contact-title::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3.5rem;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--sand);
+}
+
     scroll-margin-top: -215vh;
     background: var(--ground-deep);
 }
