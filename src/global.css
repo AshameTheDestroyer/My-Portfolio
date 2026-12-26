@@ -209,10 +209,17 @@ main:focus {
 .brand {
     display: inline-flex;
     align-items: center;
+    gap: 0.65rem;
     min-height: 44px;
     font: 700 1.25rem/1 var(--display);
     white-space: nowrap;
     text-decoration: none;
+}
+
+.brand img {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
 }
 
 .site-nav {
@@ -918,8 +925,8 @@ main:focus {
 /* Signature */
 
 .signature {
-    height: 175vh;
-    height: 175svh;
+    height: 215vh;
+    height: 215svh;
     background: var(--ground-deep);
 }
 
@@ -931,38 +938,12 @@ main:focus {
     padding: calc(var(--header-h) + 1.5rem) var(--gutter) 1.75rem;
 }
 
-.signature .mark {
+.signature canvas {
     width: min(100%, 44rem);
     height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.signature .mark svg {
-    width: 100%;
-    height: auto;
+    min-height: 0;
     max-height: 100%;
-    aspect-ratio: 910 / 830;
-}
-
-.signature mask path {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.signature mask path.punch {
-    stroke: #000;
-    /* A little wider than the reveal, so a later pass stays hidden until its dash arrives. */
-    stroke-width: 44;
-}
-
-.signature mask path.reveal {
-    stroke: #fff;
-    /* Covers the gold ink without the round cap reaching the next pass at a crossing. */
-    stroke-width: 36;
-    stroke-dasharray: 1 1.2;
+    object-fit: contain;
 }
 
 .signature p {
@@ -1028,8 +1009,13 @@ main:focus {
     display: none;
 }
 
-.is-still svg {
+.is-still svg,
+.is-still canvas {
     height: auto;
+}
+
+.signature.is-still canvas {
+    width: min(100%, 44rem, 100svh - var(--header-h) - 6.5rem);
 }
 
 /* Low laptop screens: the pinned jobs keep clear of the timeline */

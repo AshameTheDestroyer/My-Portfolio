@@ -8,6 +8,7 @@ export const Header: FC = () => {
     );
     const [current, setCurrent] = useState("home");
     const headerRef = useRef<HTMLElement>(null);
+    const brandRef = useRef<HTMLAnchorElement>(null);
     const measureRef = useRef<HTMLUListElement>(null);
     const menuButtonRef = useRef<HTMLButtonElement>(null);
     const menuId = useId();
@@ -15,7 +16,8 @@ export const Header: FC = () => {
     useEffect(() => {
         const header = headerRef.current;
         const row = measureRef.current;
-        if (header == null || row == null) return;
+        const brand = brandRef.current;
+        if (header == null || row == null || brand == null) return;
 
         const measure = () => {
             if (header.clientWidth < 200 || row.scrollWidth < 40) return;
@@ -24,7 +26,7 @@ export const Header: FC = () => {
                 header.clientWidth -
                 parseFloat(styles.paddingLeft) -
                 parseFloat(styles.paddingRight);
-            const needed = row.scrollWidth + 260;
+            const needed = row.scrollWidth + brand.offsetWidth + 100;
             const nextCompact = needed > available;
             setCompact(nextCompact);
             if (!nextCompact) setMenuOpen(false);
@@ -141,7 +143,8 @@ export const Header: FC = () => {
 
     return (
         <header className="site-header" ref={headerRef}>
-            <a className="brand" href="#home">
+            <a className="brand" href="#home" ref={brandRef}>
+                <img src="/images/logo.webp" alt="" width={128} height={128} />
                 Hashem Wannous<span className="visually-hidden">, home</span>
             </a>
 
