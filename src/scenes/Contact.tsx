@@ -1,6 +1,5 @@
 import { useRef, useState, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
-import { Figurine } from "../components/Figurine";
 import { links } from "../data/resume";
 import { useScene } from "../hooks/useScene";
 import { asset } from "../lib";
@@ -59,11 +58,13 @@ export const Contact: FC = () => {
                         </a>
                     </p>
                 </div>
-                <Figurine
+                <img
                     className="contact-character"
-                    src={asset("images/character/07-contact.png")}
-                    alt="Clay figurine of Hashem waving and holding a sealed envelope"
-                    pose="contact"
+                    src={asset("images/character/contact.webp")}
+                    width={630}
+                    height={560}
+                    alt=""
+                    loading="lazy"
                 />
             </div>
         </section>
