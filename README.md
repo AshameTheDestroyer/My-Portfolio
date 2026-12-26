@@ -33,7 +33,7 @@ Attach the figurine picture to an image tool, ask for a plain white background, 
 
 **Opening (`hero.webp`), green hoodie with the Predator Helios Neo 16S AI**
 
-This is the original opening figure with only the laptop's pixels repainted matte obsidian black; the figure, its cutout and its transparency are untouched. To change the laptop again, edit only that area of the picture rather than generating a new figure.
+This is the original opening figure with only the laptop's pixels repainted matte obsidian black and its silhouette edges cleaned of light fringe; the figure itself is untouched. To change the laptop again, edit only that area of the picture rather than generating a new figure.
 
 The lid's glowing emblem is drawn over the picture by `LidLogo` in `src/scenes/Opening.tsx`. If the laptop moves, measure the lid's four corners again and update the `matrix(...)` there.
 
@@ -43,6 +43,6 @@ The lid's glowing emblem is drawn over the picture by `LidLogo` in `src/scenes/O
 
 **Contact (`contact.webp`), black suit, arms crossed**
 
-> Clay figurine bust cut at the waist: short dense black curls, black rectangular glasses, full beard, black suit, white shirt, green striped tie, small silver eagle lapel pin. Arms loosely crossed, looking at the viewer with a calm, confident, slightly serious expression.
+> Clay figurine bust cut at the waist: medium-length black hair swept back off the forehead in loose, slightly wavy, textured strands with good volume on top and a natural hairline (not slicked down), black rectangular glasses, full beard, black suit, white shirt, green striped tie, small silver eagle lapel pin. Arms loosely crossed, looking at the viewer with a calm, confident, slightly serious expression.
 
-Remove the background, then save as WebP with transparency, 630 pixels wide.
+Remove the background, then save as WebP with transparency, 630 pixels wide. Check the cutout at 2x over the dark green and near-black section backgrounds: no white or light rim along the hair and silhouette, and no leftover white backdrop in gaps such as between an ear and a hood or inside the glasses.
