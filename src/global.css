@@ -925,8 +925,8 @@ main:focus {
 /* Signature */
 
 .signature {
-    height: 175vh;
-    height: 175svh;
+    height: 215vh;
+    height: 215svh;
     background: var(--ground-deep);
 }
 
