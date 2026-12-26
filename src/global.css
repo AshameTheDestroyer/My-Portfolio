@@ -931,18 +931,12 @@ main:focus {
     padding: calc(var(--header-h) + 1.5rem) var(--gutter) 1.75rem;
 }
 
-.signature svg {
+.signature canvas {
     width: min(100%, 44rem);
     height: 100%;
-}
-
-.signature mask path {
-    fill: none;
-    stroke: #fff;
-    stroke-width: 46;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1 1.2;
+    min-height: 0;
+    max-height: 100%;
+    object-fit: contain;
 }
 
 .signature p {
@@ -1008,7 +1002,8 @@ main:focus {
     display: none;
 }
 
-.is-still svg {
+.is-still svg,
+.is-still canvas {
     height: auto;
 }
 
