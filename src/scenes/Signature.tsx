@@ -8,7 +8,7 @@ const TIMES = [
     [0, 0.2],
     [0.16, 0.84],
     [0.8, 1],
-];
+] as const;
 
 const ART_W = 910;
 const ART_H = 830;
