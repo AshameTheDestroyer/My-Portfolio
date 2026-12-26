@@ -22,7 +22,10 @@
     --on-sand: #0b2422;
     --on-sand-quiet: #3f4a3c;
     --header-h: 4.25rem;
-    --gutter: clamp(1.1rem, 4vw, 4rem);
+    --gutter: max(clamp(1.1rem, 4vw, 4rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --to-top-clearance: calc(4.25rem + env(safe-area-inset-right, 0px));
+    --scroll-thumb: #c9a35a;
+    --scroll-thumb-hover: #e2c27f;
     --display: "Figtree", "Segoe UI", system-ui, sans-serif;
     --mono: "Red Hat Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
     color-scheme: dark;
@@ -36,7 +39,36 @@ html {
     scroll-behavior: smooth;
     overflow-x: clip;
     scroll-padding-top: var(--header-h);
+    /* Reserved even while a dialog hides the scrollbar, so nothing moves sideways */
+    scrollbar-gutter: stable;
+    scrollbar-color: var(--scroll-thumb) var(--ground-deep);
     background: var(--ground);
+}
+
+html.is-scroll-locked {
+    overflow: hidden;
+}
+
+/* Safari has no scrollbar-color; Chromium and Firefox use the two lines above */
+@supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--ground-deep);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border: 3px solid var(--ground-deep);
+        border-radius: 12px;
+        background: var(--scroll-thumb);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--scroll-thumb-hover);
+    }
 }
 
 body {
@@ -289,27 +321,112 @@ main:focus {
 }
 
 .menu-button {
-    padding: 0 0.9rem;
+    gap: 0.5rem;
+    padding: 0 0.9rem 0 0.75rem;
     border: 1px solid var(--line);
     border-radius: 0.35rem;
     background: none;
     color: var(--ink);
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.menu-button:hover,
+.menu-button[aria-expanded="true"] {
+    border-color: var(--primary);
+    background: rgb(0 146 110 / 0.12);
+}
+
+.menu-button svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+/* The compact menu drops down from the header; the page dims behind it */
+
+.nav-backdrop {
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    background: rgb(3 11 10 / 0.6);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 260ms ease, visibility 0s linear 260ms;
+}
+
+.nav-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 260ms ease, visibility 0s;
 }
 
 .nav-menu {
     position: fixed;
     inset: var(--header-h) 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    column-gap: 2rem;
     max-height: calc(100svh - var(--header-h));
     overflow: auto;
-    padding: 0.5rem var(--gutter) 1.5rem;
-    background: var(--ground);
+    overscroll-behavior: contain;
+    padding: 0.5rem var(--gutter) 1.25rem;
     border-bottom: 1px solid var(--line);
+    background: var(--ground);
+    box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.35);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-0.75rem);
+    transition: opacity 200ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 260ms;
+}
+
+.nav-menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 200ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+
+.nav-menu li {
+    border-bottom: 1px solid var(--line);
+    opacity: 0;
+    transform: translateY(-0.4rem);
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.nav-menu.is-open li {
+    opacity: 1;
+    transform: none;
+    transition: opacity 260ms ease calc(60ms + var(--i) * 30ms), transform 320ms cubic-bezier(0.22, 1, 0.36, 1) calc(60ms + var(--i) * 30ms);
 }
 
 .nav-menu a {
+    gap: 0.9rem;
     width: 100%;
-    font: 700 1.3rem/1 var(--mono);
-    min-height: 52px;
+    min-height: 54px;
+    font: 700 1.35rem/1 var(--display);
+    transition: color 160ms ease, transform 200ms ease;
+}
+
+.nav-menu a:hover {
+    color: var(--ink);
+    transform: translateX(0.25rem);
+}
+
+.nav-menu-index {
+    min-width: 1.6rem;
+    color: var(--primary-light);
+    font: 400 0.8rem/1 var(--mono);
+}
+
+.nav-menu a[aria-current="true"] .nav-menu-index {
+    color: var(--sand);
+}
+
+.nav-menu a[aria-current="true"]::after {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--primary);
 }
 
 /* Scenes: a tall section with a sticky stage inside. useScene() feeds --enter and --pin. */
@@ -340,7 +457,9 @@ main:focus {
     position: absolute;
     inset: 0;
     z-index: 2;
-    font-size: min(16vw, 36vh);
+    /* The third term keeps "Wannous" short of his face, which sits 28% into the figure from its left */
+    font-size: min(16vw, 36vh, 22.5vw - 11.8vh);
+    font-size: min(16vw, 36svh, 22.5vw - 11.8svh);
     font-weight: 800;
     line-height: 0.82;
     letter-spacing: -0.045em;
@@ -458,8 +577,7 @@ main:focus {
     border-radius: 0.35rem;
 }
 
-.picture .tilt,
-.picture .tilt-glare {
+.picture .tilt {
     border-radius: 0.35rem;
 }
 
@@ -508,7 +626,7 @@ main:focus {
     z-index: 2;
     display: flex;
     justify-content: space-between;
-    padding: 0.5rem calc(var(--gutter) + 4rem) 1rem var(--gutter);
+    padding: 0.5rem max(var(--gutter), var(--to-top-clearance)) 1rem var(--gutter);
 }
 
 .project-index ul {
@@ -593,32 +711,19 @@ main:focus {
     margin: 0;
 }
 
-/* Pictures that lean towards the mouse. Tilt.tsx sets --tilt-x and --tilt-y from -0.5 to 0.5. */
+/* Pictures that lean a little towards the mouse. Tilt.tsx sets --tilt-x and --tilt-y from -0.5 to 0.5. */
 
 .tilt {
     --tilt-x: 0;
     --tilt-y: 0;
     position: relative;
-    transform: perspective(900px) rotateX(calc(var(--tilt-y) * -16deg)) rotateY(calc(var(--tilt-x) * 18deg));
-    transition: transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform: perspective(1400px) rotateX(calc(var(--tilt-y) * -5deg)) rotateY(calc(var(--tilt-x) * 6deg));
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tilt.is-tilting {
-    transform: perspective(900px) rotateX(calc(var(--tilt-y) * -16deg)) rotateY(calc(var(--tilt-x) * 18deg)) scale(1.03);
-    transition-duration: 160ms;
-}
-
-.tilt-glare {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgb(255 244 214 / 0.3), transparent 55%);
-    opacity: 0;
-    transition: opacity 450ms ease;
-}
-
-.tilt.is-tilting .tilt-glare {
-    opacity: 1;
+    transform: perspective(1400px) rotateX(calc(var(--tilt-y) * -5deg)) rotateY(calc(var(--tilt-x) * 6deg)) scale(1.01);
+    transition-duration: 550ms;
 }
 
 /* Experience: a sheet of sand that rises over the last project on a slant, then holds still while the jobs change */
@@ -695,8 +800,8 @@ main:focus {
 }
 
 .job-picture .is-tilting img {
-    filter: drop-shadow(calc(var(--tilt-x) * -26px) calc(14px + var(--tilt-y) * -20px) 16px rgb(11 36 34 / 0.22));
-    transition-duration: 160ms;
+    filter: drop-shadow(calc(var(--tilt-x) * -8px) calc(6px + var(--tilt-y) * -6px) 14px rgb(11 36 34 / 0.16));
+    transition-duration: 550ms;
 }
 
 .jobs-pinned {
@@ -754,7 +859,7 @@ main:focus {
 .timeline {
     position: relative;
     z-index: 2;
-    margin-right: 4rem;
+    margin-right: max(0px, var(--to-top-clearance) - var(--gutter));
 }
 
 .timeline ul {
@@ -905,13 +1010,16 @@ main:focus {
     line-height: 1.6;
 }
 
-/* "carve" in the summary, cut into gold letter by letter as About scrolls in */
+/*
+ * "carve" in the summary, cut into gold letter by letter as the word itself scrolls up the screen.
+ * Its own --enter, not About's, so the cut happens where the word is on every layout.
+ */
 
 .carve {
     --gold-hi: #f8e2a6;
     --gold: #d3a853;
     --gold-deep: #7f5a1f;
-    --cut: clamp(0, (var(--enter, 1) - 0.4) * 5, 1);
+    --cut: clamp(0, (var(--enter, 1) - 0.12) * 3.5, 1);
     position: relative;
     display: inline-block;
     margin: 0 0.06em;
@@ -921,7 +1029,7 @@ main:focus {
 }
 
 .carve-letters > span {
-    --k: clamp(0, (var(--enter, 1) - 0.42 - var(--i) * 0.045) * 9, 1);
+    --k: clamp(0, (var(--enter, 1) - 0.1 - var(--i) * 0.045) * 7, 1);
     display: inline-block;
     color: transparent;
     background: linear-gradient(112deg, var(--gold-deep) 0%, var(--gold) 26%, var(--gold-hi) 42%, var(--gold) 56%, var(--gold-deep) 78%, var(--gold) 100%);
@@ -1098,6 +1206,8 @@ main:focus {
 .signature {
     height: 215vh;
     height: 215svh;
+    /* Jumping to #brand lands at the end of the page, where the signature is fully drawn */
+    scroll-margin-top: -215vh;
     background: var(--ground-deep);
 }
 
@@ -1117,10 +1227,11 @@ main:focus {
     object-fit: contain;
 }
 
+/* Tucked into the corner; the timeline and project index keep clear of it with --to-top-clearance */
 .to-top {
     position: fixed;
-    right: var(--gutter);
-    bottom: 1.25rem;
+    right: calc(0.75rem + env(safe-area-inset-right, 0px));
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
     z-index: 18;
     display: grid;
     place-items: center;
@@ -1290,13 +1401,18 @@ main:focus {
     }
 }
 
-@media (max-width: 820px) {
+/*
+ * Portrait and square screens, phones to large tablets: the name stands above the figure.
+ * The figure's height leaves room for the name's two lines (12% + 1.62em) and a gap, so his head starts below it.
+ */
+@media (max-aspect-ratio: 23/20) {
     .opening .stage {
         background: radial-gradient(80vw 46vh at 50% 66%, #0a5d50 0%, #08322e 50%, transparent 100%);
     }
 
     .opening h1 {
-        font-size: min(22vw, 20vh);
+        font-size: min(22vw, 15vh);
+        font-size: min(22vw, 15svh);
     }
 
     .name-first {
@@ -1310,8 +1426,8 @@ main:focus {
     .opening-character {
         right: 50%;
         bottom: 0;
-        height: 68vh;
-        height: 68svh;
+        height: min(68vh, 83vh - 1.62 * min(22vw, 15vh));
+        height: min(68svh, 83svh - 1.62 * min(22vw, 15svh));
         margin-right: -50vw;
         transform: translate(calc(-50vw + 50%), calc(var(--pin) * 14%)) scale(calc(1 + var(--pin) * 0.1));
     }
@@ -1325,11 +1441,10 @@ main:focus {
     .opening-foot > p:first-child {
         font-size: 1.05rem;
     }
+}
 
-    .actions {
-        column-gap: 1rem;
-    }
-
+/* Portrait and square screens: each project card stacks its picture over its text */
+@media (max-aspect-ratio: 6/5) {
     .panel {
         grid-template-columns: minmax(0, 1fr);
         align-content: center;
@@ -1359,6 +1474,46 @@ main:focus {
 
     .panel-copy > p:nth-of-type(1) {
         font-size: 1rem;
+    }
+}
+
+/* Landscape tablets: the text column gets more of the card, and its type and buttons tighten to fit */
+@media (max-width: 1100px) and (min-aspect-ratio: 6/5) {
+    .panel {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: clamp(1.25rem, 3vw, 2.25rem);
+    }
+
+    .panel-copy {
+        gap: 0.75rem;
+    }
+
+    .panel h3 {
+        font-size: clamp(2.2rem, 5.4vw, 3.6rem);
+    }
+
+    .panel h3.is-long {
+        font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+    }
+
+    .panel-copy > p:nth-of-type(1) {
+        font-size: 1rem;
+    }
+
+    .panel-copy .actions {
+        gap: 0.5rem 0.75rem;
+    }
+
+    .panel-copy .button {
+        min-height: 42px;
+        padding-inline: 0.85rem;
+        font-size: 0.9375rem;
+    }
+}
+
+@media (max-width: 820px) {
+    .actions {
+        column-gap: 1rem;
     }
 
     .about-grid,

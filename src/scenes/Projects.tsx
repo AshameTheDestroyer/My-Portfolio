@@ -4,6 +4,7 @@ import { ExternalLink } from "../components/ExternalLink";
 import { Tilt } from "../components/Tilt";
 import { projects, type ProjectItem } from "../data/resume";
 import { useScene } from "../hooks/useScene";
+import { useScrollLock } from "../hooks/useScrollLock";
 import { asset, clamp, settle } from "../lib";
 
 /** Screens of scrolling each project takes, and the extra screen the sand sheet needs to cover the stage. */
@@ -12,12 +13,39 @@ const LAST = projects.length - 1;
 const TRAVEL = LAST * SCREENS_PER_PROJECT;
 const TOTAL = TRAVEL + 1.1;
 
+/** "Visit site" always leads in the primary style; the code link follows in outline. */
+const ProjectLinks: FC<{ project: ProjectItem }> = ({ project }) => {
+    const isCode = project.href.includes("github.com");
+    const site = isCode
+        ? project.site && { href: project.site, destination: project.siteDestination ?? project.site }
+        : { href: project.href, destination: project.destination };
+    return (
+        <>
+            {site && (
+                <ExternalLink className="button" href={site.href} destination={site.destination}>
+                    Visit site
+                </ExternalLink>
+            )}
+            {isCode && (
+                <ExternalLink
+                    className={`button${site ? " button-outline" : ""}`}
+                    href={project.href}
+                    destination={project.destination}
+                >
+                    View code
+                </ExternalLink>
+            )}
+        </>
+    );
+};
+
 export const Projects: FC = () => {
     const ref = useRef<HTMLElement>(null);
     const trackRef = useRef<HTMLOListElement>(null);
     const dialogRef = useRef<HTMLDialogElement>(null);
     const [current, setCurrent] = useState(0);
     const [open, setOpen] = useState<ProjectItem | null>(null);
+    useScrollLock(open != null);
 
     const onFrame = useCallback((pin: number) => {
         const track = trackRef.current;
@@ -66,7 +94,7 @@ export const Projects: FC = () => {
                             }}
                         >
                             <div className="picture">
-                                <Tilt glare>
+                                <Tilt>
                                     <img src={asset(`images/projects/${project.image}`)} alt={project.imageAlt} width={1280} height={768} />
                                 </Tilt>
                                 <img className="reflection" src={asset(`images/projects/${project.image}`)} alt="" aria-hidden="true" />
@@ -76,14 +104,7 @@ export const Projects: FC = () => {
                                 <p>{project.short}</p>
                                 {project.stack && <p className="quiet">{project.stack}</p>}
                                 <p className="actions">
-                                    <ExternalLink className="button" href={project.href} destination={project.destination}>
-                                        {project.href.includes("github.com") ? "View code" : "Visit site"}
-                                    </ExternalLink>
-                                    {project.site && (
-                                        <ExternalLink className="button button-outline" href={project.site} destination={project.siteDestination ?? project.site}>
-                                            Visit site
-                                        </ExternalLink>
-                                    )}
+                                    <ProjectLinks project={project} />
                                     <button type="button" className="text-button" onClick={() => setOpen(project)}>
                                         Details<span className="visually-hidden"> of {project.title}</span>
                                     </button>
@@ -138,14 +159,7 @@ export const Projects: FC = () => {
                             </aside>
                         )}
                         <p className="actions">
-                            <ExternalLink className="button" href={open.href} destination={open.destination}>
-                                {open.destination.startsWith("github.com") ? "View code" : `Visit ${open.destination}`}
-                            </ExternalLink>
-                            {open.site && (
-                                <ExternalLink className="button button-outline" href={open.site} destination={open.siteDestination ?? open.site}>
-                                    Visit site
-                                </ExternalLink>
-                            )}
+                            <ProjectLinks project={open} />
                             <button type="button" className="text-button" onClick={() => dialogRef.current?.close()}>
                                 Close
                             </button>

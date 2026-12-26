@@ -877,7 +877,7 @@ export const Signature: FC = () => {
                     aria-label="Monogram logo of Hashem Wannous"
                 />
                 <p>
-                    Hashem Wannous, Damascus, Syria
+                    Hashem Wannous – Damascus, Syria
                 </p>
             </div>
         </footer>

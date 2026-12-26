@@ -9,7 +9,9 @@ const [summaryStart, summaryEnd] = summary.split(/\bcarve\b/);
 
 export const About: FC = () => {
     const ref = useRef<HTMLDivElement>(null);
+    const carveRef = useRef<HTMLElement>(null);
     useScene(ref);
+    useScene(carveRef);
     const [showAll, setShowAll] = useState(false);
 
     return (
@@ -30,7 +32,7 @@ export const About: FC = () => {
                             <h2 id="about-heading">About</h2>
                             <p className="lead">
                                 {summaryStart}
-                                <strong className="carve">
+                                <strong className="carve" ref={carveRef}>
                                     <span className="visually-hidden">carve</span>
                                     <span className="carve-letters" aria-hidden="true">
                                         {[..."CARVE"].map((letter, index) => (

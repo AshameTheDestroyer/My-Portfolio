@@ -34,6 +34,7 @@ export const navItems = [
     { id: "education", label: "Education" },
     { id: "certificates", label: "Certificates" },
     { id: "contact", label: "Contact" },
+    { id: "brand", label: "Brand" },
 ] as const;
 
 export const summary =
