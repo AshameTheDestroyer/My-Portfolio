@@ -13,6 +13,11 @@ export const links = {
     solitaire: "https://github.com/AshameTheDestroyer/Solitaire",
     chess: "https://github.com/AshameTheDestroyer/Chess",
     sudoku: "https://github.com/AshameTheDestroyer/Sudoku",
+    mathwareSite: "https://ashamethedestroyer.github.io/Engineers-Mathematical-Guide/",
+    wellnessSite: "https://wellness-vet-clinic.vercel.app/",
+    solitaireSite: "https://ashamethedestroyer.github.io/Solitaire/",
+    chessSite: "https://github.com/AshameTheDestroyer/Chess",
+    sudokuSite: "https://github.com/AshameTheDestroyer/Sudoku",
     ministryLinkedin: "https://www.linkedin.com/company/moad-syria",
     subul: "https://www.linkedin.com/company/subul/",
     unifi: "https://www.linkedin.com/company/unifisolutions",
@@ -29,6 +34,7 @@ export const navItems = [
     { id: "education", label: "Education" },
     { id: "certificates", label: "Certificates" },
     { id: "contact", label: "Contact" },
+    { id: "brand", label: "Brand" },
 ] as const;
 
 export const summary =
@@ -71,7 +77,7 @@ export const experience: ExperienceItem[] = [
                 title: "Software Engineer Team Lead",
                 dates: "Jun 2026 – Present",
                 from: "2026-06",
-                label: "Team Lead",
+                label: "Ministry (Team Lead)",
                 image: "lead.webp",
                 imageAlt: "Clay model of a team lead at a task board with two teammates",
                 bullets: [
@@ -86,7 +92,7 @@ export const experience: ExperienceItem[] = [
                 dates: "Dec 2025 – May 2026",
                 from: "2025-12",
                 to: "2026-05",
-                label: "Ministry",
+                label: "Ministry (Software Engineer)",
                 image: "engineer.webp",
                 imageAlt: "Clay model of a dashboard window with a chart and a form button being placed",
                 bullets: [
@@ -176,8 +182,13 @@ export type ProjectItem = {
     imageAlt: string;
     href: string;
     destination: string;
+    /** Live version, shown as "Visit site" beside "View code". */
+    site?: string;
+    siteDestination?: string;
     stack?: string;
     bullets: string[];
+    /** Shown in the details under its own "Notes" label. */
+    note?: string;
     featured?: boolean;
     mathware?: boolean;
 };
@@ -207,7 +218,7 @@ export const projects: ProjectItem[] = [
         imageAlt: "Clay model of volunteers stacking blocks together, topped with a heart",
         href: links.bunat,
         destination: "bunat.moad.gov.sy",
-        stack: "Next.js, Material-UI, Zod",
+        stack: "Next.js, Material-UI, Zod, PWA",
         featured: true,
         bullets: [
             "Developed Bunat, the official national volunteering platform in Syria under the Ministry of Administrative Development, in Next.js with Material-UI and Zod, connecting volunteers with government and institutional opportunities.",
@@ -223,6 +234,9 @@ export const projects: ProjectItem[] = [
         imageAlt: "Clay model of a book with a golden pi, a sigma and geometric solids",
         href: links.mathware,
         destination: "github.com/AshameTheDestroyer/Engineers-Mathematical-Guide",
+        site: links.mathwareSite,
+        siteDestination: "ashamethedestroyer.github.io/Engineers-Mathematical-Guide",
+        note: "The project wasn't finished and was discontinued until further notice. The plan remains to finish it one day.",
         stack: "MERN Stack, MathJax, OpenAI API, PWA",
         featured: true,
         mathware: true,
@@ -240,6 +254,7 @@ export const projects: ProjectItem[] = [
         imageAlt: "Clay model of three candidate cards under a golden magnifying glass",
         href: links.skillSight,
         destination: "github.com/AshameTheDestroyer/Skill-Sight",
+        note: "The project's hosting plan has expired, so it cannot be viewed live as of now, unless downloaded locally.",
         stack: "Python, FastAPI, React.js, TypeScript",
         featured: true,
         bullets: [
@@ -256,6 +271,9 @@ export const projects: ProjectItem[] = [
         imageAlt: "Clay model of a paw print, a bone, a capsule and a green cross",
         href: links.wellness,
         destination: "github.com/AshameTheDestroyer/Wellness-Vet-Clinic",
+        site: links.wellnessSite,
+        siteDestination: "wellness-vet-clinic.vercel.app",
+        note: "A demo of my very first project for a company ever; this is the only part of it that I can publish.",
         stack: "React.js, TypeScript, SASS/SCSS",
         bullets: [
             "Designed and created core modules of a veterinary clinic management system website, including appointment scheduling, user interfaces, and pagination. Built for a company to support their platform goals, using React.js, TypeScript, and SASS/SCSS and other technologies.",
@@ -269,7 +287,9 @@ export const projects: ProjectItem[] = [
         imageAlt: "Clay model of a fan of playing cards",
         href: links.solitaire,
         destination: "github.com/AshameTheDestroyer/Solitaire",
-        stack: "Electron.js",
+        site: links.solitaireSite,
+        siteDestination: "ashamethedestroyer.github.io/Solitaire",
+        stack: "React.js, TypeScript, SCSS, Electron.js",
         bullets: [
             "Engineered a fully functional Solitaire game with complex game logic, later ported from web to desktop using Electron.js for cross-platform compatibility. Applied key software design patterns (e.g., State, Observer) to manage game flow and UI updates.",
         ],
@@ -282,7 +302,9 @@ export const projects: ProjectItem[] = [
         imageAlt: "Clay model of a golden king among pawns on a chess board",
         href: links.chess,
         destination: "github.com/AshameTheDestroyer/Chess",
-        stack: "React.js, Redux Toolkit",
+        site: links.chessSite,
+        siteDestination: "github.com/AshameTheDestroyer/Chess",
+        stack: "React.js, TypeScript, Redux Toolkit, SCSS",
         bullets: [
             "Coded a fully playable Chess game in React.js with extensive customization options, including board and piece themes, gameplay-rule toggles, and move hints. Implemented game logic using Functional Programming (FP), with efficient state management using Redux Toolkit.",
         ],
@@ -295,6 +317,8 @@ export const projects: ProjectItem[] = [
         imageAlt: "Clay model of a Sudoku board with one golden tile",
         href: links.sudoku,
         destination: "github.com/AshameTheDestroyer/Sudoku",
+        site: links.sudokuSite,
+        siteDestination: "github.com/AshameTheDestroyer/Sudoku",
         stack: "HTML, CSS, JavaScript",
         bullets: [
             "Built a responsive Sudoku game in vanilla HTML, CSS, and JavaScript with puzzle generation, input validation, hint system, and a backtracking solver, featuring a clean UI and demonstrating strong algorithmic problem-solving (recursive backtracking, constraint propagation).",

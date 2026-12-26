@@ -1,14 +1,17 @@
-import { useRef, useState, type FC } from "react";
+import { useRef, useState, type CSSProperties, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { certificates, education, languages, skillGroups, summary } from "../data/resume";
 import { useScene } from "../hooks/useScene";
 import { asset } from "../lib";
 
 const INITIAL_CERTIFICATES = 5;
+const [summaryStart, summaryEnd] = summary.split(/\bcarve\b/);
 
 export const About: FC = () => {
     const ref = useRef<HTMLDivElement>(null);
+    const carveRef = useRef<HTMLElement>(null);
     useScene(ref);
+    useScene(carveRef);
     const [showAll, setShowAll] = useState(false);
 
     return (
@@ -27,7 +30,20 @@ export const About: FC = () => {
                     <div className="about-copy">
                         <section id="about" aria-labelledby="about-heading">
                             <h2 id="about-heading">About</h2>
-                            <p className="lead">{summary}</p>
+                            <p className="lead">
+                                {summaryStart}
+                                <strong className="carve" ref={carveRef}>
+                                    <span className="visually-hidden">carve</span>
+                                    <span className="carve-letters" aria-hidden="true">
+                                        {[..."CARVE"].map((letter, index) => (
+                                            <span key={index} style={{ "--i": index } as CSSProperties}>
+                                                {letter}
+                                            </span>
+                                        ))}
+                                    </span>
+                                </strong>
+                                {summaryEnd}
+                            </p>
                             <ul className="languages">
                                 {languages.map((language) => {
                                     const [name, level] = language.replace(/\.$/, "").split(": ");

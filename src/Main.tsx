@@ -4,8 +4,10 @@ import { ThemeProvider } from "./contexts/ThemeProvider";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
 
-import "@fontsource/el-messiri/latin-700.css";
-import "@fontsource-variable/source-sans-3/wght.css";
+import "@fontsource/figtree/latin-700.css";
+import "@fontsource/figtree/latin-800.css";
+import "@fontsource/red-hat-mono/latin-400.css";
+import "@fontsource/red-hat-mono/latin-700.css";
 import "./global.css";
 
 const knownPath =

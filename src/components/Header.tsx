@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type FC } from "react";
+import { Menu, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type FC } from "react";
 import { navItems } from "../data/resume";
 
 export const Header: FC = () => {
@@ -70,14 +71,6 @@ export const Header: FC = () => {
                 }
             }
 
-            const scrolledToEnd =
-                window.innerHeight + window.scrollY >=
-                document.documentElement.scrollHeight - 8;
-            if (scrolledToEnd) {
-                setCurrent(navItems[navItems.length - 1].id);
-                return;
-            }
-
             let next = "home";
             for (const item of navItems) {
                 const heading = document.getElementById(`${item.id}-heading`);
@@ -114,6 +107,12 @@ export const Header: FC = () => {
         const focusables = menu?.querySelectorAll<HTMLElement>("a, button");
         focusables?.[0]?.focus();
 
+        const onPointerDown = (event: PointerEvent) => {
+            const target = event.target as Node;
+            if (menu?.contains(target) || menuButtonRef.current?.contains(target)) return;
+            setMenuOpen(false);
+        };
+
         const onKey = (event: KeyboardEvent) => {
             if (event.key === "Escape") {
                 setMenuOpen(false);
@@ -136,7 +135,11 @@ export const Header: FC = () => {
         };
 
         document.addEventListener("keydown", onKey);
-        return () => document.removeEventListener("keydown", onKey);
+        document.addEventListener("pointerdown", onPointerDown);
+        return () => {
+            document.removeEventListener("keydown", onKey);
+            document.removeEventListener("pointerdown", onPointerDown);
+        };
     }, [menuOpen, menuId]);
 
     const closeMenu = () => setMenuOpen(false);
@@ -183,25 +186,26 @@ export const Header: FC = () => {
                             aria-controls={menuId}
                             onClick={() => setMenuOpen((open) => !open)}
                         >
-                            Menu
+                            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+                            {menuOpen ? "Close" : "Menu"}
                         </button>
-                        {menuOpen && (
-                            <ul className="nav-menu" id={menuId}>
-                                {navItems.map((item) => (
-                                    <li key={item.id}>
-                                        <a
-                                            href={`#${item.id}`}
-                                            aria-current={
-                                                current === item.id ? "true" : undefined
-                                            }
-                                            onClick={closeMenu}
-                                        >
-                                            {item.label}
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
+                        <div className={`nav-backdrop${menuOpen ? " is-open" : ""}`} aria-hidden="true" />
+                        <ul className={`nav-menu${menuOpen ? " is-open" : ""}`} id={menuId} inert={!menuOpen}>
+                            {navItems.map((item, index) => (
+                                <li key={item.id} style={{ "--i": index } as CSSProperties}>
+                                    <a
+                                        href={`#${item.id}`}
+                                        aria-current={current === item.id ? "true" : undefined}
+                                        onClick={closeMenu}
+                                    >
+                                        <span className="nav-menu-index" aria-hidden="true">
+                                            {String(index + 1).padStart(2, "0")}
+                                        </span>
+                                        {item.label}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
                     </>
                 )}
             </nav>

@@ -1,5 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type FC } from "react";
+import { NotebookPen } from "lucide-react";
+import { useCallback, useRef, useState, type CSSProperties, type FC } from "react";
+import { DetailsDialog, DetailsDialogClose } from "../components/DetailsDialog";
 import { ExternalLink } from "../components/ExternalLink";
+import { Tilt } from "../components/Tilt";
 import { projects, type ProjectItem } from "../data/resume";
 import { useScene } from "../hooks/useScene";
 import { asset, clamp, settle } from "../lib";
@@ -10,12 +13,37 @@ const LAST = projects.length - 1;
 const TRAVEL = LAST * SCREENS_PER_PROJECT;
 const TOTAL = TRAVEL + 1.1;
 
+/** "Visit site" always leads in the primary style; the code link follows in outline. */
+const ProjectLinks: FC<{ project: ProjectItem }> = ({ project }) => {
+    const isCode = project.href.includes("github.com");
+    const site = isCode
+        ? project.site && { href: project.site, destination: project.siteDestination ?? project.site }
+        : { href: project.href, destination: project.destination };
+    return (
+        <>
+            {site && (
+                <ExternalLink className="button" href={site.href} destination={site.destination}>
+                    Visit site
+                </ExternalLink>
+            )}
+            {isCode && (
+                <ExternalLink
+                    className={`button${site ? " button-outline" : ""}`}
+                    href={project.href}
+                    destination={project.destination}
+                >
+                    View code
+                </ExternalLink>
+            )}
+        </>
+    );
+};
+
 export const Projects: FC = () => {
     const ref = useRef<HTMLElement>(null);
     const trackRef = useRef<HTMLOListElement>(null);
-    const dialogRef = useRef<HTMLDialogElement>(null);
     const [current, setCurrent] = useState(0);
-    const [open, setOpen] = useState<ProjectItem | null>(null);
+    const [open, setOpen] = useState<{ project: ProjectItem; from: HTMLElement } | null>(null);
 
     const onFrame = useCallback((pin: number) => {
         const track = trackRef.current;
@@ -30,10 +58,6 @@ export const Projects: FC = () => {
         setCurrent(Math.round(position));
     }, []);
     const reduced = useScene(ref, onFrame);
-
-    useEffect(() => {
-        if (open != null) dialogRef.current?.showModal();
-    }, [open]);
 
     const goTo = (index: number) => {
         const section = ref.current;
@@ -64,7 +88,9 @@ export const Projects: FC = () => {
                             }}
                         >
                             <div className="picture">
-                                <img src={asset(`images/projects/${project.image}`)} alt={project.imageAlt} width={1280} height={768} />
+                                <Tilt>
+                                    <img src={asset(`images/projects/${project.image}`)} alt={project.imageAlt} width={1280} height={768} />
+                                </Tilt>
                                 <img className="reflection" src={asset(`images/projects/${project.image}`)} alt="" aria-hidden="true" />
                             </div>
                             <div className="panel-copy">
@@ -72,10 +98,13 @@ export const Projects: FC = () => {
                                 <p>{project.short}</p>
                                 {project.stack && <p className="quiet">{project.stack}</p>}
                                 <p className="actions">
-                                    <ExternalLink className="button" href={project.href} destination={project.destination}>
-                                        {project.href.includes("github.com") ? "View code" : "Visit site"}
-                                    </ExternalLink>
-                                    <button type="button" className="text-button" onClick={() => setOpen(project)}>
+                                    <ProjectLinks project={project} />
+                                    <button
+                                        type="button"
+                                        className="text-button"
+                                        aria-haspopup="dialog"
+                                        onClick={(event) => setOpen({ project, from: event.currentTarget })}
+                                    >
                                         Details<span className="visually-hidden"> of {project.title}</span>
                                     </button>
                                 </p>
@@ -101,35 +130,30 @@ export const Projects: FC = () => {
                 )}
             </div>
 
-            <dialog
-                ref={dialogRef}
-                className="project-dialog"
-                aria-labelledby="project-dialog-title"
-                onClose={() => setOpen(null)}
-                onClick={(event) => {
-                    if (event.target === event.currentTarget) event.currentTarget.close();
-                }}
-            >
-                {open && (
-                    <div>
-                        <h3 id="project-dialog-title">{open.name}</h3>
-                        {open.stack && <p className="quiet">{open.stack}</p>}
-                        <ul className="bullets">
-                            {open.bullets.map((bullet) => (
-                                <li key={bullet}>{bullet}</li>
-                            ))}
-                        </ul>
-                        <p className="actions">
-                            <ExternalLink className="button" href={open.href} destination={open.destination}>
-                                {open.destination.startsWith("github.com") ? "View code" : `Visit ${open.destination}`}
-                            </ExternalLink>
-                            <button type="button" className="text-button" onClick={() => dialogRef.current?.close()}>
-                                Close
-                            </button>
-                        </p>
-                    </div>
-                )}
-            </dialog>
+            {open && (
+                <DetailsDialog from={open.from} labelledBy="project-dialog-title" onClosed={() => setOpen(null)}>
+                    <h3 id="project-dialog-title">{open.project.name}</h3>
+                    {open.project.stack && <p className="quiet">{open.project.stack}</p>}
+                    <ul className="bullets">
+                        {open.project.bullets.map((bullet) => (
+                            <li key={bullet}>{bullet}</li>
+                        ))}
+                    </ul>
+                    {open.project.note && (
+                        <aside className="project-note" aria-labelledby="project-note-label">
+                            <p id="project-note-label" className="project-note-label">
+                                <NotebookPen className="icon" aria-hidden="true" />
+                                Notes
+                            </p>
+                            <p>{open.project.note}</p>
+                        </aside>
+                    )}
+                    <p className="actions">
+                        <ProjectLinks project={open.project} />
+                        <DetailsDialogClose />
+                    </p>
+                </DetailsDialog>
+            )}
         </section>
     );
 };

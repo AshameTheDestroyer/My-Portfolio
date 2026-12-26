@@ -1,3 +1,4 @@
+import { FileText, Github, Linkedin } from "lucide-react";
 import { useRef, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { links } from "../data/resume";
@@ -23,18 +24,18 @@ export const Opening: FC = () => {
                     fetchPriority="high"
                 />
                 <div className="opening-foot">
-                    <p>Software Engineer and Full-Stack Developer, Damascus</p>
+                    <p>Software Engineer and Full-Stack Developer – Damascus, Syria</p>
                     <p className="actions">
                         <a className="button" href="#projects">
                             View projects
                         </a>
-                        <a href={asset(links.resume)} download>
+                        <ExternalLink href={asset(links.resume)} destination="Resume PDF" icon={FileText}>
                             Resume
-                        </a>
-                        <ExternalLink href={links.github} destination="github.com/AshameTheDestroyer">
+                        </ExternalLink>
+                        <ExternalLink href={links.github} destination="github.com/AshameTheDestroyer" icon={Github}>
                             GitHub
                         </ExternalLink>
-                        <ExternalLink href={links.linkedin} destination="linkedin.com/in/ashamethedestroyer">
+                        <ExternalLink href={links.linkedin} destination="linkedin.com/in/ashamethedestroyer" icon={Linkedin}>
                             LinkedIn
                         </ExternalLink>
                     </p>

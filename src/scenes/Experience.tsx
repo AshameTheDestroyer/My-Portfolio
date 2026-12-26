@@ -1,5 +1,7 @@
-import { useCallback, useRef, useState, type CSSProperties, type FC } from "react";
+import { useCallback, useId, useRef, useState, type CSSProperties, type FC } from "react";
+import { DetailsDialog, DetailsDialogClose } from "../components/DetailsDialog";
 import { ExternalLink } from "../components/ExternalLink";
+import { Tilt } from "../components/Tilt";
 import { Timeline } from "../components/Timeline";
 import { experience } from "../data/resume";
 import { useMediaQuery } from "../hooks/useMediaQuery";
@@ -14,12 +16,16 @@ const LAST = jobs.length - 1;
 const TRAVEL = LAST * SCREENS_PER_JOB;
 
 const JobPicture: FC<{ job: Job }> = ({ job }) => (
-    <img className="job-picture" src={asset(`images/experience/${job.image}`)} alt={job.imageAlt} width={1000} height={920} loading="lazy" />
+    <div className="job-picture">
+        <Tilt>
+            <img src={asset(`images/experience/${job.image}`)} alt={job.imageAlt} width={1000} height={920} loading="lazy" />
+        </Tilt>
+    </div>
 );
 
-const JobHeading: FC<{ job: Job }> = ({ job }) => (
+const JobHeading: FC<{ job: Job; titleId?: string }> = ({ job, titleId }) => (
     <>
-        <h3>{job.title}</h3>
+        <h3 id={titleId}>{job.title}</h3>
         <p className="job-place">
             {job.employerHref ? (
                 <ExternalLink href={job.employerHref} destination="LinkedIn company page">
@@ -95,6 +101,8 @@ const PinnedJobs: FC = () => {
 /** Phones, low windows and reduced motion: the jobs follow each other, details on request. */
 const ListedJob: FC<{ job: Job }> = ({ job }) => {
     const ref = useRef<HTMLLIElement>(null);
+    const titleId = useId();
+    const [openedFrom, setOpenedFrom] = useState<HTMLElement | null>(null);
     useScene(ref);
 
     return (
@@ -102,11 +110,26 @@ const ListedJob: FC<{ job: Job }> = ({ job }) => {
             <JobPicture job={job} />
             <div className="job-copy">
                 <JobHeading job={job} />
-                <details>
-                    <summary>What I did there</summary>
-                    <JobBullets job={job} />
-                </details>
+                <p>
+                    <button
+                        type="button"
+                        className="text-button job-more"
+                        aria-haspopup="dialog"
+                        onClick={(event) => setOpenedFrom(event.currentTarget)}
+                    >
+                        What I did there<span className="visually-hidden"> as {job.title}</span>
+                    </button>
+                </p>
             </div>
+            {openedFrom && (
+                <DetailsDialog from={openedFrom} labelledBy={titleId} onClosed={() => setOpenedFrom(null)}>
+                    <JobHeading job={job} titleId={titleId} />
+                    <JobBullets job={job} />
+                    <p className="actions">
+                        <DetailsDialogClose />
+                    </p>
+                </DetailsDialog>
+            )}
         </li>
     );
 };
