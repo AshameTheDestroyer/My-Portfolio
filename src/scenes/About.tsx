@@ -22,8 +22,8 @@ export const About: FC = () => {
                         <img
                             src={asset("images/character/about.webp")}
                             width={630}
-                            height={1186}
-                            alt="Clay figurine of Hashem in a black hoodie and jeans, walking with his backpack and waving hello"
+                            height={1314}
+                            alt="Clay figurine of Hashem in a black hoodie and jeans, walking in with his backpack and raising a hand in a relaxed hello"
                             loading="lazy"
                         />
                     </div>
