@@ -869,9 +869,27 @@ main:focus {
     margin-top: -100vh;
     margin-top: -100svh;
     padding-bottom: 8vw;
-    background: var(--sand);
+    background: linear-gradient(172deg, #e2c99f 0%, var(--sand) 40%, #cdae7c 100%);
     color: var(--on-sand);
     clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 calc(100% - 7vw));
+}
+
+/* Experience and About: a faint dot grid, strongest behind the pictures and gone behind the text */
+.experience::before,
+.about::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(circle, var(--dots) 1.2px, transparent 1.7px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(var(--dots-towards), transparent 12%, #000 78%);
+    pointer-events: none;
+}
+
+.experience::before {
+    --dots: rgb(11 36 34 / 0.17);
+    --dots-towards: 90deg;
 }
 
 .experience a {
@@ -1085,6 +1103,14 @@ main:focus {
 
 .about {
     --enter: 1;
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(180deg, var(--ground) 0%, #082320 55%, var(--ground) 100%);
+}
+
+.about::before {
+    --dots: rgb(77 183 160 / 0.2);
+    --dots-towards: 270deg;
 }
 
 .about-grid {
@@ -1303,32 +1329,6 @@ main:focus {
     padding-block: 7rem 4rem;
 }
 
-.address {
-    font: 700 clamp(1.9rem, 3.7vw, 3.9rem) / 1.05 var(--display);
-    letter-spacing: -0.03em;
-}
-
-.address a {
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.18em;
-}
-
-.contact-character {
-    align-self: end;
-    justify-self: end;
-    width: min(100%, 31rem);
-    max-width: none;
-    height: auto;
-    transform: translateY(calc((1 - var(--enter)) * 60%));
-    will-change: transform;
-}
-
-/* Signature */
-
-.signature {
-    height: 215vh;
-    height: 215svh;
-    /* Jumping to #brand lands at the end of the page, where the signature is fully drawn */
 .contact-call {
     max-width: 11.5ch;
     margin-bottom: 1.2rem;
@@ -1366,6 +1366,32 @@ main:focus {
     background: var(--sand);
 }
 
+.address {
+    font: 700 clamp(1.9rem, 3.7vw, 3.9rem) / 1.05 var(--display);
+    letter-spacing: -0.03em;
+}
+
+.address a {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+}
+
+.contact-character {
+    align-self: end;
+    justify-self: end;
+    width: min(100%, 31rem);
+    max-width: none;
+    height: auto;
+    transform: translateY(calc((1 - var(--enter)) * 60%));
+    will-change: transform;
+}
+
+/* Signature */
+
+.signature {
+    height: 215vh;
+    height: 215svh;
+    /* Jumping to #brand lands at the end of the page, where the signature is fully drawn */
     scroll-margin-top: -215vh;
     background: var(--ground-deep);
 }
