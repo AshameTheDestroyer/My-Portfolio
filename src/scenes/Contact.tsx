@@ -69,7 +69,7 @@ export const Contact: FC = () => {
                     className="contact-character"
                     src={asset("images/character/contact.webp")}
                     width={630}
-                    height={796}
+                    height={919}
                     alt=""
                     loading="lazy"
                 />
