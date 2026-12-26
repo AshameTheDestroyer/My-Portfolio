@@ -1014,6 +1014,10 @@ main:focus {
     height: auto;
 }
 
+.signature.is-still canvas {
+    width: min(100%, 44rem, 100svh - var(--header-h) - 6.5rem);
+}
+
 /* Low laptop screens: the pinned jobs keep clear of the timeline */
 
 @media (max-height: 799px) {
