@@ -209,10 +209,17 @@ main:focus {
 .brand {
     display: inline-flex;
     align-items: center;
+    gap: 0.65rem;
     min-height: 44px;
     font: 700 1.25rem/1 var(--display);
     white-space: nowrap;
     text-decoration: none;
+}
+
+.brand img {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
 }
 
 .site-nav {
