@@ -1150,11 +1150,30 @@ main:focus {
     justify-content: center;
 }
 
-.signature canvas {
+.signature .mark svg {
     width: 100%;
     height: auto;
     max-height: 100%;
     aspect-ratio: 910 / 830;
+}
+
+.signature mask path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.signature mask path.punch {
+    stroke: #000;
+    /* A little wider than the reveal, so a later pass stays hidden until its dash arrives. */
+    stroke-width: 44;
+}
+
+.signature mask path.reveal {
+    stroke: #fff;
+    /* Covers the gold ink without the round cap reaching the next pass at a crossing. */
+    stroke-width: 36;
+    stroke-dasharray: 1 1.2;
 }
 
 .signature p {
