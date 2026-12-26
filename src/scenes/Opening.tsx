@@ -24,7 +24,7 @@ const LidLogo: FC = () => (
                 </feMerge>
             </filter>
         </defs>
-        <g transform="matrix(0.6091 -0.1253 -0.1878 0.819 499.91 586.25)">
+        <g transform="matrix(0.55 -0.0944 -0.16 0.7644 489 597)">
             <g transform="scale(0.4) translate(-50 -45)" filter="url(#lid-logo-glow)" fill="none" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round">
                 <g className="lid-zone" stroke="currentColor">
                     <path d="M6 2 22 58M24 24l14 46" />
