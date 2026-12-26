@@ -13,6 +13,23 @@ const TIMES = [
 const ART_W = 910;
 const ART_H = 830;
 const CELL = 12;
+
+/** The scene canvas holds the whole logo disc. */
+const SCENE = 1024;
+const LOGO_PX = 629;
+/**
+ * The logo's line art is the signature drawn smaller. A logo pixel sits on the
+ * signature at LOGO_SCALE times its offset from LOGO_CENTER, around ART_CENTER.
+ */
+const LOGO_SCALE = 1.915;
+const LOGO_CENTER = [314, 305.5];
+const ART_CENTER = [454.81, 414.55];
+/** Share of the logo radius inside the cream rim, where gold is line art. */
+const LINE_RADIUS = 0.87;
+const DISC = [0, 51, 43];
+/** Red channel of the disc and of the darkest gold, which sets how much of a pixel is line. */
+const DISC_RED = 6;
+const GOLD_RED = 150;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 type Sample = {
@@ -31,9 +48,6 @@ type StrokeFit = {
     samples: Sample[];
     grid: Map<string, Sample[]>;
 };
-
-const partsFor = (drawn: number) =>
-    TIMES.map(([from, to]) => clamp((drawn - from) / (to - from)));
 
 const cellKey = (x: number, y: number) => `${x},${y}`;
 
@@ -681,17 +695,98 @@ const buildAppear = (pix: Uint8ClampedArray) => {
     return appear;
 };
 
+type LineArt = {
+    /** Pixel indices of the logo's gold line on the scene canvas. */
+    index: Uint32Array;
+    /** Their colours with the disc taken out, so they can stand on the page alone. */
+    rgba: Uint8ClampedArray;
+    appear: Float32Array;
+};
+
+/** When a signature pixel is uncovered, or the nearest uncovered one within a few pixels. */
+const appearNear = (appear: Float32Array, x: number, y: number) => {
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    let best = 2;
+    let bestDist = Infinity;
+    for (let oy = -3; oy <= 3; oy++) {
+        for (let ox = -3; ox <= 3; ox++) {
+            const xx = ix + ox;
+            const yy = iy + oy;
+            if (xx < 0 || yy < 0 || xx >= ART_W || yy >= ART_H) continue;
+            const time = appear[yy * ART_W + xx];
+            if (time >= 2) continue;
+            const dist = ox * ox + oy * oy;
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = time;
+            }
+        }
+    }
+    return best < 2 ? best : 1;
+};
+
+/**
+ * Lift the gold line off the logo's disc and give each line pixel the time its
+ * place on the signature is uncovered, so the strokes draw the logo's own line.
+ */
+const buildLineArt = (logo: Uint8ClampedArray, appear: Float32Array): LineArt => {
+    const index: number[] = [];
+    const rgba: number[] = [];
+    const times: number[] = [];
+    const centre = (SCENE - 1) / 2;
+    const toLogo = LOGO_PX / SCENE;
+
+    for (let y = 0; y < SCENE; y++) {
+        for (let x = 0; x < SCENE; x++) {
+            if (Math.hypot(x - centre, y - centre) > centre * LINE_RADIUS) continue;
+            const i = y * SCENE + x;
+            const o = i * 4;
+            const t = clamp((logo[o] - DISC_RED) / (GOLD_RED - DISC_RED));
+            if (t < 0.02) continue;
+            index.push(i);
+            for (let c = 0; c < 3; c++) {
+                rgba.push(clamp((logo[o + c] - (1 - t) * DISC[c]) / t, 0, 255));
+            }
+            rgba.push(t * logo[o + 3]);
+            const lx = (x + 0.5) * toLogo - 0.5;
+            const ly = (y + 0.5) * toLogo - 0.5;
+            times.push(
+                appearNear(
+                    appear,
+                    LOGO_SCALE * (lx - LOGO_CENTER[0]) + ART_CENTER[0],
+                    LOGO_SCALE * (ly - LOGO_CENTER[1]) + ART_CENTER[1],
+                ),
+            );
+        }
+    }
+
+    return {
+        index: Uint32Array.from(index),
+        rgba: Uint8ClampedArray.from(rgba),
+        appear: Float32Array.from(times),
+    };
+};
+
+const loadImage = (path: string) => {
+    const image = new Image();
+    image.src = asset(path);
+    return image.decode().then(() => image);
+};
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
 export const Signature: FC = () => {
     const ref = useRef<HTMLElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const drawnRef = useRef(0);
-    const paintRef = useRef<(drawn: number) => void>(() => {});
+    const progressRef = useRef(0);
+    const paintRef = useRef<(progress: number) => void>(() => {});
 
     const onFrame = useCallback((pin: number, enter: number) => {
         // Starts while the page is still arriving, so the screen is never empty.
-        const drawn = clamp((enter - 0.5 + pin) / 1.35);
-        drawnRef.current = drawn;
-        paintRef.current(drawn);
+        const progress = enter - 0.5 + pin;
+        progressRef.current = progress;
+        paintRef.current(progress);
     }, []);
     const reduced = useScene(ref, onFrame);
 
@@ -702,54 +797,68 @@ export const Signature: FC = () => {
         if (!context) return;
 
         let cancelled = false;
-        const image = new Image();
-        image.src = asset("images/signature.webp");
+        const logoCanvas = document.createElement("canvas");
+        logoCanvas.width = SCENE;
+        logoCanvas.height = SCENE;
+        const logoContext = logoCanvas.getContext("2d", { willReadFrequently: true });
+        const showLogo = () => {
+            context.clearRect(0, 0, SCENE, SCENE);
+            context.drawImage(logoCanvas, 0, 0);
+        };
 
-        const art = document.createElement("canvas");
-        art.width = ART_W;
-        art.height = ART_H;
-        const artContext = art.getContext("2d", { willReadFrequently: true });
-
-        image.onload = () => {
-            if (cancelled || !artContext) return;
-            artContext.drawImage(image, 0, 0, ART_W, ART_H);
-            if (reduced) {
-                context.clearRect(0, 0, ART_W, ART_H);
-                context.drawImage(image, 0, 0, ART_W, ART_H);
-                return;
-            }
-
-            const source = artContext.getImageData(0, 0, ART_W, ART_H);
-            const appear = buildAppear(source.data);
-            const frame = context.createImageData(ART_W, ART_H);
-
-            const paint = (drawn: number) => {
-                const parts = partsFor(drawn);
-                if (parts.every((part) => part >= 1)) {
-                    context.clearRect(0, 0, ART_W, ART_H);
-                    context.drawImage(image, 0, 0, ART_W, ART_H);
+        void Promise.all([loadImage("images/logo-full.webp"), loadImage("images/signature.webp")]).then(
+            ([logo, signature]) => {
+                if (cancelled || !logoContext) return;
+                logoContext.imageSmoothingQuality = "high";
+                logoContext.drawImage(logo, 0, 0, SCENE, SCENE);
+                if (reduced) {
+                    showLogo();
                     return;
                 }
 
-                const src = source.data;
-                const dst = frame.data;
-                for (let i = 0; i < ART_W * ART_H; i++) {
-                    const o = i * 4;
-                    if (appear[i] <= drawn) {
-                        dst[o] = src[o];
-                        dst[o + 1] = src[o + 1];
-                        dst[o + 2] = src[o + 2];
-                        dst[o + 3] = src[o + 3];
-                    } else {
-                        dst[o + 3] = 0;
-                    }
-                }
-                context.putImageData(frame, 0, 0);
-            };
+                const art = document.createElement("canvas");
+                art.width = ART_W;
+                art.height = ART_H;
+                const artContext = art.getContext("2d", { willReadFrequently: true });
+                if (!artContext) return;
+                artContext.drawImage(signature, 0, 0, ART_W, ART_H);
+                const appear = buildAppear(artContext.getImageData(0, 0, ART_W, ART_H).data);
+                const line = buildLineArt(logoContext.getImageData(0, 0, SCENE, SCENE).data, appear);
+                const frame = context.createImageData(SCENE, SCENE);
 
-            paintRef.current = paint;
-            paint(drawnRef.current);
-        };
+                const paint = (progress: number) => {
+                    const drawn = clamp(progress / 1.2);
+                    const disc = smooth(clamp((progress - 1.22) / 0.2));
+                    if (disc >= 1) {
+                        showLogo();
+                        return;
+                    }
+
+                    const dst = frame.data;
+                    for (let k = 0; k < line.index.length; k++) {
+                        const o = line.index[k] * 4;
+                        if (line.appear[k] <= drawn) {
+                            const s = k * 4;
+                            dst[o] = line.rgba[s];
+                            dst[o + 1] = line.rgba[s + 1];
+                            dst[o + 2] = line.rgba[s + 2];
+                            dst[o + 3] = line.rgba[s + 3];
+                        } else {
+                            dst[o + 3] = 0;
+                        }
+                    }
+                    context.putImageData(frame, 0, 0);
+                    if (disc > 0) {
+                        context.globalAlpha = disc;
+                        context.drawImage(logoCanvas, 0, 0);
+                        context.globalAlpha = 1;
+                    }
+                };
+
+                paintRef.current = paint;
+                paint(progressRef.current);
+            },
+        );
 
         return () => {
             cancelled = true;
@@ -762,10 +871,10 @@ export const Signature: FC = () => {
             <div className="stage">
                 <canvas
                     ref={canvasRef}
-                    width={ART_W}
-                    height={ART_H}
+                    width={SCENE}
+                    height={SCENE}
                     role="img"
-                    aria-label="Signature of Hashem Wannous"
+                    aria-label="Monogram logo of Hashem Wannous"
                 />
                 <p>
                     Hashem Wannous, Damascus <a href="#home">Back to top</a>
