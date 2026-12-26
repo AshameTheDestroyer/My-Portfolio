@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState, type CSSProperties, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
-import { Figurine } from "../components/Figurine";
 import { Timeline } from "../components/Timeline";
 import { experience } from "../data/resume";
 import { useMediaQuery } from "../hooks/useMediaQuery";
@@ -15,7 +14,7 @@ const LAST = jobs.length - 1;
 const TRAVEL = LAST * SCREENS_PER_JOB;
 
 const JobPicture: FC<{ job: Job }> = ({ job }) => (
-    <Figurine className="job-picture" src={asset(`images/experience/${job.image}`)} alt={job.imageAlt} pose={job.pose} />
+    <img className="job-picture" src={asset(`images/experience/${job.image}`)} alt={job.imageAlt} width={1000} height={920} loading="lazy" />
 );
 
 const JobHeading: FC<{ job: Job }> = ({ job }) => (
