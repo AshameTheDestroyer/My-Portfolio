@@ -70,11 +70,9 @@ export const Header: FC = () => {
                 }
             }
 
-            const scrolledToEnd =
-                window.innerHeight + window.scrollY >=
-                document.documentElement.scrollHeight - 8;
-            if (scrolledToEnd) {
-                setCurrent(navItems[navItems.length - 1].id);
+            const brand = document.getElementById("brand");
+            if (brand != null && brand.getBoundingClientRect().top - offset <= 0) {
+                setCurrent("brand");
                 return;
             }
 

@@ -1,5 +1,7 @@
+import { NotebookPen } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
+import { Tilt } from "../components/Tilt";
 import { projects, type ProjectItem } from "../data/resume";
 import { useScene } from "../hooks/useScene";
 import { asset, clamp, settle } from "../lib";
@@ -64,7 +66,9 @@ export const Projects: FC = () => {
                             }}
                         >
                             <div className="picture">
-                                <img src={asset(`images/projects/${project.image}`)} alt={project.imageAlt} width={1280} height={768} />
+                                <Tilt glare>
+                                    <img src={asset(`images/projects/${project.image}`)} alt={project.imageAlt} width={1280} height={768} />
+                                </Tilt>
                                 <img className="reflection" src={asset(`images/projects/${project.image}`)} alt="" aria-hidden="true" />
                             </div>
                             <div className="panel-copy">
@@ -75,6 +79,11 @@ export const Projects: FC = () => {
                                     <ExternalLink className="button" href={project.href} destination={project.destination}>
                                         {project.href.includes("github.com") ? "View code" : "Visit site"}
                                     </ExternalLink>
+                                    {project.site && (
+                                        <ExternalLink className="button button-outline" href={project.site} destination={project.siteDestination ?? project.site}>
+                                            Visit site
+                                        </ExternalLink>
+                                    )}
                                     <button type="button" className="text-button" onClick={() => setOpen(project)}>
                                         Details<span className="visually-hidden"> of {project.title}</span>
                                     </button>
@@ -119,10 +128,24 @@ export const Projects: FC = () => {
                                 <li key={bullet}>{bullet}</li>
                             ))}
                         </ul>
+                        {open.note && (
+                            <aside className="project-note" aria-labelledby="project-note-label">
+                                <p id="project-note-label" className="project-note-label">
+                                    <NotebookPen className="icon" aria-hidden="true" />
+                                    Notes
+                                </p>
+                                <p>{open.note}</p>
+                            </aside>
+                        )}
                         <p className="actions">
                             <ExternalLink className="button" href={open.href} destination={open.destination}>
                                 {open.destination.startsWith("github.com") ? "View code" : `Visit ${open.destination}`}
                             </ExternalLink>
+                            {open.site && (
+                                <ExternalLink className="button button-outline" href={open.site} destination={open.siteDestination ?? open.site}>
+                                    Visit site
+                                </ExternalLink>
+                            )}
                             <button type="button" className="text-button" onClick={() => dialogRef.current?.close()}>
                                 Close
                             </button>

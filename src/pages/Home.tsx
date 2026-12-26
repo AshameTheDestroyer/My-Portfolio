@@ -1,4 +1,5 @@
 import { useEffect, type FC } from "react";
+import { BackToTop } from "../components/BackToTop";
 import { Header } from "../components/Header";
 import { About } from "../scenes/About";
 import { Contact } from "../scenes/Contact";
@@ -25,6 +26,7 @@ export const Home: FC = () => {
                 <Contact />
             </main>
             <Signature />
+            <BackToTop />
         </>
     );
 };

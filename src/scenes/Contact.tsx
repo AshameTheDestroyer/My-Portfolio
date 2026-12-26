@@ -1,3 +1,4 @@
+import { FileText, Github, Linkedin, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useRef, useState, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { links } from "../data/resume";
@@ -25,7 +26,7 @@ export const Contact: FC = () => {
         <section id="contact" className="contact" ref={ref} aria-labelledby="contact-heading">
             <div className="wrap contact-grid">
                 <div className="contact-copy">
-                    <h2 id="contact-heading">Contact</h2>
+                    <h2 id="contact-heading">Contact me</h2>
                     <p className="address">
                         <a href={links.email}>
                             hashem.wannous
@@ -37,25 +38,28 @@ export const Contact: FC = () => {
                         <button type="button" className="button" onClick={copy}>
                             Copy email
                         </button>
-                        <ExternalLink href={links.whatsapp} destination="wa.me/963947233978">
+                        <ExternalLink href={links.whatsapp} destination="wa.me/963947233978" icon={MessageCircle}>
                             WhatsApp
                         </ExternalLink>
-                        <a href="tel:+963947233978">+963 947 233 978</a>
+                        <a href="tel:+963947233978">
+                            <Phone className="icon icon-lead" aria-hidden="true" />
+                            +963 947 233 978
+                        </a>
                         <span role="status">{copied}</span>
                     </p>
                     <p className="actions">
-                        <ExternalLink href={links.linkedin} destination="linkedin.com/in/ashamethedestroyer">
+                        <ExternalLink href={links.linkedin} destination="linkedin.com/in/ashamethedestroyer" icon={Linkedin}>
                             LinkedIn
                         </ExternalLink>
-                        <ExternalLink href={links.github} destination="github.com/AshameTheDestroyer">
+                        <ExternalLink href={links.github} destination="github.com/AshameTheDestroyer" icon={Github}>
                             GitHub
                         </ExternalLink>
-                        <ExternalLink href={links.maps} destination="Google Maps">
+                        <ExternalLink href={asset(links.resume)} destination="Resume PDF" icon={FileText}>
+                            Resume PDF
+                        </ExternalLink>
+                        <ExternalLink href={links.maps} destination="Google Maps" icon={MapPin}>
                             Damascus, Syria
                         </ExternalLink>
-                        <a href={asset(links.resume)} download>
-                            Resume PDF
-                        </a>
                     </p>
                 </div>
                 <img

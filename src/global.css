@@ -124,10 +124,15 @@ main:focus {
 
 .icon {
     display: inline-block;
+    flex: none;
     width: 1em;
     height: 1em;
     margin-left: 0.15em;
     vertical-align: -0.1em;
+}
+
+.icon.icon-lead {
+    margin: 0 0.45em 0 0;
 }
 
 .wrap {
@@ -170,6 +175,16 @@ main:focus {
 
 .button:hover {
     background: var(--primary-light);
+}
+
+.button.button-outline {
+    background: none;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.button.button-outline:hover {
+    background: rgb(0 146 110 / 0.22);
 }
 
 .text-button {
@@ -368,7 +383,7 @@ main:focus {
     inset: auto 0 0;
     z-index: 3;
     display: grid;
-    gap: 0.6rem;
+    gap: 1.6rem;
     padding: 4rem var(--gutter) 2rem;
     opacity: calc(1.15 - var(--pin) * 3);
 }
@@ -443,6 +458,11 @@ main:focus {
     border-radius: 0.35rem;
 }
 
+.picture .tilt,
+.picture .tilt-glare {
+    border-radius: 0.35rem;
+}
+
 .picture .reflection {
     position: absolute;
     top: calc(100% + 0.5rem);
@@ -457,6 +477,14 @@ main:focus {
     gap: 1rem;
     max-width: 30rem;
     transform: translateX(calc(var(--offset) * 9vw));
+}
+
+.panel-copy .actions {
+    column-gap: 0.9rem;
+}
+
+.panel-copy .button {
+    padding-inline: 1rem;
 }
 
 .panel h3 {
@@ -480,7 +508,7 @@ main:focus {
     z-index: 2;
     display: flex;
     justify-content: space-between;
-    padding: 0.5rem var(--gutter) 1rem;
+    padding: 0.5rem calc(var(--gutter) + 4rem) 1rem var(--gutter);
 }
 
 .project-index ul {
@@ -536,6 +564,61 @@ main:focus {
 
 .project-dialog h3 {
     font-size: clamp(1.5rem, 3vw, 2.1rem);
+}
+
+.project-note {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.95rem 1.15rem 1.05rem;
+    border-left: 3px solid var(--sand);
+    border-radius: 0 0.35rem 0.35rem 0;
+    background: rgb(217 189 144 / 0.09);
+}
+
+.project-note-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--sand);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.project-note-label .icon {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+}
+
+/* Pictures that lean towards the mouse. Tilt.tsx sets --tilt-x and --tilt-y from -0.5 to 0.5. */
+
+.tilt {
+    --tilt-x: 0;
+    --tilt-y: 0;
+    position: relative;
+    transform: perspective(900px) rotateX(calc(var(--tilt-y) * -16deg)) rotateY(calc(var(--tilt-x) * 18deg));
+    transition: transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tilt.is-tilting {
+    transform: perspective(900px) rotateX(calc(var(--tilt-y) * -16deg)) rotateY(calc(var(--tilt-x) * 18deg)) scale(1.03);
+    transition-duration: 160ms;
+}
+
+.tilt-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgb(255 244 214 / 0.3), transparent 55%);
+    opacity: 0;
+    transition: opacity 450ms ease;
+}
+
+.tilt.is-tilting .tilt-glare {
+    opacity: 1;
 }
 
 /* Experience: a sheet of sand that rises over the last project on a slant, then holds still while the jobs change */
@@ -601,7 +684,19 @@ main:focus {
 .job-picture {
     display: block;
     width: 100%;
+}
+
+.job-picture img {
+    display: block;
+    width: 100%;
     height: auto;
+    filter: drop-shadow(0 0 0 rgb(11 36 34 / 0));
+    transition: filter 650ms ease;
+}
+
+.job-picture .is-tilting img {
+    filter: drop-shadow(calc(var(--tilt-x) * -26px) calc(14px + var(--tilt-y) * -20px) 16px rgb(11 36 34 / 0.22));
+    transition-duration: 160ms;
 }
 
 .jobs-pinned {
@@ -659,6 +754,7 @@ main:focus {
 .timeline {
     position: relative;
     z-index: 2;
+    margin-right: 4rem;
 }
 
 .timeline ul {
@@ -680,13 +776,15 @@ main:focus {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    padding: 0 0.8rem;
+    padding: 0 0.6rem;
     border: 0;
     border-radius: 0.35rem;
     background: #c6a672;
     color: var(--on-sand);
+    font-size: 0.8125rem;
+    line-height: 1.08;
     text-align: left;
-    white-space: nowrap;
+    text-wrap: balance;
     transition: background-color 220ms ease, color 220ms ease;
 }
 
@@ -805,6 +903,75 @@ main:focus {
     max-width: 38rem;
     font-size: clamp(1.05rem, 1.4vw, 1.25rem);
     line-height: 1.6;
+}
+
+/* "carve" in the summary, cut into gold letter by letter as About scrolls in */
+
+.carve {
+    --gold-hi: #f8e2a6;
+    --gold: #d3a853;
+    --gold-deep: #7f5a1f;
+    --cut: clamp(0, (var(--enter, 1) - 0.4) * 5, 1);
+    position: relative;
+    display: inline-block;
+    margin: 0 0.06em;
+    font: 800 2.1em/0.9 var(--display);
+    letter-spacing: 0.07em;
+    vertical-align: -0.1em;
+}
+
+.carve-letters > span {
+    --k: clamp(0, (var(--enter, 1) - 0.42 - var(--i) * 0.045) * 9, 1);
+    display: inline-block;
+    color: transparent;
+    background: linear-gradient(112deg, var(--gold-deep) 0%, var(--gold) 26%, var(--gold-hi) 42%, var(--gold) 56%, var(--gold-deep) 78%, var(--gold) 100%);
+    background-size: 520% 100%;
+    background-position: calc(var(--i) * 22% + (1 - var(--enter, 1)) * 140%) 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 -1.5px 0 rgb(0 0 0 / 0.85)) drop-shadow(0 1px 0 rgb(255 232 180 / 0.4)) drop-shadow(0 0 14px rgb(211 168 83 / 0.28));
+    opacity: var(--k);
+    transform: translateY(calc((1 - var(--k)) * 0.45em)) rotate(calc((1 - var(--k)) * -12deg)) scale(calc(0.7 + var(--k) * 0.3));
+    transition: transform 300ms ease;
+}
+
+.carve:hover .carve-letters > span {
+    transform: translateY(calc(sin(var(--i) * 1.3) * -0.08em));
+}
+
+/* The groove under the word, cut left to right */
+.carve::after {
+    content: "";
+    position: absolute;
+    left: 0.04em;
+    right: 0.1em;
+    bottom: -0.14em;
+    height: 0.08em;
+    border-radius: 1em;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold-hi) 45%, var(--gold-deep));
+    box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.7), 0 0 10px rgb(211 168 83 / 0.35);
+    transform: scaleX(var(--cut));
+    transform-origin: left;
+}
+
+/* Gold chips thrown off while the letters are cut */
+.carve::before {
+    content: "";
+    position: absolute;
+    top: 0.1em;
+    left: calc(var(--cut) * 88%);
+    width: 0.09em;
+    height: 0.09em;
+    border-radius: 1px;
+    background: var(--gold-hi);
+    box-shadow:
+        0.3em -0.35em 0 var(--gold),
+        0.55em -0.1em 0 -0.01em var(--gold-hi),
+        0.18em -0.6em 0 -0.015em var(--gold),
+        -0.2em -0.45em 0 -0.02em var(--gold-hi);
+    opacity: min(var(--cut) * 4, (1 - var(--cut)) * 4, 1);
+    transform: rotate(calc(var(--cut) * 140deg));
+    pointer-events: none;
 }
 
 .languages {
@@ -950,12 +1117,55 @@ main:focus {
     object-fit: contain;
 }
 
+.to-top {
+    position: fixed;
+    right: var(--gutter);
+    bottom: 1.25rem;
+    z-index: 18;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--on-primary);
+    box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 0.38);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(1rem) scale(0.85);
+    transition: opacity 240ms ease, transform 240ms ease, visibility 0s linear 240ms, background-color 160ms ease;
+}
+
+.to-top.is-shown {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 240ms ease, transform 240ms ease, visibility 0s, background-color 160ms ease;
+}
+
+.to-top:hover {
+    background: var(--primary-light);
+}
+
+.to-top svg {
+    width: 1.4rem;
+    height: 1.4rem;
+}
+
 .signature p {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0 1.5rem;
     color: var(--quiet);
+}
+
+@media (max-width: 520px) {
+    .signature .stage {
+        padding-bottom: 5rem;
+    }
 }
 
 .not-found {
@@ -1053,12 +1263,18 @@ main:focus {
     }
 
     .timeline ul {
-        height: 4.3rem;
+        height: 5.1rem;
     }
 
     .timeline li {
-        top: calc((2 - var(--row)) * 2.2rem);
-        height: 2.1rem;
+        top: calc((2 - var(--row)) * 2.6rem);
+        height: 2.5rem;
+    }
+
+    .timeline button {
+        padding-inline: 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1.05;
     }
 }
 

@@ -1,6 +1,6 @@
 # Hashem Wannous
 
-Portfolio for Hashem Wannous, Software Engineer and Full-Stack Developer in Damascus.
+Portfolio for Hashem Wannous, Software Engineer and Full-Stack Developer in Damascus, Syria.
 
 ```
 npm install

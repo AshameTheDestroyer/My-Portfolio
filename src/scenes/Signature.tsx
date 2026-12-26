@@ -867,7 +867,7 @@ export const Signature: FC = () => {
     }, [reduced]);
 
     return (
-        <footer className={`signature${reduced ? " is-still" : ""}`} ref={ref}>
+        <footer id="brand" className={`signature${reduced ? " is-still" : ""}`} ref={ref} aria-label="Brand">
             <div className="stage">
                 <canvas
                     ref={canvasRef}
@@ -877,7 +877,7 @@ export const Signature: FC = () => {
                     aria-label="Monogram logo of Hashem Wannous"
                 />
                 <p>
-                    Hashem Wannous, Damascus <a href="#home">Back to top</a>
+                    Hashem Wannous, Damascus, Syria
                 </p>
             </div>
         </footer>
