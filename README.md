@@ -29,14 +29,20 @@ No animation library is used. People who ask their device for less motion get a 
 
 ## New character poses
 
-Attach the original figurine picture to an image tool and use one of these prompts.
+Attach the figurine picture to an image tool, ask for a plain white background, and use one of these prompts.
 
-**Contact (`contact.webp`), waving**
+**Opening (`hero.webp`), green hoodie with the Predator Helios Neo 16S AI**
 
-> Keep this exact clay figurine: same face, hair, beard, glasses, dark green hoodie with no logo, same soft clay texture and lighting. New pose: waist up, body turned slightly to the left of the picture, right hand raised in a friendly wave, other hand relaxed, a warm confident smile and relaxed eyebrows. No laptop, no other objects, no text. Plain light beige background, nothing cropped at the sides or top.
+> Keep this exact clay figurine, framing and lighting. Only change the laptop: a slim matte obsidian-black 16-inch lid seen from behind, slightly rounded corners, a crisp chamfered edge, and no logo or marks on it.
 
-**Opening (`hero.webp`), confident**
+The lid's glowing emblem is drawn over the picture by `LidLogo` in `src/scenes/Opening.tsx`. If the laptop moves, measure the lid's four corners again and update the `matrix(...)` there.
 
-> Keep this exact clay figurine: same face, hair, beard, glasses, dark green hoodie with no logo, same soft clay texture and lighting. New pose: seen from the head to the hips, turned slightly to the left of the picture, holding the open laptop on one arm, looking at the viewer with a calm confident smile. No other objects, no text. Plain light beige background, nothing cropped at the sides or top.
+**About (`about.webp`), black hoodie, walking and waving**
 
-Remove the background, then save as WebP with transparency.
+> Clay figurine, full body, no base: swept-back dark hair, black glasses, full beard, black hoodie with a cream paint splash, blue jeans, black boots. Mid-stride towards the viewer, waving with the hand on the right of the picture, a black backpack over the other shoulder.
+
+**Contact (`contact.webp`), black suit, offering a handshake**
+
+> Clay figurine bust cut at the waist: tight black curls, black glasses, full beard, black suit, white shirt, green striped tie, small silver eagle lapel pin. Smiling, reaching a hand towards the left of the picture for a handshake.
+
+Remove the background, then save as WebP with transparency, 630 pixels wide.
