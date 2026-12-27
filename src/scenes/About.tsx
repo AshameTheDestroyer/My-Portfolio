@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 import { useRef, type CSSProperties, type FC } from "react";
 import { Certificates } from "../components/Certificates";
 import { ExternalLink } from "../components/ExternalLink";
@@ -61,13 +62,15 @@ export const About: FC = () => {
                                     return (
                                         <li key={language.name} className={language.cefr ? undefined : "is-native"}>
                                             <strong>{language.name}</strong>
-                                            <span className="language-badge">{language.cefr ?? language.level}</span>
+                                            <span className="language-badge">
+                                                {language.cefr ?? <Star className="icon" fill="currentColor" aria-hidden="true" />}
+                                            </span>
                                             <span className="language-meter" aria-hidden="true">
                                                 {CEFR.map((step, index) => (
                                                     <span key={step} className={index < filled ? "is-filled" : undefined} />
                                                 ))}
                                             </span>
-                                            {language.cefr && <span className="language-level">{language.level}</span>}
+                                            <span className="language-level">{language.level}</span>
                                         </li>
                                     );
                                 })}

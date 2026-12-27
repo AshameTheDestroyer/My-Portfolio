@@ -3,9 +3,13 @@ import { useEffect, useRef, useState, type CSSProperties, type FC, type Keyboard
 import { skillGroups } from "../data/resume";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { asset } from "../lib";
+import { Tooltip } from "./Tooltip";
 
 /** How long each group stays before the next one comes in. */
 const DWELL_MS = 5200;
+/** The outgoing icons drift out one after another; this is how long the last one takes. */
+const LEAVE_MS = 420;
+const LEAVE_STAGGER_MS = 22;
 const COLUMNS = { wide: 5, narrow: 4 };
 const MOST_SKILLS = Math.max(...skillGroups.map((group) => group.items.length));
 
@@ -20,10 +24,24 @@ const skillIcon = (skill: string) =>
             .replace(/^-|-$/g, "")}.webp`,
     );
 
+const Icons: FC<{ group: number; leaving?: boolean }> = ({ group, leaving }) => (
+    <ul className={leaving ? "showcase-icons is-leaving" : "showcase-icons"} aria-hidden={leaving || undefined}>
+        {skillGroups[group].items.map((skill, index) => (
+            <li key={skill} style={{ "--i": index } as CSSProperties}>
+                <img src={skillIcon(skill)} width={192} height={192} alt="" decoding="async" />
+                <span>{skill}</span>
+            </li>
+        ))}
+    </ul>
+);
+
 export const SkillShowcase: FC = () => {
     const ref = useRef<HTMLDivElement>(null);
     const tabs = useRef<(HTMLButtonElement | null)[]>([]);
     const [active, setActive] = useState(0);
+    const [leaving, setLeaving] = useState<number | null>(null);
+    const [direction, setDirection] = useState(1);
+    const [turn, setTurn] = useState(0);
     const [stopped, setStopped] = useState(false);
     const [held, setHeld] = useState(false);
     const [onScreen, setOnScreen] = useState(false);
@@ -48,28 +66,48 @@ export const SkillShowcase: FC = () => {
         }
     }, [active, reducedMotion]);
 
-    const select = (index: number, focus = false) => {
+    useEffect(() => {
+        if (leaving == null) return;
+        const timer = window.setTimeout(() => setLeaving(null), LEAVE_MS + skillGroups[leaving].items.length * LEAVE_STAGGER_MS);
+        return () => window.clearTimeout(timer);
+    }, [leaving, turn]);
+
+    /** `step` says which way the reel turns: 1 brings the next group in from the right, -1 from the left. */
+    const select = (index: number, step?: number, focus = false) => {
         const next = (index + skillGroups.length) % skillGroups.length;
+        if (next === active) return;
+        setDirection(step ?? (next > active ? 1 : -1));
+        setLeaving(active);
+        setTurn((value) => value + 1);
         setActive(next);
         if (focus) tabs.current[next]?.focus();
     };
 
     const onTabKey = (event: KeyboardEvent) => {
-        const moves: Record<string, number> = { ArrowRight: active + 1, ArrowLeft: active - 1, Home: 0, End: skillGroups.length - 1 };
+        const moves: Record<string, [number, number]> = {
+            ArrowRight: [active + 1, 1],
+            ArrowLeft: [active - 1, -1],
+            Home: [0, -1],
+            End: [skillGroups.length - 1, 1],
+        };
         if (!(event.key in moves)) return;
         event.preventDefault();
-        select(moves[event.key], true);
+        select(...moves[event.key], true);
     };
+
+    const toggleLabel = stopped ? "Play the skills" : "Pause the skills";
 
     return (
         <div
             className="showcase"
             ref={ref}
             data-cycling={cycling}
+            data-still={reducedMotion}
             style={
                 {
                     "--rows-wide": Math.ceil(MOST_SKILLS / COLUMNS.wide),
                     "--rows-narrow": Math.ceil(MOST_SKILLS / COLUMNS.narrow),
+                    "--dir": direction,
                 } as CSSProperties
             }
             onPointerEnter={(event) => event.pointerType === "mouse" && setHeld(true)}
@@ -79,15 +117,11 @@ export const SkillShowcase: FC = () => {
                 <p className="showcase-meta" aria-hidden="true">
                     <span>{String(active + 1).padStart(2, "0")}</span> / {String(skillGroups.length).padStart(2, "0")}
                 </p>
-                <h3 key={group.name}>{group.name}</h3>
-                <ul key={active} className="showcase-icons">
-                    {group.items.map((skill, index) => (
-                        <li key={skill} style={{ "--i": index } as CSSProperties}>
-                            <img src={skillIcon(skill)} width={192} height={192} alt="" decoding="async" />
-                            <span>{skill}</span>
-                        </li>
-                    ))}
-                </ul>
+                <h3 key={turn}>{group.name}</h3>
+                <div className="showcase-reel">
+                    {leaving != null && <Icons key={`out-${turn}`} group={leaving} leaving />}
+                    <Icons key={`in-${turn}`} group={active} />
+                </div>
             </div>
             <div className="showcase-controls">
                 <div className="showcase-tabs" role="tablist" aria-label="Skill groups" onKeyDown={onTabKey}>
@@ -105,28 +139,26 @@ export const SkillShowcase: FC = () => {
                             tabIndex={index === active ? 0 : -1}
                             onClick={() => select(index)}
                         >
-                            {item.name}
                             {index === active && (
                                 <span
+                                    key={turn}
                                     className="showcase-timer"
                                     style={{ animationDuration: `${DWELL_MS}ms` }}
-                                    onAnimationEnd={() => select(active + 1)}
+                                    onAnimationEnd={() => select(active + 1, 1)}
                                     aria-hidden="true"
                                 />
                             )}
+                            {item.name}
                         </button>
                     ))}
                 </div>
                 {!reducedMotion && (
-                    <button
-                        type="button"
-                        className="showcase-toggle"
-                        onClick={() => setStopped((value) => !value)}
-                        title={stopped ? "Play the skills" : "Pause the skills"}
-                    >
-                        {stopped ? <Play className="icon" aria-hidden="true" /> : <Pause className="icon" aria-hidden="true" />}
-                        <span className="visually-hidden">{stopped ? "Play the skills" : "Pause the skills"}</span>
-                    </button>
+                    <Tooltip content={toggleLabel}>
+                        <button type="button" className="showcase-toggle" onClick={() => setStopped((value) => !value)}>
+                            {stopped ? <Play className="icon" aria-hidden="true" /> : <Pause className="icon" aria-hidden="true" />}
+                            <span className="visually-hidden">{toggleLabel}</span>
+                        </button>
+                    </Tooltip>
                 )}
             </div>
         </div>

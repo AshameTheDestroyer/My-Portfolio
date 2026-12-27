@@ -1,8 +1,10 @@
-import { BadgeCheck, ChevronDown, FileText } from "lucide-react";
-import { useState, type CSSProperties, type FC } from "react";
+import { BadgeCheck, ChevronDown, ChevronUp, FileText } from "lucide-react";
+import { useRef, useState, type CSSProperties, type FC } from "react";
 import { certificates, issuerIcons, type Certificate } from "../data/resume";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { asset } from "../lib";
 import { ExternalLink } from "./ExternalLink";
+import { Tooltip } from "./Tooltip";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const formatDate = (date: string) => {
@@ -29,6 +31,15 @@ const Issuer: FC<{ certificate: Certificate }> = ({ certificate }) => (
 
 export const Certificates: FC = () => {
     const [open, setOpen] = useState(false);
+    const toggleRef = useRef<HTMLButtonElement>(null);
+    const reducedMotion = useReducedMotion();
+
+    /* The list collapses from far below, so the reader is brought back to where it started */
+    const hide = () => {
+        setOpen(false);
+        toggleRef.current?.focus({ preventScroll: true });
+        toggleRef.current?.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
+    };
 
     return (
         <section id="certificates" aria-labelledby="certificates-heading">
@@ -72,6 +83,7 @@ export const Certificates: FC = () => {
             </ul>
 
             <button
+                ref={toggleRef}
                 type="button"
                 className="certificates-toggle"
                 aria-expanded={open}
@@ -85,40 +97,52 @@ export const Certificates: FC = () => {
 
             <div id="certificates-more" className="certificates-more" data-open={open} inert={!open}>
                 <div className="certificates-more-inner">
-                    {restByYear.map(([year, list]) => (
-                        <div key={year} className="certificates-year">
-                            <h3>{year}</h3>
-                            <ul>
-                                {list.map((certificate) => (
-                                    <li key={certificate.title} style={{ "--i": Math.min(rest.indexOf(certificate), 14) } as CSSProperties}>
-                                        <img src={iconFor(certificate.issuer)} width={160} height={160} alt="" loading="lazy" />
-                                        <div>
-                                            <p className="certificate-title">{certificate.title}</p>
-                                            <p className="quiet">
-                                                <Issuer certificate={certificate} />, <time dateTime={certificate.date}>{formatDate(certificate.date)}</time>
-                                            </p>
-                                        </div>
-                                        <span className="certificate-actions">
-                                            {certificate.pdf && (
-                                                <a href={pdfHref(certificate.pdf)} target="_blank" rel="noreferrer noopener" title="PDF">
-                                                    <FileText className="icon" aria-hidden="true" />
-                                                    <span className="visually-hidden">{certificate.title}, PDF (opens in a new tab)</span>
-                                                </a>
-                                            )}
-                                            {certificate.verifyUrl && (
-                                                <a href={certificate.verifyUrl} target="_blank" rel="noreferrer noopener" title={`Verify on ${hostOf(certificate.verifyUrl)}`}>
-                                                    <BadgeCheck className="icon" aria-hidden="true" />
-                                                    <span className="visually-hidden">
-                                                        Verify {certificate.title} on {hostOf(certificate.verifyUrl)} (opens in a new tab)
-                                                    </span>
-                                                </a>
-                                            )}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
+                    <ol className="certificates-timeline">
+                        {restByYear.map(([year, list]) => (
+                            <li key={year} className="certificates-year">
+                                <h3>{year}</h3>
+                                <ul>
+                                    {list.map((certificate) => (
+                                        <li key={certificate.title} style={{ "--i": Math.min(rest.indexOf(certificate), 14) } as CSSProperties}>
+                                            <img src={iconFor(certificate.issuer)} width={160} height={160} alt="" loading="lazy" />
+                                            <div>
+                                                <p className="certificate-title">{certificate.title}</p>
+                                                <p className="quiet">
+                                                    <Issuer certificate={certificate} />, <time dateTime={certificate.date}>{formatDate(certificate.date)}</time>
+                                                </p>
+                                            </div>
+                                            <span className="certificate-actions">
+                                                {certificate.pdf && (
+                                                    <Tooltip content="Open the PDF">
+                                                        <a href={pdfHref(certificate.pdf)} target="_blank" rel="noreferrer noopener">
+                                                            <FileText className="icon" aria-hidden="true" />
+                                                            <span className="visually-hidden">{certificate.title}, PDF (opens in a new tab)</span>
+                                                        </a>
+                                                    </Tooltip>
+                                                )}
+                                                {certificate.verifyUrl && (
+                                                    <Tooltip content={`Verify on ${hostOf(certificate.verifyUrl)}`}>
+                                                        <a href={certificate.verifyUrl} target="_blank" rel="noreferrer noopener">
+                                                            <BadgeCheck className="icon" aria-hidden="true" />
+                                                            <span className="visually-hidden">
+                                                                Verify {certificate.title} on {hostOf(certificate.verifyUrl)} (opens in a new tab)
+                                                            </span>
+                                                        </a>
+                                                    </Tooltip>
+                                                )}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </li>
+                        ))}
+                    </ol>
+                    <div className="certificates-hide-bar">
+                        <button type="button" className="certificates-toggle certificates-hide" aria-controls="certificates-more" onClick={hide}>
+                            Hide<span className="visually-hidden"> the other certificates</span>
+                            <ChevronUp className="icon" aria-hidden="true" />
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>

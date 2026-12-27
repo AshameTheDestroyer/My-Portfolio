@@ -1,5 +1,6 @@
 import { ArrowUp } from "lucide-react";
 import { useEffect, useState, type FC } from "react";
+import { Tooltip } from "./Tooltip";
 
 /** Floats in the corner from the Projects section onwards. */
 export const BackToTop: FC = () => {
@@ -26,14 +27,10 @@ export const BackToTop: FC = () => {
     };
 
     return (
-        <button
-            type="button"
-            className={`to-top${shown ? " is-shown" : ""}`}
-            aria-label="Back to top"
-            title="Back to top"
-            onClick={toTop}
-        >
-            <ArrowUp aria-hidden="true" />
-        </button>
+        <Tooltip content="Back to top">
+            <button type="button" className={`to-top${shown ? " is-shown" : ""}`} aria-label="Back to top" onClick={toTop}>
+                <ArrowUp aria-hidden="true" />
+            </button>
+        </Tooltip>
     );
 };
