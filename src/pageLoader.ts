@@ -14,8 +14,11 @@ declare global {
     }
 }
 
-/** No visitor waits longer than this from the moment they opened the page, however slow a picture is. */
-const MAX_WAIT_MS = 8000;
+/**
+ * A picture that fails counts as arrived at once, so this only frees the page when something hangs: nothing at all
+ * has arrived for this long. A slow connection that keeps delivering is always waited for.
+ */
+const STALL_MS = 30000;
 const FLIGHT_MS = 800;
 
 const LATIN_FONTS = ["700 1em Figtree", "800 1em Figtree", "400 1em 'Red Hat Mono'", "700 1em 'Red Hat Mono'"];
@@ -24,10 +27,45 @@ const ARABIC_FONTS = ["400 1em 'El Messiri'", "600 1em 'El Messiri'", "700 1em '
 const ARABIC_SAMPLE = "هاشم ونّوس";
 
 let markReady = () => {};
+let lifted = false;
 /** Settles once the loader starts to lift, or at once when there is no loader. */
 export const pageReady = new Promise<void>((resolve) => {
-    markReady = resolve;
+    markReady = () => {
+        lifted = true;
+        resolve();
+    };
 });
+
+/** Work the page needs done before it is shown, from components that mount with it. */
+const held: Promise<unknown>[] = [];
+let onHeld: ((task: Promise<unknown>) => void) | null = null;
+
+/** Keeps the loader up until `task` settles. Called from an effect, so it is in place before revealPage runs. */
+export function holdPage(task: Promise<unknown>) {
+    if (lifted) return;
+    held.push(task);
+    onHeld?.(task);
+}
+
+/** Fetches and decodes a picture that is not on the page yet, such as the skill icons of a group not shown. */
+export function preloadImage(src: string) {
+    const image = new Image();
+    image.src = src;
+    holdPage(image.decode());
+    return image;
+}
+
+const windowLoaded = () =>
+    new Promise<void>((resolve) => {
+        if (document.readyState === "complete") resolve();
+        else window.addEventListener("load", () => resolve(), { once: true });
+    });
+
+/** A lazy picture far down the page would only start to load once someone scrolls to it, so it loads now instead. */
+const imageReady = (image: HTMLImageElement) => {
+    if (image.loading === "lazy") image.loading = "eager";
+    return image.decode();
+};
 
 const unlock = () => {
     document.documentElement.classList.remove("is-page-loading");
@@ -82,8 +120,9 @@ const lift = (loader: HTMLElement, reduced: boolean) => {
 };
 
 /**
- * Called once the app has mounted. Waits for the fonts in use and every picture the page loads straight away
- * (the hero, the header logo and the project scene), drawing the logo as each arrives, then lifts the loader.
+ * Called once the app has mounted. Waits for everything the page shows: every picture on it, lazy ones included,
+ * the fonts in use, the work components hold the page for (the skill icons, the footer's line art), and the window's
+ * load event. The logo fills as each arrives, and the loader lifts only once all of it has.
  */
 export function revealPage(lang: Lang) {
     const loader = document.getElementById("page-loader");
@@ -94,20 +133,43 @@ export function revealPage(lang: Lang) {
         return;
     }
 
-    const images = [...document.images].filter((image) => image.loading !== "lazy");
-    const fonts = [
-        ...LATIN_FONTS.map((font) => document.fonts.load(font)),
-        ...(lang === "ar" ? ARABIC_FONTS.map((font) => document.fonts.load(font, ARABIC_SAMPLE)) : []),
-    ];
-    const tasks = [...images.map((image) => image.decode()), ...fonts].map((task) => task.catch(() => undefined));
-
+    let total = 0;
     let arrived = 0;
-    handle.track(0);
-    for (const task of tasks) void task.then(() => handle.track(++arrived / tasks.length));
+    let done = false;
+    let stall = 0;
 
-    const limit = new Promise((resolve) => window.setTimeout(resolve, Math.max(0, MAX_WAIT_MS - performance.now())));
-    void Promise.race([Promise.all(tasks), limit]).then(() => {
+    const finish = () => {
+        if (done) return;
+        done = true;
+        window.clearTimeout(stall);
+        onHeld = null;
         handle.track(1);
         handle.whenFull(() => lift(loader, handle.reduced));
-    });
+    };
+    const watch = () => {
+        window.clearTimeout(stall);
+        stall = window.setTimeout(finish, STALL_MS);
+    };
+    const settle = () => {
+        if (done) return;
+        arrived++;
+        handle.track(arrived / total);
+        watch();
+        if (arrived === total) finish();
+    };
+    const wait = (task: Promise<unknown>) => {
+        total++;
+        task.then(settle, settle);
+    };
+
+    for (const image of document.images) wait(imageReady(image));
+    for (const font of LATIN_FONTS) wait(document.fonts.load(font));
+    if (lang === "ar") for (const font of ARABIC_FONTS) wait(document.fonts.load(font, ARABIC_SAMPLE));
+    wait(document.fonts.ready);
+    wait(windowLoaded());
+    held.forEach(wait);
+    onHeld = wait;
+
+    handle.track(0);
+    watch();
 }

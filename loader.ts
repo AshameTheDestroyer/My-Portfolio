@@ -7,8 +7,11 @@ import { META } from "./src/i18n/meta";
 const LINE_TRANSFORM = "translate(314 305.5) scale(0.5222) translate(-454.81 -414.55)";
 /** Share of the bar the script bundle stands for, filled while it downloads and before anything can be counted. */
 const BUNDLE_SHARE = 0.3;
-/** Frees the page even if the app never starts; the app's own limit (pageLoader.ts) is shorter. */
-const FALLBACK_MS = 15000;
+/**
+ * Frees the page only if nothing arrives for this long, such as when the app never starts. Each step the app reports
+ * starts the count again, and the app's own stall limit (pageLoader.ts) is shorter.
+ */
+const STALL_MS = 45000;
 
 /** Rough length of each stroke from its points, so every stroke draws at the same speed. */
 const strokeLength = (d: string) => {
@@ -128,25 +131,28 @@ var set = function (value) {
 
 var creep = setInterval(function () { set(target + (${BUNDLE_SHARE} - target) * 0.06); }, 100);
 
-window.pageLoader = {
-    reduced: reduced,
-    track: function (fraction) {
-        clearInterval(creep);
-        set(${BUNDLE_SHARE} + ${1 - BUNDLE_SHARE} * fraction);
-    },
-    whenFull: function (callback) {
-        if (shown >= 1) callback(); else onFull = callback;
-    }
-};
-
-setTimeout(function () {
+var free = function () {
     if (!loader.isConnected) return;
     loader.remove();
     html.classList.remove("is-page-loading");
     var root = document.getElementById("root");
     root.inert = false;
     root.removeAttribute("aria-busy");
-}, ${FALLBACK_MS});
+};
+var stall = setTimeout(free, ${STALL_MS});
+
+window.pageLoader = {
+    reduced: reduced,
+    track: function (fraction) {
+        clearInterval(creep);
+        clearTimeout(stall);
+        stall = setTimeout(free, ${STALL_MS});
+        set(${BUNDLE_SHARE} + ${1 - BUNDLE_SHARE} * fraction);
+    },
+    whenFull: function (callback) {
+        if (shown >= 1) callback(); else onFull = callback;
+    }
+};
 })();`;
 
 const fontPreload = (href: string): HtmlTagDescriptor => ({
