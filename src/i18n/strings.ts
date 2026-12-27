@@ -243,8 +243,8 @@ const ar: Strings = {
     brand: "الشعار",
     monogram: "شعار هاشم ونّوس بالأحرف الأولى",
     contributors: "المساهمون",
-    developer: { name: "هاشم ونّوس", role: "مطوّر" },
-    designer: { name: "أمينة اللحام", role: "مصمّمة" },
+    developer: { name: "هاشم ونّوس", role: "المطوّر" },
+    designer: { name: "أمينة اللحام", role: "المصمّمة" },
 
     notFound: "الصفحة غير موجودة",
     notFoundText: "هذا العنوان ليس جزءًا من معرض الأعمال.",
