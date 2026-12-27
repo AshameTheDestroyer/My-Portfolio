@@ -1,6 +1,7 @@
 export const links = {
     github: "https://github.com/AshameTheDestroyer",
     linkedin: "https://www.linkedin.com/in/ashamethedestroyer/",
+    designerLinkedin: "https://www.linkedin.com/in/amina-al-laham-karaki",
     email: "mailto:hashem.wannous@gmail.com",
     whatsapp: "https://wa.me/963947233978",
     maps: "https://www.google.com/maps/place/Damascus,+Syria/",
