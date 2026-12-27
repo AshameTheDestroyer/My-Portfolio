@@ -52,7 +52,7 @@ const en = {
     placeAndDates: (dates: string, place: string) => `${dates}, ${place}`,
 
     certificatesSummary: (count: number, since: string, highlighted: number) => `${count} earned since ${since}, ${highlighted} highlighted`,
-    onPlatform: (platform: string) => ` on ${platform}`,
+    onPlatform: "on",
     pdf: "PDF",
     verify: "Verify",
     pdfOf: (title: string) => `${title}, PDF`,
@@ -135,7 +135,7 @@ const de: Strings = {
     placeAndDates: (dates, place) => `${dates}, ${place}`,
 
     certificatesSummary: (count, since, highlighted) => `${count} erworben seit ${since}, ${highlighted} hervorgehoben`,
-    onPlatform: (platform) => ` über ${platform}`,
+    onPlatform: "über",
     pdf: "PDF",
     verify: "Prüfen",
     pdfOf: (title) => `${title}, PDF`,
@@ -205,7 +205,7 @@ const ar: Strings = {
     whatIDid: "ما أنجزته هناك",
     asTitle: (title) => ` بصفتي ${title}`,
     jobsByDate: "الوظائف حسب التاريخ",
-    jobTip: (title, dates) => `${title}، ${dates}`,
+    jobTip: (title, dates) => `\u2068${title}\u2069، \u2068${dates}\u2069`,
 
     aboutAlt: "مجسّم طيني لهاشم بهودي أسود وبنطال جينز، يدخل حاملًا حقيبة ظهره ويرفع يده بتحية ودّية",
     languages: "اللغات",
@@ -213,10 +213,10 @@ const ar: Strings = {
     playSkills: "تشغيل عرض المهارات",
     pauseSkills: "إيقاف عرض المهارات",
     present: "الآن",
-    placeAndDates: (dates, place) => `${dates}، ${place}`,
+    placeAndDates: (dates, place) => `\u2068${dates}\u2069، \u2068${place}\u2069`,
 
     certificatesSummary: (count, since, highlighted) => `${count} شهادة منذ ${since}، أبرزها ${highlighted}`,
-    onPlatform: (platform) => ` عبر ${platform}`,
+    onPlatform: "عبر",
     pdf: "PDF",
     verify: "تحقّق",
     pdfOf: (title) => `${title}، PDF`,

@@ -4,7 +4,7 @@ import { certificates, issuerIcons, type Certificate } from "../data/resume";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { formatDay } from "../i18n/dates";
 import { useLanguage } from "../i18n/language";
-import { asset } from "../lib";
+import { asset, latinLang } from "../lib";
 import { ExternalLink } from "./ExternalLink";
 import { Tooltip } from "./Tooltip";
 
@@ -19,11 +19,16 @@ const restByYear = [...new Set(rest.map((certificate) => certificate.date.slice(
 );
 
 const Issuer: FC<{ certificate: Certificate }> = ({ certificate }) => {
-    const { t } = useLanguage();
+    const { lang, t } = useLanguage();
     return (
         <>
-            <bdi>{certificate.issuer}</bdi>
-            {certificate.platform && <span className="certificate-platform">{t.onPlatform(certificate.platform)}</span>}
+            <bdi lang={latinLang(certificate.issuer, lang)}>{certificate.issuer}</bdi>
+            {certificate.platform && (
+                <span className="certificate-platform">
+                    {" "}
+                    {t.onPlatform} <bdi lang={latinLang(certificate.platform, lang)}>{certificate.platform}</bdi>
+                </span>
+            )}
         </>
     );
 };
@@ -59,7 +64,7 @@ export const Certificates: FC = () => {
                             <Issuer certificate={certificate} />
                         </p>
                         <h3>
-                            <bdi>{certificate.title}</bdi>
+                            <bdi lang={latinLang(certificate.title, lang)}>{certificate.title}</bdi>
                         </h3>
                         <p className="quiet">
                             <time dateTime={certificate.date}>{formatDate(certificate.date)}</time>
@@ -111,10 +116,12 @@ export const Certificates: FC = () => {
                                             <img src={iconFor(certificate.issuer)} width={160} height={160} alt="" loading="lazy" />
                                             <div>
                                                 <p className="certificate-title">
-                                                    <bdi>{certificate.title}</bdi>
+                                                    <bdi lang={latinLang(certificate.title, lang)}>{certificate.title}</bdi>
                                                 </p>
-                                                <p className="quiet">
-                                                    <Issuer certificate={certificate} />{lang === "ar" ? "، " : ", "}<time dateTime={certificate.date}>{formatDate(certificate.date)}</time>
+                                                <p className="quiet certificate-meta">
+                                                    <Issuer certificate={certificate} />
+                                                    {lang === "ar" ? <span className="visually-hidden">، </span> : ", "}
+                                                    <time dateTime={certificate.date}>{formatDate(certificate.date)}</time>
                                                 </p>
                                             </div>
                                             <span className="certificate-actions">

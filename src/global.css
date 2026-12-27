@@ -683,6 +683,12 @@ main:focus {
     animation: caret-blink 900ms steps(1) infinite;
 }
 
+/* Lalezar's line box (0.98em above the baseline, 0.59em below) is far taller than its letters, so the caret is fitted to them */
+[dir="rtl"] .typed-letter[data-caret]::before {
+    top: 0.32em;
+    bottom: 0.29em;
+}
+
 @keyframes caret-blink {
     50% {
         opacity: 0;
@@ -2052,6 +2058,15 @@ main:focus {
     letter-spacing: 0;
 }
 
+.certificate-meta time {
+    unicode-bidi: isolate;
+}
+
+/* Latin issuers beside Arabic words and digits scramble on one line, so the date gets a line of its own */
+:root[lang="ar"] .certificate-meta time {
+    display: block;
+}
+
 .certificate-links {
     display: flex;
     flex-wrap: wrap;
@@ -2354,6 +2369,12 @@ main:focus {
 /* An inline box, so the Arabic letters on either side of the caret stay joined while it types */
 [dir="rtl"] .contact-call .caret {
     display: inline;
+}
+
+/* An inline box spans Lalezar's whole line box (0.98em above the baseline, 0.59em below), so the caret is measured from its bottom to match the letters */
+[dir="rtl"] .contact-call .caret::before {
+    bottom: 0.51em;
+    height: 0.72em;
 }
 
 .contact-call .caret.is-done::before {
