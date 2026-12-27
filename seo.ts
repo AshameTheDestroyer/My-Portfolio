@@ -7,7 +7,7 @@ const TITLE = `${NAME} – ${ROLE}`;
 const DESCRIPTION =
     "Portfolio of Hashem Wannous, Software Engineer and Full-Stack Developer in Damascus, Syria: projects, experience, skills, education, certificates and contact.";
 const IMAGE = { path: "og-image.jpg", width: 1200, height: 630, type: "image/jpeg" };
-const IMAGE_ALT = "Hashem Wannous, Software Engineer and Full-Stack Developer, beside his clay figure in a suit, with his gold monogram";
+const IMAGE_ALT = "Hashem Wannous, Software Engineer and Full-Stack Developer, beside his clay figure in a green hoodie holding a laptop, with his gold monogram";
 
 const meta = (key: "name" | "property", name: string, content: string | number): HtmlTagDescriptor => ({
     tag: "meta",
