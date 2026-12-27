@@ -1525,11 +1525,13 @@ main:focus {
     background: radial-gradient(closest-side, #0a4a41 0%, transparent 100%) 50% 50% / 100% 88% no-repeat;
 }
 
+/* Never wider than its column, so on tall narrow screens it shrinks instead of reaching under the text */
 .about-character img {
     width: auto;
-    max-width: none;
-    height: min(calc(100vh - var(--header-h) - 3rem), 62rem);
-    height: min(calc(100svh - var(--header-h) - 3rem), 62rem);
+    max-width: 100%;
+    height: auto;
+    max-height: min(calc(100vh - var(--header-h) - 3rem), 62rem);
+    max-height: min(calc(100svh - var(--header-h) - 3rem), 62rem);
     transform: translateX(calc((1 - var(--enter)) * -70%));
     will-change: transform;
 }
@@ -2576,8 +2578,10 @@ main:focus {
     background: var(--sand);
 }
 
+/* Shrinks with the column where the address would not fit, so it never breaks at the "@" */
 .address {
     font: 700 clamp(1.9rem, 3.7vw, 3.9rem) / 1.05 var(--display);
+    font-size: min(clamp(1.9rem, 3.7vw, 3.9rem), 7.4cqi);
 }
 
 /* One unbroken line under the whole address, set below the "@" and "g" so they don't break it */
@@ -2755,6 +2759,27 @@ main:focus {
 }
 
 .signature .contributors {
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+    color: var(--quiet);
+}
+
+.contributors-label {
+    color: var(--sand);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+:root[lang="ar"] .contributors-label {
+    font-size: 0.85rem;
+    letter-spacing: normal;
+}
+
+.signature .contributors ul {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -2762,7 +2787,6 @@ main:focus {
     margin: 0;
     padding: 0;
     list-style: none;
-    color: var(--quiet);
 }
 
 /* The Arabic font has no colon, and the mono one's would float apart from the name */
@@ -3030,6 +3054,35 @@ main:focus {
     }
 }
 
+/*
+ * Contact on phones, small tablets and landscape tablets: the links stand in even columns instead of wrapping wherever
+ * a row runs out, and the figure is never taller than the screen under the header, so it shows whole beside or under them.
+ * Wider portrait tablets keep the desktop layout, the links in a row beside the figure.
+ */
+@media (max-width: 820px), (max-width: 1100px) and (orientation: landscape) {
+    .contact .actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+        justify-items: start;
+        gap: 0.35rem 1rem;
+    }
+
+    /* Empty until the address is copied: it takes a row of its own under the first group */
+    .contact .actions [role="status"] {
+        grid-column: 1 / -1;
+    }
+
+    /* The two groups read as one list, spaced like its rows; the status row above already brings one row gap */
+    .contact .actions + .actions {
+        margin-top: -1.4rem;
+    }
+
+    .contact-character {
+        width: min(100%, 36rem, (100vh - var(--header-h) - 1.5rem) * 630 / 759);
+        width: min(100%, 36rem, (100svh - var(--header-h) - 1.5rem) * 630 / 759);
+    }
+}
+
 @media (max-width: 820px) {
     .actions {
         column-gap: 1rem;
@@ -3062,7 +3115,8 @@ main:focus {
     }
 
     .about-character img {
-        height: 58vh;
+        max-height: 58vh;
+        max-height: 58svh;
     }
 
     #skills {
@@ -3133,13 +3187,18 @@ main:focus {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .contact-grid {
+        gap: 1.25rem;
+    }
+
     .contact-copy {
         padding-block: 7rem 0;
     }
 
     .contact-character {
         justify-self: center;
-        width: min(100%, 28rem);
+        width: min(100%, 28rem, (100vh - var(--header-h) - 1.5rem) * 630 / 759);
+        width: min(100%, 28rem, (100svh - var(--header-h) - 1.5rem) * 630 / 759);
     }
 }
 
@@ -3153,7 +3212,7 @@ main:focus {
     }
 
     .about-character img {
-        height: var(--figure-h);
+        max-height: var(--figure-h);
     }
 
     #skills {
@@ -3161,9 +3220,56 @@ main:focus {
     }
 }
 
+/* Landscape phones: the figure is short, so its column narrows and the text gets the room */
+@media (min-width: 821px) and (max-height: 540px) and (min-aspect-ratio: 6/5) {
+    .about-grid {
+        grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr);
+        gap: clamp(1.5rem, 4vw, 3rem);
+    }
+}
+
 @media (max-width: 599px) {
     .lead {
         font-size: 0.95rem;
+    }
+
+    /* Small enough to show whole on the screen together with the links above it */
+    .contact-character {
+        width: min(100%, 19rem, (100vh - var(--header-h) - 1.5rem) * 630 / 759);
+        width: min(100%, 19rem, (100svh - var(--header-h) - 1.5rem) * 630 / 759);
+    }
+
+    /* Phones: each language is one short row, its name and level beside the meter and the badge */
+    .languages {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+
+    .languages li {
+        grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+        grid-template-areas: "name meter badge" "level meter badge";
+        gap: 0.15rem 0.85rem;
+        padding: 0.6rem 0.85rem;
+    }
+
+    .languages strong {
+        grid-area: name;
+        font-size: 0.98rem;
+    }
+
+    .language-badge {
+        grid-area: badge;
+    }
+
+    .language-meter {
+        grid-area: meter;
+        grid-column: auto;
+    }
+
+    .language-level {
+        grid-area: level;
+        grid-column: auto;
+        font-size: 0.75rem;
     }
 
     /* Phones: each year sits above its certificates, and the rail stays on the start side of both */

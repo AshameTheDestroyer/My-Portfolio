@@ -1,5 +1,5 @@
 import { Linkedin } from "lucide-react";
-import { useCallback, useEffect, useRef, type FC } from "react";
+import { useCallback, useEffect, useId, useRef, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { links } from "../data/resume";
 import { useScene } from "../hooks/useScene";
@@ -46,6 +46,7 @@ export const Signature: FC = () => {
     }, []);
     const reduced = useScene(ref, onFrame);
     const { t } = useLanguage();
+    const contributorsId = useId();
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -142,18 +143,23 @@ export const Signature: FC = () => {
                     role="img"
                     aria-label={t.monogram}
                 />
-                <ul className="contributors" aria-label={t.contributors}>
-                    {[
-                        { person: t.developer, href: links.linkedin },
-                        { person: t.designer, href: links.designerLinkedin },
-                    ].map(({ person, href }) => (
-                        <li key={href}>
-                            <ExternalLink href={href} destination={href.replace(/^https:\/\/www\.|\/$/g, "")} icon={Linkedin}>
-                                {person.name}: {person.role}
-                            </ExternalLink>
-                        </li>
-                    ))}
-                </ul>
+                <div className="contributors">
+                    <p className="contributors-label" id={contributorsId}>
+                        {t.contributors}
+                    </p>
+                    <ul aria-labelledby={contributorsId}>
+                        {[
+                            { person: t.developer, href: links.linkedin },
+                            { person: t.designer, href: links.designerLinkedin },
+                        ].map(({ person, href }) => (
+                            <li key={href}>
+                                <ExternalLink href={href} destination={href.replace(/^https:\/\/www\.|\/$/g, "")} icon={Linkedin}>
+                                    {person.name}: {person.role}
+                                </ExternalLink>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             </div>
         </footer>
     );
