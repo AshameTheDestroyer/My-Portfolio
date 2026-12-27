@@ -29,14 +29,22 @@ No animation library is used. People who ask their device for less motion get a 
 
 ## New character poses
 
-Attach the original figurine picture to an image tool and use one of these prompts.
+Attach the figurine picture to an image tool, ask for a plain white background, and use one of these prompts. Every figure keeps the same face: a calm, natural, slightly serious look with realistic proportions, never a cartoon grin.
 
-**Contact (`contact.webp`), waving**
+**Opening (`hero.webp`), green hoodie with the Predator Helios Neo 16S AI**
 
-> Keep this exact clay figurine: same face, hair, beard, glasses, dark green hoodie with no logo, same soft clay texture and lighting. New pose: waist up, body turned slightly to the left of the picture, right hand raised in a friendly wave, other hand relaxed, a warm confident smile and relaxed eyebrows. No laptop, no other objects, no text. Plain light beige background, nothing cropped at the sides or top.
+This is the original opening figure with only the laptop's pixels repainted matte obsidian black and its silhouette edges cleaned of light fringe; the figure itself is untouched. To change the laptop again, edit only that area of the picture rather than generating a new figure.
 
-**Opening (`hero.webp`), confident**
+The lid's glowing emblem is drawn over the picture by `LidLogo` in `src/scenes/Opening.tsx`. If the laptop moves, measure the lid's four corners again and update the `matrix(...)` there.
 
-> Keep this exact clay figurine: same face, hair, beard, glasses, dark green hoodie with no logo, same soft clay texture and lighting. New pose: seen from the head to the hips, turned slightly to the left of the picture, holding the open laptop on one arm, looking at the viewer with a calm confident smile. No other objects, no text. Plain light beige background, nothing cropped at the sides or top.
+**About (`about.webp`), black hoodie, walking in with a relaxed hello**
 
-Remove the background, then save as WebP with transparency.
+> Clay figurine, full body, no base: swept-back dark hair, black glasses, full beard, black hoodie with a cream paint splash, blue jeans, dark brown boots. Mid-stride towards the viewer, a black backpack over one shoulder, the hand on the right of the picture raised in a small relaxed hello. Calm, slightly serious expression.
+
+**Contact (`contact.webp`), black suit, open-hand invitation**
+
+> Clay figurine bust cut at the waist: medium-length black hair swept back off the forehead in loose, slightly wavy, textured strands with good volume on top and a natural hairline (not slicked down), black rectangular glasses, full beard, black suit, white shirt, green striped tie, small silver eagle lapel pin. Facing the viewer, the hand on the left of the picture raised at chest height with the palm turned up in a welcoming "let's talk" gesture, a thumb and four clearly separated, slightly curled fingers. Calm, confident, slightly serious expression. Leave clear white space around the hand and both elbows so nothing touches the edge of the picture.
+
+The hand reaches into the gap beside the text, so `.contact-character` in `src/global.css` lets the figure grow a little past its column.
+
+Remove the background, then save as WebP with transparency, 630 pixels wide. Check the cutout at 2x over the dark green and near-black section backgrounds: no white or light rim along the hair and silhouette, and no leftover white backdrop in gaps such as between an ear and a hood or inside the glasses.

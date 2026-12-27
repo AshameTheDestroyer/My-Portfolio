@@ -20,10 +20,10 @@ export const About: FC = () => {
                 <div className="wrap about-grid">
                     <div className="about-character">
                         <img
-                            src={asset("images/character/laptop.webp")}
+                            src={asset("images/character/about.webp")}
                             width={630}
-                            height={1325}
-                            alt="Clay figurine of Hashem standing with his laptop open"
+                            height={1314}
+                            alt="Clay figurine of Hashem in a black hoodie and jeans, walking in with his backpack and raising a hand in a relaxed hello"
                             loading="lazy"
                         />
                     </div>

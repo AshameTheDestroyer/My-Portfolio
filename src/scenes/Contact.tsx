@@ -1,15 +1,72 @@
 import { FileText, Github, Linkedin, MapPin, MessageCircle, Phone } from "lucide-react";
-import { useRef, useState, type FC } from "react";
+import { Fragment, useCallback, useRef, useState, type FC, type RefObject } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { links } from "../data/resume";
 import { useScene } from "../hooks/useScene";
-import { asset } from "../lib";
+import { asset, clamp } from "../lib";
 
 const address = links.email.replace("mailto:", "");
 
+const call = [[{ text: "Let's build" }], [{ text: "something " }, { text: "together!", gold: true }]];
+const callText = call.map((line) => line.map((part) => part.text).join("")).join(" ");
+const callLength = call.flat().reduce((sum, part) => sum + part.text.length, 0);
+
+/** Where the heading's top starts typing and where it is done, as fractions of the screen height */
+const typingFrom = 0.92;
+const typingTo = 1 / 3;
+
+/**
+ * The heading, typed as far as `shown` letters, each fully drawn, with a caret after the last one.
+ * Letters not typed yet are hidden but keep their place, so both lines hold their size from the start.
+ */
+const TypedCall: FC<{ shown: number; caret: boolean; headingRef: RefObject<HTMLHeadingElement | null> }> = ({
+    shown,
+    caret,
+    headingRef,
+}) => {
+    const mark = caret && shown > 0 ? <span className={`caret${shown >= callLength ? " is-done" : ""}`} /> : null;
+    let index = 0;
+    return (
+        <h2 id="contact-heading" className="contact-call" ref={headingRef} aria-label={callText}>
+            {call.map((line, row) => (
+                <span key={row} aria-hidden="true">
+                    {line.map((part) => {
+                        const letters = [...part.text].map((letter) => {
+                            const at = index++;
+                            return (
+                                <Fragment key={at}>
+                                    <span className={at < shown ? undefined : "is-untyped"}>{letter}</span>
+                                    {at === shown - 1 && mark}
+                                </Fragment>
+                            );
+                        });
+                        return part.gold ? <em key={part.text}>{letters}</em> : <Fragment key={part.text}>{letters}</Fragment>;
+                    })}
+                </span>
+            ))}
+        </h2>
+    );
+};
+
 export const Contact: FC = () => {
     const ref = useRef<HTMLElement>(null);
-    useScene(ref);
+    const heading = useRef<HTMLHeadingElement>(null);
+    const [typed, setTyped] = useState(0);
+
+    /*
+     * Typed by scroll, not by time: the eased --enter of the section places the heading on screen,
+     * and the letters follow it from typingFrom down the screen to typingTo, both ways.
+     */
+    const type = useCallback((_pin: number, enter: number) => {
+        const section = ref.current;
+        const title = heading.current;
+        if (section == null || title == null) return;
+        const height = window.innerHeight;
+        const top = height * (1 - enter) + title.getBoundingClientRect().top - section.getBoundingClientRect().top;
+        const progress = clamp((height * typingFrom - top) / (height * (typingFrom - typingTo)));
+        setTyped(Math.floor(progress * callLength));
+    }, []);
+    const reduced = useScene(ref, type);
     const [copied, setCopied] = useState("");
 
     const copy = async () => {
@@ -26,7 +83,8 @@ export const Contact: FC = () => {
         <section id="contact" className="contact" ref={ref} aria-labelledby="contact-heading">
             <div className="wrap contact-grid">
                 <div className="contact-copy">
-                    <h2 id="contact-heading">Contact me</h2>
+                    <TypedCall shown={reduced ? callLength : typed} caret={!reduced} headingRef={heading} />
+                    <h3 className="contact-title">Contact me</h3>
                     <p className="address">
                         <a href={links.email}>
                             hashem.wannous
@@ -66,7 +124,7 @@ export const Contact: FC = () => {
                     className="contact-character"
                     src={asset("images/character/contact.webp")}
                     width={630}
-                    height={560}
+                    height={759}
                     alt=""
                     loading="lazy"
                 />

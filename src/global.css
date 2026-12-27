@@ -488,13 +488,65 @@ main:focus {
     right: 5vw;
     bottom: -6vh;
     z-index: 1;
-    width: auto;
-    max-width: none;
     height: 92vh;
     height: 92svh;
+    aspect-ratio: 630 / 900;
     transform: translateY(calc(var(--pin) * 14%)) scale(calc(1 + var(--pin) * 0.1));
     transform-origin: 50% 100%;
     will-change: transform;
+}
+
+.opening-character img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The lid emblem's three zones run through the same colours a beat apart, like the laptop's wave effect */
+.lid-logo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.lid-zone {
+    color: #ff3b6b;
+    animation: lid-rgb 7.5s linear infinite;
+}
+
+.lid-zone:nth-child(2) {
+    color: #b04bff;
+    animation-delay: -0.6s;
+}
+
+.lid-zone:nth-child(3) {
+    color: #3b8bff;
+    animation-delay: -1.2s;
+}
+
+@keyframes lid-rgb {
+    0%,
+    100% {
+        color: #ff3b6b;
+    }
+    16% {
+        color: #ffb02e;
+    }
+    33% {
+        color: #3cff7a;
+    }
+    50% {
+        color: #2ee6ff;
+    }
+    66% {
+        color: #3b6bff;
+    }
+    83% {
+        color: #d14bff;
+    }
 }
 
 .opening-foot {
@@ -817,9 +869,27 @@ main:focus {
     margin-top: -100vh;
     margin-top: -100svh;
     padding-bottom: 8vw;
-    background: var(--sand);
+    background: linear-gradient(172deg, #e2c99f 0%, var(--sand) 40%, #cdae7c 100%);
     color: var(--on-sand);
     clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 calc(100% - 7vw));
+}
+
+/* Experience and About: a faint dot grid, strongest behind the pictures and gone behind the text */
+.experience::before,
+.about::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(circle, var(--dots) 1.2px, transparent 1.7px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(var(--dots-towards), transparent 12%, #000 78%);
+    pointer-events: none;
+}
+
+.experience::before {
+    --dots: rgb(11 36 34 / 0.17);
+    --dots-towards: 90deg;
 }
 
 .experience a {
@@ -1033,6 +1103,14 @@ main:focus {
 
 .about {
     --enter: 1;
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(180deg, var(--ground) 0%, #082320 55%, var(--ground) 100%);
+}
+
+.about::before {
+    --dots: rgb(77 183 160 / 0.2);
+    --dots-towards: 270deg;
 }
 
 .about-grid {
@@ -1046,17 +1124,18 @@ main:focus {
     top: var(--header-h);
     align-self: start;
     display: grid;
-    place-items: end center;
+    place-items: center;
     height: calc(100vh - var(--header-h));
     height: calc(100svh - var(--header-h));
-    padding-bottom: 2rem;
-    background: radial-gradient(closest-side, #0a4a41 0%, transparent 100%) 50% 55% / 100% 88% no-repeat;
+    padding-block: 1.5rem;
+    background: radial-gradient(closest-side, #0a4a41 0%, transparent 100%) 50% 50% / 100% 88% no-repeat;
 }
 
 .about-character img {
     width: auto;
     max-width: none;
-    height: min(82vh, 46rem);
+    height: min(calc(100vh - var(--header-h) - 3rem), 62rem);
+    height: min(calc(100svh - var(--header-h) - 3rem), 62rem);
     transform: translateX(calc((1 - var(--enter)) * -70%));
     will-change: transform;
 }
@@ -1245,10 +1324,95 @@ main:focus {
 }
 
 .contact-copy {
+    container-type: inline-size;
     display: grid;
     align-content: center;
     gap: 1.4rem;
     padding-block: 7rem 4rem;
+}
+
+/* Two lines at every width: the font follows the column, so "something together!" always fits on one */
+.contact-call {
+    margin-bottom: 1.2rem;
+    font-size: min(6.5rem, 11cqi);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+}
+
+.contact-call > span {
+    display: block;
+    white-space: nowrap;
+}
+
+/* Typed in on scroll (TypedCall): untyped letters keep their width, so the lines never reflow */
+.contact-call .is-untyped {
+    visibility: hidden;
+}
+
+/* Zero width, so it sits after the last typed letter without pushing anything aside */
+.contact-call .caret {
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 0;
+}
+
+.contact-call .caret::before {
+    content: "";
+    position: absolute;
+    bottom: -0.08em;
+    left: 0.03em;
+    width: 0.06em;
+    height: 0.8em;
+    border-radius: 0.03em;
+    background: #e2c27f;
+}
+
+.contact-call .caret.is-done::before {
+    animation: caret-blink 1.05s steps(1) 3 forwards;
+}
+
+@keyframes caret-blink {
+    0% {
+        visibility: visible;
+    }
+
+    50%,
+    100% {
+        visibility: hidden;
+    }
+}
+
+/* background-clip: text only paints inside the box, so it is padded past the line-height to cover the "g" descender */
+.contact-call em {
+    display: inline-block;
+    font-style: normal;
+    padding: 0.1em 0.08em 0.24em 0.02em;
+    margin: -0.1em -0.08em -0.24em -0.02em;
+    color: transparent;
+    background: linear-gradient(112deg, #c9993f 0%, #f8e2a6 38%, #e2c27f 55%, #c9993f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 0.04em 0 rgb(3 16 14 / 0.45));
+}
+
+.contact-title {
+    position: relative;
+    padding-top: 1.3rem;
+    font-size: clamp(1.9rem, 3.4vw, 3rem);
+    letter-spacing: -0.02em;
+}
+
+.contact-title::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3.5rem;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--sand);
 }
 
 .address {
@@ -1256,15 +1420,18 @@ main:focus {
     letter-spacing: -0.03em;
 }
 
+/* One unbroken line under the whole address, set below the "@" and "g" so they don't break it */
 .address a {
     text-decoration-thickness: 2px;
-    text-underline-offset: 0.18em;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.3em;
 }
 
+/* The open hand reaches into the gutter beside the copy, so the figure may grow past its column */
 .contact-character {
     align-self: end;
     justify-self: end;
-    width: min(118%, 34rem);
+    width: min(calc(100% + 3rem), 36rem);
     max-width: none;
     height: auto;
     transform: translateY(calc((1 - var(--enter)) * 60%));
@@ -1281,12 +1448,41 @@ main:focus {
     background: var(--ground-deep);
 }
 
+/*
+ * A quiet halo around the logo disc, kept free of gold so the logo stays the only warm thing: a faint
+ * green glow around its rim and a sparse dot ring that fades out towards the edges.
+ * --r follows the disc's radius on each screen.
+ */
 .signature .stage {
+    --r: min(22rem, 40vh, 46vw);
+    isolation: isolate;
+    background: radial-gradient(
+        circle at 50% 47%,
+        rgb(0 146 110 / 0.1) 0,
+        rgb(0 146 110 / 0.08) calc(var(--r) + 2.5rem),
+        transparent calc(var(--r) + 20rem)
+    );
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
     justify-items: center;
     gap: 1rem;
     padding: calc(var(--header-h) + 1.5rem) var(--gutter) 1.75rem;
+}
+
+.signature .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(circle, rgb(178 206 194 / 0.13) 1px, transparent 1.6px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(
+        circle at 50% 47%,
+        transparent calc(var(--r) + 1rem),
+        #000 calc(var(--r) + 6rem),
+        transparent calc(var(--r) + 24rem)
+    );
+    pointer-events: none;
 }
 
 .signature canvas {
@@ -1381,6 +1577,10 @@ main:focus {
 
 .projects.is-still .stage {
     background: none;
+}
+
+.signature.is-still .stage {
+    position: relative;
 }
 
 .opening.is-still .stage {
@@ -1596,6 +1796,16 @@ main:focus {
         gap: 0;
     }
 
+    /* The About text leads and the figure follows it, ahead of the skills */
+    .about-copy {
+        display: contents;
+    }
+
+    #about {
+        order: -1;
+        padding-top: 2.5rem;
+    }
+
     .about-character {
         position: static;
         height: auto;
@@ -1606,9 +1816,8 @@ main:focus {
         height: 58vh;
     }
 
-    .about-copy {
-        gap: 4rem;
-        padding-block: 2.5rem 3rem;
+    #skills {
+        padding-block: 4rem 3rem;
     }
 
     .skills > div {
@@ -1621,7 +1830,7 @@ main:focus {
 
     .contact-character {
         justify-self: center;
-        width: min(100%, 24rem);
+        width: min(100%, 28rem);
     }
 }
 
