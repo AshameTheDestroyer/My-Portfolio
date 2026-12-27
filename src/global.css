@@ -1340,9 +1340,45 @@ main:focus {
     letter-spacing: -0.045em;
 }
 
+/*
+ * Written in on scroll, one line after the other, behind a soft edge with a gold caret riding it.
+ * The mask is padded past the line box so it never cuts the "g" descender or the gold's shadow,
+ * and the negative margins give that room back, so nothing moves while it writes.
+ * Without useScene (reduced motion) --enter stays 1 and both lines are simply there.
+ */
 .contact-call > span {
+    --edge: 0.6em;
+    position: relative;
     display: block;
+    width: max-content;
+    padding: 0.14em 0.14em 0.3em 0;
+    margin: -0.14em -0.14em -0.3em 0;
     white-space: nowrap;
+    mask-image: linear-gradient(
+        90deg,
+        #000 calc(var(--w) * (100% + var(--edge)) - var(--edge)),
+        transparent calc(var(--w) * (100% + var(--edge)))
+    );
+}
+
+.contact-call > span:first-child {
+    --w: clamp(0, (var(--enter) - 0.3) / 0.28, 1);
+}
+
+.contact-call > span:last-child {
+    --w: clamp(0, (var(--enter) - 0.6) / 0.32, 1);
+}
+
+.contact-call > span::after {
+    content: "";
+    position: absolute;
+    top: 0.24em;
+    bottom: 0.36em;
+    left: calc(var(--w) * (100% - 0.14em));
+    width: 0.06em;
+    border-radius: 0.03em;
+    background: #e2c27f;
+    opacity: clamp(0, min(var(--w) * 25, (1 - var(--w)) * 25), 1);
 }
 
 /* background-clip: text only paints inside the box, so it is padded past the line-height to cover the "g" descender */
@@ -1381,9 +1417,11 @@ main:focus {
     letter-spacing: -0.03em;
 }
 
+/* One unbroken line under the whole address, set below the "@" and "g" so they don't break it */
 .address a {
     text-decoration-thickness: 2px;
-    text-underline-offset: 0.18em;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.3em;
 }
 
 /* The open hand reaches into the gutter beside the copy, so the figure may grow past its column */
@@ -1407,12 +1445,40 @@ main:focus {
     background: var(--ground-deep);
 }
 
+/*
+ * A quiet halo around the logo disc: a faint gold-to-green glow just outside its rim and a sparse
+ * dot ring that fades out towards the edges. --r follows the disc's radius on each screen.
+ */
 .signature .stage {
+    --r: min(22rem, 40vh, 46vw);
+    isolation: isolate;
+    background: radial-gradient(
+        circle at 50% 47%,
+        rgb(214 178 106 / 0.16) 0,
+        rgb(0 146 110 / 0.11) calc(var(--r) + 2.5rem),
+        transparent calc(var(--r) + 20rem)
+    );
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
     justify-items: center;
     gap: 1rem;
     padding: calc(var(--header-h) + 1.5rem) var(--gutter) 1.75rem;
+}
+
+.signature .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(circle, rgb(217 189 144 / 0.14) 1px, transparent 1.6px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(
+        circle at 50% 47%,
+        transparent calc(var(--r) + 1rem),
+        #000 calc(var(--r) + 6rem),
+        transparent calc(var(--r) + 24rem)
+    );
+    pointer-events: none;
 }
 
 .signature canvas {
@@ -1507,6 +1573,10 @@ main:focus {
 
 .projects.is-still .stage {
     background: none;
+}
+
+.signature.is-still .stage {
+    position: relative;
 }
 
 .opening.is-still .stage {
@@ -1722,6 +1792,16 @@ main:focus {
         gap: 0;
     }
 
+    /* The About text leads and the figure follows it, ahead of the skills */
+    .about-copy {
+        display: contents;
+    }
+
+    #about {
+        order: -1;
+        padding-top: 2.5rem;
+    }
+
     .about-character {
         position: static;
         height: auto;
@@ -1732,9 +1812,8 @@ main:focus {
         height: 58vh;
     }
 
-    .about-copy {
-        gap: 4rem;
-        padding-block: 2.5rem 3rem;
+    #skills {
+        padding-block: 4rem 3rem;
     }
 
     .skills > div {
