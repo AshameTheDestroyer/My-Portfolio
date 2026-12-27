@@ -1,8 +1,11 @@
 import { Menu, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type CSSProperties, type FC } from "react";
 import { navItems } from "../data/resume";
+import { useLanguage } from "../i18n/language";
+import { LanguageMenu } from "./LanguageMenu";
 
 export const Header: FC = () => {
+    const { lang, t } = useLanguage();
     const [menuOpen, setMenuOpen] = useState(false);
     const [compact, setCompact] = useState(
         () => typeof window !== "undefined" && window.innerWidth < 1100
@@ -12,6 +15,7 @@ export const Header: FC = () => {
     const brandRef = useRef<HTMLAnchorElement>(null);
     const measureRef = useRef<HTMLUListElement>(null);
     const menuButtonRef = useRef<HTMLButtonElement>(null);
+    const languageRef = useRef<HTMLDivElement>(null);
     const menuId = useId();
 
     useEffect(() => {
@@ -27,7 +31,7 @@ export const Header: FC = () => {
                 header.clientWidth -
                 parseFloat(styles.paddingLeft) -
                 parseFloat(styles.paddingRight);
-            const needed = row.scrollWidth + brand.offsetWidth + 100;
+            const needed = row.scrollWidth + brand.offsetWidth + (languageRef.current?.offsetWidth ?? 0) + 100;
             const nextCompact = needed > available;
             setCompact(nextCompact);
             if (!nextCompact) setMenuOpen(false);
@@ -42,12 +46,12 @@ export const Header: FC = () => {
             observer.disconnect();
             window.removeEventListener("resize", measure);
         };
-    }, []);
+    }, [lang]);
 
     useEffect(() => {
         const syncHash = () => {
             const id = window.location.hash.replace("#", "");
-            if (navItems.some((item) => item.id === id)) setCurrent(id);
+            if (navItems.some((item) => item === id)) setCurrent(id);
         };
         syncHash();
         window.addEventListener("hashchange", syncHash);
@@ -73,11 +77,11 @@ export const Header: FC = () => {
 
             let next = "home";
             for (const item of navItems) {
-                const heading = document.getElementById(`${item.id}-heading`);
-                const section = heading ?? document.getElementById(item.id);
+                const heading = document.getElementById(`${item}-heading`);
+                const section = heading ?? document.getElementById(item);
                 if (section == null) continue;
                 if (section.getBoundingClientRect().top - offset <= 0) {
-                    next = item.id;
+                    next = item;
                 }
             }
             setCurrent(next);
@@ -148,15 +152,16 @@ export const Header: FC = () => {
         <header className="site-header" ref={headerRef}>
             <a className="brand" href="#home" ref={brandRef}>
                 <img src="/images/logo.webp" alt="" width={128} height={128} />
-                Hashem Wannous<span className="visually-hidden">, home</span>
+                <span className="brand-name">{t.name.join(" ")}</span>
+                <span className="visually-hidden">{t.home}</span>
             </a>
 
-            <nav className="site-nav" aria-label="Primary">
+            <nav className="site-nav" aria-label={t.primaryNav}>
                 <ul className="nav-row nav-measure" ref={measureRef} aria-hidden="true">
                     {navItems.map((item) => (
-                        <li key={item.id}>
-                            <a href={`#${item.id}`} tabIndex={-1}>
-                                {item.label}
+                        <li key={item}>
+                            <a href={`#${item}`} tabIndex={-1}>
+                                {t.nav[item]}
                             </a>
                         </li>
                     ))}
@@ -164,12 +169,12 @@ export const Header: FC = () => {
                 {!compact && (
                     <ul className="nav-row">
                         {navItems.map((item) => (
-                            <li key={item.id}>
+                            <li key={item}>
                                 <a
-                                    href={`#${item.id}`}
-                                    aria-current={current === item.id ? "true" : undefined}
+                                    href={`#${item}`}
+                                    aria-current={current === item ? "true" : undefined}
                                 >
-                                    {item.label}
+                                    {t.nav[item]}
                                 </a>
                             </li>
                         ))}
@@ -187,21 +192,21 @@ export const Header: FC = () => {
                             onClick={() => setMenuOpen((open) => !open)}
                         >
                             {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-                            {menuOpen ? "Close" : "Menu"}
+                            <span className="menu-label">{menuOpen ? t.close : t.menu}</span>
                         </button>
                         <div className={`nav-backdrop${menuOpen ? " is-open" : ""}`} aria-hidden="true" />
                         <ul className={`nav-menu${menuOpen ? " is-open" : ""}`} id={menuId} inert={!menuOpen}>
                             {navItems.map((item, index) => (
-                                <li key={item.id} style={{ "--i": index } as CSSProperties}>
+                                <li key={item} style={{ "--i": index } as CSSProperties}>
                                     <a
-                                        href={`#${item.id}`}
-                                        aria-current={current === item.id ? "true" : undefined}
+                                        href={`#${item}`}
+                                        aria-current={current === item ? "true" : undefined}
                                         onClick={closeMenu}
                                     >
                                         <span className="nav-menu-index" aria-hidden="true">
                                             {String(index + 1).padStart(2, "0")}
                                         </span>
-                                        {item.label}
+                                        {t.nav[item]}
                                     </a>
                                 </li>
                             ))}
@@ -209,6 +214,7 @@ export const Header: FC = () => {
                     </>
                 )}
             </nav>
+            <LanguageMenu ref={languageRef} />
         </header>
     );
 };

@@ -28,7 +28,32 @@
     --scroll-thumb-hover: #e2c27f;
     --display: "Figtree", "Segoe UI", system-ui, sans-serif;
     --mono: "Red Hat Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+    --title: var(--display);
+    /* -1 right to left: every sideways move and turn is multiplied by it, so the scenes mirror */
+    --flip: 1;
     color-scheme: dark;
+}
+
+/*
+ * Arabic: El Messiri for Arabic text and Lalezar for Arabic headings. Both load only their Arabic
+ * subsets, so Latin letters, digits and punctuation fall through to the same fonts as in English.
+ */
+:root[lang="ar"] {
+    --display: "El Messiri", "Figtree", "Segoe UI", system-ui, sans-serif;
+    --mono: "El Messiri", "Red Hat Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+    --title: "Lalezar", "El Messiri", "Figtree", "Segoe UI", system-ui, sans-serif;
+    /* Lalezar has one weight and El Messiri stops at 700: no faked bold */
+    font-synthesis-weight: none;
+}
+
+:root[dir="rtl"] {
+    --flip: -1;
+    --to-top-clearance: calc(4.25rem + env(safe-area-inset-left, 0px));
+}
+
+/* Spacing out Arabic letters would pull the joined letters apart */
+:root[lang="ar"] *:not(:lang(en)) {
+    letter-spacing: normal !important;
 }
 
 * {
@@ -83,10 +108,11 @@ h1,
 h2,
 h3 {
     margin: 0;
-    font-family: var(--display);
+    font-family: var(--title);
     font-weight: 700;
     line-height: 1.05;
     text-wrap: balance;
+    overflow-wrap: break-word;
 }
 
 h2 {
@@ -141,7 +167,7 @@ main:focus {
 
 .skip-link {
     position: fixed;
-    left: 0.75rem;
+    inset-inline-start: 0.75rem;
     top: 0.75rem;
     z-index: 40;
     padding: 0.7rem 0.9rem;
@@ -159,12 +185,18 @@ main:focus {
     flex: none;
     width: 1em;
     height: 1em;
-    margin-left: 0.15em;
+    margin-inline-start: 0.15em;
     vertical-align: -0.1em;
 }
 
 .icon.icon-lead {
-    margin: 0 0.45em 0 0;
+    margin: 0;
+    margin-inline-end: 0.45em;
+}
+
+/* Arrows that point along the line of text */
+[dir="rtl"] .icon-mirror {
+    transform: scaleX(-1);
 }
 
 .wrap {
@@ -233,7 +265,8 @@ main:focus {
     display: grid;
     gap: 0.55rem;
     margin: 0;
-    padding: 0 0 0 1.1rem;
+    padding: 0;
+    padding-inline-start: 1.1rem;
     list-style: disc;
 }
 
@@ -294,7 +327,8 @@ main:focus {
 
 .nav-measure {
     position: absolute;
-    inset: 0 auto auto 0;
+    top: 0;
+    inset-inline-start: 0;
     width: max-content;
     visibility: hidden;
     pointer-events: none;
@@ -322,7 +356,8 @@ main:focus {
 
 .menu-button {
     gap: 0.5rem;
-    padding: 0 0.9rem 0 0.75rem;
+    padding-block: 0;
+    padding-inline: 0.75rem 0.9rem;
     border: 1px solid var(--line);
     border-radius: 0.35rem;
     background: none;
@@ -339,6 +374,155 @@ main:focus {
 .menu-button svg {
     width: 1.15rem;
     height: 1.15rem;
+}
+
+/* Language switcher: always in the header, beside the links or the menu button */
+
+.lang-menu {
+    position: relative;
+    flex: none;
+    margin-inline-start: 1rem;
+}
+
+.lang-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding-inline: 0.7rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 0.35rem;
+    background: none;
+    color: var(--ink);
+    font: 700 0.85rem/1 var(--display);
+    letter-spacing: 0.06em;
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.lang-button:hover,
+.lang-button[aria-expanded="true"] {
+    border-color: var(--primary);
+    background: rgb(0 146 110 / 0.12);
+}
+
+.lang-button .icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+}
+
+.lang-button .lang-chevron {
+    width: 0.9rem;
+    height: 0.9rem;
+    color: var(--quiet);
+    transition: rotate 200ms ease;
+}
+
+.lang-button[aria-expanded="true"] .lang-chevron {
+    rotate: 180deg;
+}
+
+/* Narrow phones: the menu button keeps only its icon so the brand, menu and language all fit */
+@media (max-width: 480px) {
+    .menu-button {
+        padding-inline: 0.75rem;
+    }
+
+    .lang-menu {
+        margin-inline-start: 0.5rem;
+    }
+
+    .lang-button .lang-chevron {
+        display: none;
+    }
+
+    .menu-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 359px) {
+    .brand-name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+.lang-list {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    inset-inline-end: 0;
+    z-index: 30;
+    min-width: 12.5rem;
+    margin: 0;
+    padding: 0.4rem;
+    list-style: none;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--raised);
+    box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-0.4rem);
+    transition: opacity 160ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 220ms;
+}
+
+.lang-list.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 160ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+
+.lang-list a {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 44px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.4rem;
+    color: var(--quiet);
+    font: 600 1rem/1.2 var(--display);
+    text-decoration: none;
+}
+
+.lang-list a:hover,
+.lang-list a:focus-visible {
+    background: rgb(0 146 110 / 0.14);
+    color: var(--ink);
+}
+
+.lang-list a[aria-current="true"] {
+    color: var(--ink);
+}
+
+.lang-list a[aria-current="true"]::after {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-inline-start: auto;
+    border-radius: 50%;
+    background: var(--primary);
+}
+
+.lang-list bdi[lang="ar"] {
+    font-family: "El Messiri", var(--display);
+}
+
+.lang-code {
+    min-width: 1.7rem;
+    color: var(--primary-light);
+    font: 700 0.75rem/1 var(--mono);
+    letter-spacing: 0.08em;
 }
 
 /* The compact menu drops down from the header; the page dims behind it */
@@ -407,7 +591,7 @@ main:focus {
 
 .nav-menu a:hover {
     color: var(--ink);
-    transform: translateX(0.25rem);
+    transform: translateX(calc(var(--flip) * 0.25rem));
 }
 
 .nav-menu-index {
@@ -424,7 +608,7 @@ main:focus {
     content: "";
     width: 0.4rem;
     height: 0.4rem;
-    margin-left: auto;
+    margin-inline-start: auto;
     border-radius: 50%;
     background: var(--primary);
 }
@@ -453,6 +637,10 @@ main:focus {
     background: radial-gradient(38vw 60vh at 74% 62%, #0a5d50 0%, #08322e 46%, transparent 100%);
 }
 
+[dir="rtl"] .opening .stage {
+    background: radial-gradient(38vw 60vh at 26% 62%, #0a5d50 0%, #08322e 46%, transparent 100%);
+}
+
 .opening h1 {
     position: absolute;
     inset: 0;
@@ -469,7 +657,7 @@ main:focus {
 .name-first,
 .name-last {
     position: absolute;
-    left: var(--gutter);
+    inset-inline-start: var(--gutter);
     will-change: transform;
 }
 
@@ -481,18 +669,24 @@ main:focus {
     visibility: hidden;
 }
 
-/* The caret waits at the left edge of the next letter; it stays visible while the letter itself is still hidden */
+/* The caret waits at the start edge of the next letter; it stays visible while the letter itself is still hidden */
 .typed-letter[data-caret]::before {
     content: "";
     position: absolute;
     top: 0.06em;
     bottom: 0.02em;
-    left: 0.02em;
+    inset-inline-start: 0.02em;
     width: 0.07em;
     border-radius: 0.03em;
     background: var(--primary-light);
     visibility: visible;
     animation: caret-blink 900ms steps(1) infinite;
+}
+
+/* Lalezar's line box (0.98em above the baseline, 0.59em below) is far taller than its letters, so the caret is fitted to them */
+[dir="rtl"] .typed-letter[data-caret]::before {
+    top: 0.32em;
+    bottom: 0.29em;
 }
 
 @keyframes caret-blink {
@@ -503,17 +697,22 @@ main:focus {
 
 .name-first {
     top: 17%;
-    transform: translateX(calc(var(--pin) * -52vw));
+    transform: translateX(calc(var(--flip) * var(--pin) * -52vw));
 }
 
 .name-last {
     top: calc(17% + 0.86em);
-    transform: translateX(calc(var(--pin) * -26vw));
+    transform: translateX(calc(var(--flip) * var(--pin) * -26vw));
+}
+
+/* "Wannous" runs about 0.45em past "Hashem"; the Arabic surname is no longer than the first name, so it steps in by that much instead */
+:root[lang="ar"] .name-last {
+    inset-inline-start: calc(var(--gutter) + 0.45em);
 }
 
 .opening-character {
     position: absolute;
-    right: 5vw;
+    inset-inline-end: 5vw;
     bottom: -6vh;
     z-index: 1;
     height: 92vh;
@@ -607,6 +806,10 @@ main:focus {
     height: calc(var(--screens) * 100svh);
 }
 
+[dir="rtl"] .projects {
+    clip-path: polygon(0 calc((1 - var(--enter)) * 24vw), 100% 0, 100% 100%, 0 100%);
+}
+
 .projects .stage {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
@@ -622,10 +825,11 @@ main:focus {
 .track {
     --position: 0;
     display: flex;
-    margin: 0 0 0 7%;
+    margin: 0;
+    margin-inline-start: 7%;
     padding: 0;
     list-style: none;
-    transform: translateX(calc(var(--position) * -92.47%));
+    transform: translateX(calc(var(--flip) * var(--position) * -92.47%));
     will-change: transform;
 }
 
@@ -644,7 +848,7 @@ main:focus {
     position: relative;
     justify-self: end;
     width: min(100%, 98vh);
-    transform: rotateY(calc(4deg + var(--offset) * -26deg)) translateZ(calc(var(--distance) * -160px));
+    transform: rotateY(calc(var(--flip) * (4deg + var(--offset) * -26deg))) translateZ(calc(var(--distance) * -160px));
     will-change: transform;
 }
 
@@ -674,7 +878,7 @@ main:focus {
     display: grid;
     gap: 1rem;
     max-width: 30rem;
-    transform: translateX(calc(var(--offset) * 9vw));
+    transform: translateX(calc(var(--flip) * var(--offset) * 9vw));
 }
 
 .panel-copy .actions {
@@ -706,7 +910,8 @@ main:focus {
     z-index: 2;
     display: flex;
     justify-content: space-between;
-    padding: 0.5rem max(var(--gutter), var(--to-top-clearance)) 1rem var(--gutter);
+    padding-block: 0.5rem 1rem;
+    padding-inline: var(--gutter) max(var(--gutter), var(--to-top-clearance));
 }
 
 .project-index ul {
@@ -848,8 +1053,9 @@ main:focus {
     display: grid;
     gap: 0.5rem;
     padding: 0.95rem 1.15rem 1.05rem;
-    border-left: 3px solid var(--sand);
-    border-radius: 0 0.35rem 0.35rem 0;
+    border-inline-start: 3px solid var(--sand);
+    border-start-end-radius: 0.35rem;
+    border-end-end-radius: 0.35rem;
     background: rgb(217 189 144 / 0.09);
 }
 
@@ -897,9 +1103,15 @@ main:focus {
     margin-top: -100vh;
     margin-top: -100svh;
     padding-bottom: 8vw;
-    background: linear-gradient(172deg, #e2c99f 0%, var(--sand) 40%, #cdae7c 100%);
+    --section-ground: linear-gradient(172deg, #e2c99f 0%, var(--sand) 40%, #cdae7c 100%);
+    background: var(--section-ground);
     color: var(--on-sand);
     clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 calc(100% - 7vw));
+}
+
+[dir="rtl"] .experience {
+    background: linear-gradient(188deg, #e2c99f 0%, var(--sand) 40%, #cdae7c 100%);
+    clip-path: polygon(0 0, 100% var(--cut), 100% calc(100% - 7vw), 0 100%);
 }
 
 /* Experience and About: a faint dot grid, strongest behind the pictures and gone behind the text */
@@ -915,9 +1127,13 @@ main:focus {
     pointer-events: none;
 }
 
-.experience::before {
+.experience {
     --dots: rgb(11 36 34 / 0.17);
     --dots-towards: 90deg;
+}
+
+[dir="rtl"] .experience {
+    --dots-towards: 270deg;
 }
 
 .experience a {
@@ -1017,6 +1233,7 @@ main:focus {
 }
 
 .jobs-pinned .job-copy {
+    zoom: var(--fit, 1);
     opacity: calc(1 - var(--distance) * 2.4);
     transform: translateY(calc(var(--offset) * 7rem));
 }
@@ -1030,83 +1247,228 @@ main:focus {
 .jobs-pinned .job-picture {
     justify-self: center;
     width: min(100%, 72vh);
-    transform: translateY(calc(var(--offset) * 88vh)) rotate(calc(var(--offset) * 16deg)) scale(calc(1 - var(--distance) * 0.25));
+    transform: translateY(calc(var(--offset) * 88vh)) rotate(calc(var(--flip) * var(--offset) * 16deg)) scale(calc(1 - var(--distance) * 0.25));
     will-change: transform;
 }
 
-.timeline {
+/* The jobs as dots on one line, drawn like the certificates' years but dark on the sand */
+.year-timeline {
+    --accent: var(--on-sand);
+    --accent-line: var(--on-sand-quiet);
+    --dim-line: rgb(11 36 34 / 0.2);
+    --gold: #c9952f;
+    --dot: 0.8rem;
+    --towards: 90deg;
     position: relative;
     z-index: 2;
-    margin-right: max(0px, var(--to-top-clearance) - var(--gutter));
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(1rem, 2.5vw, 2rem);
 }
 
-.timeline ul {
-    position: relative;
-    height: 5.75rem;
+[dir="rtl"] .year-timeline {
+    --towards: 270deg;
+}
+
+.year-timeline:not(.is-compact) {
+    margin-inline-end: calc(var(--to-top-clearance) - var(--gutter) + 1rem);
+}
+
+.year-timeline-year {
     margin: 0;
+    color: var(--accent);
+    font-family: var(--title);
+    font-size: clamp(3rem, 5.2vw, 4.6rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+}
+
+.year-timeline-track {
+    flex: 1;
+    min-width: 0;
+}
+
+/* The current job's name rides above its dot, sliding from flush start to flush end so it never leaves the line */
+.year-timeline-now {
+    margin: 0 1rem 0.35rem;
+    overflow: hidden;
+}
+
+.year-timeline-now > span {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    width: max-content;
+    max-width: 100%;
+    margin-inline-start: calc(var(--at) * 100%);
+    translate: calc(var(--flip) * var(--at) * -100%) 0;
+    white-space: nowrap;
+    transition: margin-inline-start 320ms ease, translate 320ms ease;
+}
+
+.year-timeline-now span span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    unicode-bidi: isolate;
+}
+
+.year-timeline-now span span:first-child {
+    flex: none;
+    max-width: 100%;
+    font: 700 0.95rem/1.3 var(--display);
+}
+
+.year-timeline-now .quiet {
+    color: var(--accent-line);
+    font-size: 0.8rem;
+}
+
+.year-timeline ol {
+    position: relative;
+    height: 2.25rem;
+    margin: 0;
+    margin-inline: 1rem;
     padding: 0;
     list-style: none;
+    container-type: inline-size;
 }
 
-.timeline li {
+.year-timeline li {
+    --gap-before: 0.7rem;
+    --gap-after: 0.7rem;
     position: absolute;
-    top: calc((2 - var(--row)) * 2.9rem);
-    height: 2.75rem;
-    padding-right: 3px;
+    top: 50%;
+    inset-inline-start: calc(var(--i) * 100%);
+    translate: calc(var(--flip) * -50%) -50%;
 }
 
-.timeline button {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    padding: 0 0.6rem;
+.year-timeline li.is-current {
+    --gap-after: 1.25rem;
+    z-index: 1;
+}
+
+.year-timeline li.is-after-current {
+    --gap-before: 1.25rem;
+}
+
+/* The line from the previous dot, stopping short of both rings like the certificates' rail, filled as far as the reader has come */
+.year-timeline li:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 1px);
+    inset-inline-end: calc(50% + var(--gap-after));
+    width: calc(100cqw / var(--last) - var(--gap-before) - var(--gap-after));
+    height: 2px;
+    background: linear-gradient(var(--towards), var(--accent) calc(var(--fill) * 100%), var(--dim-line) 0);
+}
+
+.year-timeline button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    aspect-ratio: 1;
+    padding: 0;
     border: 0;
-    border-radius: 0.35rem;
-    background: #c6a672;
-    color: var(--on-sand);
-    font-size: 0.8125rem;
-    line-height: 1.08;
-    text-align: left;
-    text-wrap: balance;
-    transition: background-color 220ms ease, color 220ms ease;
+    background: none;
+    cursor: pointer;
 }
 
-.timeline button:hover {
-    background: #b9965f;
+/* Dot, gap and ring are one box, so they stay centred on each other at any size and pixel density */
+.year-timeline-dot {
+    box-sizing: content-box;
+    width: var(--dot);
+    height: var(--dot);
+    padding: 4px;
+    border: 1px solid var(--accent-line);
+    border-radius: 50%;
+    background: var(--accent-line) content-box;
+    opacity: 0.5;
+    scale: 0.8;
+    transition: scale 260ms ease, opacity 260ms ease, background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
 }
 
-.timeline button[aria-current="true"] {
-    background: var(--primary-deep);
-    color: var(--ink);
-    font-weight: 700;
+.year-timeline button:hover .year-timeline-dot {
+    opacity: 0.85;
+    scale: 0.95;
 }
 
-.years {
-    position: relative;
-    height: 1.6rem;
-    margin-top: 0.35rem;
-    color: var(--on-sand-quiet);
-    font-size: 0.95rem;
+.year-timeline [aria-current="true"] .year-timeline-dot {
+    border-color: var(--accent);
+    background-color: var(--gold);
+    box-shadow: 0 0 0 5px rgb(201 149 47 / 0.28);
+    opacity: 1;
+    scale: 1.4;
 }
 
-.years span {
+/* Phones and tablets: the timeline sticks under the header on a strip of the section's own background, edge to edge */
+.year-timeline.is-compact {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 3;
+    align-items: center;
+    margin: 0.75rem 0 -0.25rem;
+    padding: 0.6rem 0 0.7rem;
+}
+
+.year-timeline.is-compact::before,
+.year-timeline.is-compact::after {
+    content: "";
     position: absolute;
-    padding-left: 0.45rem;
-    border-left: 1px solid var(--on-sand-quiet);
-    line-height: 1.5rem;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--section-x, 0px) * -1);
+    z-index: -1;
+    width: var(--section-w, 100vw);
+    background-position: 0 calc(var(--section-y, 0px) * -1);
+    background-size: var(--section-w, 100vw) var(--section-h, 100vh);
+}
+
+.year-timeline.is-compact::before {
+    border-bottom: 1px solid rgb(11 36 34 / 0.12);
+    background-image: var(--section-ground);
+}
+
+.year-timeline.is-compact::after {
+    background-image: radial-gradient(circle, var(--dots) 1.2px, transparent 1.7px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(var(--dots-towards), transparent 12%, #000 78%);
+}
+
+.year-timeline.is-compact .year-timeline-year {
+    font-size: 2.1rem;
+}
+
+.year-timeline.is-compact .year-timeline-now {
+    margin-bottom: 0.1rem;
+}
+
+.year-timeline.is-compact .year-timeline-now span span:first-child {
+    font-size: 0.85rem;
+}
+
+@media (max-width: 599px) {
+    .year-timeline.is-compact .year-timeline-now .quiet {
+        display: none;
+    }
+}
+
+.jobs-listed > ol > li {
+    scroll-margin-top: calc(var(--header-h) + 6rem);
 }
 
 .jobs-listed {
     padding-block: calc(var(--header-h) + 3.5rem) 3rem;
 }
 
-.jobs-listed ol {
+.jobs-listed > ol {
     display: grid;
     gap: 4rem;
     margin-top: 1rem;
 }
 
-.jobs-listed ol > li {
+.jobs-listed > ol > li {
     --enter: 1;
     display: grid;
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
@@ -1114,12 +1476,12 @@ main:focus {
     gap: clamp(1.5rem, 5vw, 3.5rem);
 }
 
-.jobs-listed ol > li:nth-child(even) .job-picture {
+.jobs-listed > ol > li:nth-child(even) .job-picture {
     order: 1;
 }
 
 .jobs-listed .job-picture {
-    transform: translateY(calc((1 - min(1, var(--enter) * 1.9)) * 5rem)) rotate(calc((1 - min(1, var(--enter) * 1.9)) * -12deg));
+    transform: translateY(calc((1 - min(1, var(--enter) * 1.9)) * 5rem)) rotate(calc(var(--flip) * (1 - min(1, var(--enter) * 1.9)) * -12deg));
 }
 
 .jobs-listed .job-more {
@@ -1139,6 +1501,10 @@ main:focus {
 .about::before {
     --dots: rgb(77 183 160 / 0.2);
     --dots-towards: 270deg;
+}
+
+[dir="rtl"] .about::before {
+    --dots-towards: 90deg;
 }
 
 .about-grid {
@@ -1166,6 +1532,11 @@ main:focus {
     height: min(calc(100svh - var(--header-h) - 3rem), 62rem);
     transform: translateX(calc((1 - var(--enter)) * -70%));
     will-change: transform;
+}
+
+/* Turned round, so the hello still faces the text */
+[dir="rtl"] .about-character img {
+    transform: translateX(calc((1 - var(--enter)) * 70%)) scaleX(-1);
 }
 
 .about-copy {
@@ -1216,9 +1587,20 @@ main:focus {
     position: relative;
     display: inline-block;
     margin: 0 0.06em;
-    font: 800 2.1em/0.9 var(--display);
+    font: 800 2.1em/0.9 var(--title);
     letter-spacing: 0.07em;
     vertical-align: -0.1em;
+}
+
+/* Arabic letters rise and fall further, and the gold is clipped to the letters' box */
+.carve-keep {
+    white-space: nowrap;
+}
+
+[lang="ar"] .carve {
+    font-size: 1.9em;
+    line-height: 1.5;
+    vertical-align: -0.3em;
 }
 
 .carve-letters > span {
@@ -1240,12 +1622,11 @@ main:focus {
     transform: translateY(calc(sin(var(--i) * 1.3) * -0.08em));
 }
 
-/* The groove under the word, cut left to right */
+/* The groove under the word, cut in reading order */
 .carve::after {
     content: "";
     position: absolute;
-    left: 0.04em;
-    right: 0.1em;
+    inset-inline: 0.04em 0.1em;
     bottom: -0.14em;
     height: 0.08em;
     border-radius: 1em;
@@ -1255,12 +1636,16 @@ main:focus {
     transform-origin: left;
 }
 
+[dir="rtl"] .carve::after {
+    transform-origin: right;
+}
+
 /* Gold chips thrown off while the letters are cut */
 .carve::before {
     content: "";
     position: absolute;
     top: 0.1em;
-    left: calc(var(--cut) * 88%);
+    inset-inline-start: calc(var(--cut) * 88%);
     width: 0.09em;
     height: 0.09em;
     border-radius: 1px;
@@ -1458,7 +1843,7 @@ main:focus {
     scale: 1.14;
 }
 
-.showcase-icons span {
+.showcase-icons bdi {
     font: 600 0.82rem/1.25 var(--display);
     text-wrap: balance;
 }
@@ -1509,7 +1894,7 @@ main:focus {
     background: var(--primary-deep);
 }
 
-/* The active tab fills from left to right over the dwell time, and the next group comes in when it is full */
+/* The active tab fills in reading order over the dwell time, and the next group comes in when it is full */
 .showcase-timer {
     position: absolute;
     inset: 0;
@@ -1517,6 +1902,12 @@ main:focus {
     background: linear-gradient(90deg, #00584c, #007a5e);
     box-shadow: inset -3px 0 0 var(--primary-light);
     animation: showcase-timer linear both;
+}
+
+[dir="rtl"] .showcase-timer {
+    background: linear-gradient(270deg, #00584c, #007a5e);
+    box-shadow: inset 3px 0 0 var(--primary-light);
+    animation-name: showcase-timer-rtl;
 }
 
 .showcase[data-cycling="false"] .showcase-timer {
@@ -1547,11 +1938,21 @@ main:focus {
     }
 }
 
-/* --dir is 1 when the reel turns forwards (new group from the right) and -1 when it turns back */
+@keyframes showcase-timer-rtl {
+    from {
+        clip-path: inset(0 0 0 100%);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
+/* --dir is 1 when the reel turns forwards (new group from the end of the line) and -1 when it turns back */
 @keyframes showcase-in {
     from {
         opacity: 0;
-        transform: translateX(calc(var(--dir, 1) * 4rem)) scale(0.7) rotate(calc(var(--dir, 1) * 10deg));
+        transform: translateX(calc(var(--flip) * var(--dir, 1) * 4rem)) scale(0.7) rotate(calc(var(--flip) * var(--dir, 1) * 10deg));
     }
 }
 
@@ -1562,7 +1963,7 @@ main:focus {
 
     to {
         opacity: 0;
-        transform: translateX(calc(var(--dir, 1) * -6rem)) scale(0.8) rotate(calc(var(--dir, 1) * -10deg));
+        transform: translateX(calc(var(--flip) * var(--dir, 1) * -6rem)) scale(0.8) rotate(calc(var(--flip) * var(--dir, 1) * -10deg));
     }
 }
 
@@ -1639,6 +2040,10 @@ main:focus {
     background: radial-gradient(55% 75% at 18% 50%, rgb(211 168 83 / 0.16), transparent 70%), linear-gradient(160deg, var(--raised), var(--ground));
 }
 
+[dir="rtl"] .record section.education {
+    background: radial-gradient(55% 75% at 82% 50%, rgb(211 168 83 / 0.16), transparent 70%), linear-gradient(200deg, var(--raised), var(--ground));
+}
+
 .education-art {
     position: relative;
     justify-self: center;
@@ -1656,14 +2061,14 @@ main:focus {
 }
 
 .education-diploma {
-    left: 0;
+    inset-inline-start: 0;
     bottom: 8%;
     rotate: -8deg;
 }
 
 .education-cap {
     z-index: 1;
-    right: 0;
+    inset-inline-end: 0;
     top: 6%;
     rotate: 9deg;
     animation-delay: -2.5s !important;
@@ -1766,7 +2171,7 @@ main:focus {
 .certificate-icon {
     position: absolute;
     top: -1.75rem;
-    left: 1rem;
+    inset-inline-start: 1rem;
     width: 3.75rem;
     height: auto;
     filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.4));
@@ -1797,6 +2202,15 @@ main:focus {
     font-weight: 400;
     text-transform: none;
     letter-spacing: 0;
+}
+
+.certificate-meta time {
+    unicode-bidi: isolate;
+}
+
+/* Latin issuers beside Arabic words and digits scramble on one line, so the date gets a line of its own */
+:root[lang="ar"] .certificate-meta time {
+    display: block;
 }
 
 .certificate-links {
@@ -1837,7 +2251,8 @@ main:focus {
     align-items: center;
     gap: 0.6rem;
     min-height: 2.9rem;
-    padding: 0.4rem 0.6rem 0.4rem 1.3rem;
+    padding-block: 0.4rem;
+    padding-inline: 1.3rem 0.6rem;
     border: 1px solid var(--primary);
     border-radius: 99px;
     background: rgb(0 146 110 / 0.12);
@@ -1860,7 +2275,8 @@ main:focus {
 }
 
 .certificates-toggle .icon {
-    margin: 0 0.3rem 0 0;
+    margin: 0;
+    margin-inline-end: 0.3rem;
     transition: rotate 300ms ease;
 }
 
@@ -1885,9 +2301,12 @@ main:focus {
     overflow: clip;
 }
 
-/* A rail runs down the left with a dot for each year; the year rides along while its certificates scroll by */
+/* A rail runs down the start side with a dot for each year; the year rides along while its certificates scroll by */
+/* The rail sits far enough in that the year dots' rings clear the edge the archive is clipped to */
 .certificates-timeline {
-    --rail: 0.5rem;
+    --rail: 0.8rem;
+    --indent: 2rem;
+    --marker-r: calc(0.4rem + 5px);
     --dot-y: 1.45rem;
     --year-gap: 2.25rem;
     display: grid;
@@ -1909,9 +2328,9 @@ main:focus {
     position: absolute;
     top: var(--dot-y);
     bottom: calc(var(--year-gap) * -1 - var(--dot-y));
-    left: var(--rail);
+    inset-inline-start: var(--rail);
     width: 2px;
-    translate: -50% 0;
+    translate: calc(var(--flip) * -50%) 0;
     background: linear-gradient(var(--sand-line), var(--line));
 }
 
@@ -1925,23 +2344,26 @@ main:focus {
     top: calc(var(--header-h) + 1rem);
     z-index: 1;
     align-self: start;
-    padding: 0.6rem 0 0 1.6rem;
+    padding: 0.6rem 0 0;
+    padding-inline-start: var(--indent);
     color: var(--sand);
     font-size: 1.4rem;
     line-height: 1.2;
 }
 
+/* Dot, gap and ring are one box, so they stay centred on each other at any size and pixel density */
 .certificates-year h3::before {
     content: "";
     position: absolute;
-    top: var(--dot-y);
-    left: var(--rail);
+    top: calc(var(--dot-y) - var(--marker-r));
+    inset-inline-start: calc(var(--rail) - var(--marker-r));
+    box-sizing: content-box;
     width: 0.8rem;
     height: 0.8rem;
+    padding: 4px;
+    border: 1px solid var(--sand-line);
     border-radius: 50%;
-    background: var(--sand);
-    box-shadow: 0 0 0 4px var(--ground), 0 0 0 5px var(--sand-line);
-    translate: -50% -50%;
+    background: linear-gradient(var(--sand), var(--sand)) content-box, var(--ground);
 }
 
 .certificates-hide-bar {
@@ -1956,7 +2378,7 @@ main:focus {
 
 .certificates-hide {
     pointer-events: auto;
-    padding-right: 0.7rem;
+    padding-inline-end: 0.7rem;
     background: rgb(6 28 25 / 0.86);
     box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 0.45);
     backdrop-filter: blur(8px);
@@ -2028,6 +2450,10 @@ main:focus {
     clip-path: polygon(0 0, 100% 6vw, 100% 100%, 0 100%);
 }
 
+[dir="rtl"] .contact {
+    clip-path: polygon(0 6vw, 100% 0, 100% 100%, 0 100%);
+}
+
 .contact a,
 .contact .text-button {
     text-decoration-color: currentColor;
@@ -2084,11 +2510,22 @@ main:focus {
     content: "";
     position: absolute;
     bottom: -0.08em;
-    left: 0.03em;
+    inset-inline-start: 0.03em;
     width: 0.06em;
     height: 0.8em;
     border-radius: 0.03em;
     background: #e2c27f;
+}
+
+/* An inline box, so the Arabic letters on either side of the caret stay joined while it types */
+[dir="rtl"] .contact-call .caret {
+    display: inline;
+}
+
+/* An inline box spans Lalezar's whole line box (0.98em above the baseline, 0.59em below), so the caret is measured from its bottom to match the letters */
+[dir="rtl"] .contact-call .caret::before {
+    bottom: 0.51em;
+    height: 0.72em;
 }
 
 .contact-call .caret.is-done::before {
@@ -2110,8 +2547,10 @@ main:focus {
 .contact-call em {
     display: inline-block;
     font-style: normal;
-    padding: 0.1em 0.08em 0.24em 0.02em;
-    margin: -0.1em -0.08em -0.24em -0.02em;
+    padding-block: 0.1em 0.24em;
+    padding-inline: 0.02em 0.08em;
+    margin-block: -0.1em -0.24em;
+    margin-inline: -0.02em -0.08em;
     color: transparent;
     background: linear-gradient(112deg, #c9993f 0%, #f8e2a6 38%, #e2c27f 55%, #c9993f 100%);
     -webkit-background-clip: text;
@@ -2130,7 +2569,7 @@ main:focus {
     content: "";
     position: absolute;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     width: 3.5rem;
     height: 3px;
     border-radius: 3px;
@@ -2139,11 +2578,11 @@ main:focus {
 
 .address {
     font: 700 clamp(1.9rem, 3.7vw, 3.9rem) / 1.05 var(--display);
-    letter-spacing: -0.03em;
 }
 
 /* One unbroken line under the whole address, set below the "@" and "g" so they don't break it */
 .address a {
+    letter-spacing: -0.03em;
     text-decoration-thickness: 2px;
     text-decoration-skip-ink: none;
     text-underline-offset: 0.3em;
@@ -2158,6 +2597,11 @@ main:focus {
     height: auto;
     transform: translateY(calc((1 - var(--enter)) * 60%));
     will-change: transform;
+}
+
+/* Turned round, so the open hand still reaches towards the copy */
+[dir="rtl"] .contact-character {
+    transform: translateY(calc((1 - var(--enter)) * 60%)) scaleX(-1);
 }
 
 /* Signature */
@@ -2244,6 +2688,11 @@ main:focus {
     transition: opacity 240ms ease, transform 240ms ease, visibility 0s, background-color 160ms ease;
 }
 
+[dir="rtl"] .to-top {
+    right: auto;
+    left: calc(0.75rem + env(safe-area-inset-left, 0px));
+}
+
 .to-top:hover {
     background: var(--primary-light);
 }
@@ -2327,6 +2776,15 @@ main:focus {
 
 .not-found h1 {
     font-size: clamp(2.4rem, 7vw, 5rem);
+}
+
+/* Arabic letters rise and fall further than Latin ones, so tight headings get room to breathe */
+:root[lang="ar"] :is(h1, h2, h3) {
+    line-height: 1.3;
+}
+
+:root[lang="ar"] .opening h1 {
+    line-height: 1.1;
 }
 
 /* Still version: reduced motion, or a screen too low for the pinned scenes */
@@ -2416,21 +2874,6 @@ main:focus {
         font-size: 0.97rem;
         line-height: 1.38;
     }
-
-    .timeline ul {
-        height: 5.1rem;
-    }
-
-    .timeline li {
-        top: calc((2 - var(--row)) * 2.6rem);
-        height: 2.5rem;
-    }
-
-    .timeline button {
-        padding-inline: 0.5rem;
-        font-size: 0.75rem;
-        line-height: 1.05;
-    }
 }
 
 /* Smaller screens */
@@ -2467,8 +2910,10 @@ main:focus {
         top: calc(12% + 0.84em);
     }
 
+    /* Centred, the same way round in both directions */
     .opening-character {
         right: 50%;
+        left: auto;
         bottom: 0;
         height: min(68vh, 83vh - 1.62 * min(22vw, 15vh));
         height: min(68svh, 83svh - 1.62 * min(22vw, 15svh));
@@ -2498,6 +2943,24 @@ main:focus {
     .picture {
         justify-self: start;
         width: min(100%, 58vh);
+    }
+
+    /* On the pinned stage the text takes the height it needs and the picture fits in what is left, so long text never reaches the counter */
+    .projects:not(.is-still) .panel {
+        grid-template-rows: minmax(0, 1fr) auto;
+        align-items: stretch;
+    }
+
+    .projects:not(.is-still) .picture {
+        container-type: size;
+        display: flex;
+        align-items: flex-end;
+        justify-self: stretch;
+        width: 100%;
+    }
+
+    .projects:not(.is-still) .picture .tilt {
+        width: min(100%, 58vh, 100cqh * 5 / 3);
     }
 
     .picture .reflection {
@@ -2609,7 +3072,7 @@ main:focus {
         width: min(3.75rem, 80%);
     }
 
-    .showcase-icons span {
+    .showcase-icons bdi {
         font-size: 0.72rem;
     }
 
@@ -2619,6 +3082,10 @@ main:focus {
         overflow-x: auto;
         scrollbar-width: none;
         mask-image: linear-gradient(90deg, #000 90%, transparent);
+    }
+
+    [dir="rtl"] .showcase-tabs {
+        mask-image: linear-gradient(270deg, #000 90%, transparent);
     }
 
     .showcase-tabs button {
@@ -2687,7 +3154,7 @@ main:focus {
         font-size: 0.95rem;
     }
 
-    /* Phones: each year sits above its certificates, and the rail stays on the left of both */
+    /* Phones: each year sits above its certificates, and the rail stays on the start side of both */
     .certificates-timeline {
         --dot-y: 1.1rem;
     }
@@ -2695,7 +3162,7 @@ main:focus {
     .certificates-year {
         grid-template-columns: minmax(0, 1fr);
         gap: 0.35rem;
-        padding-left: 1.6rem;
+        padding-inline-start: var(--indent);
     }
 
     /* Stacked above its list, the year sticks under the header and the certificates slide beneath it */
@@ -2707,15 +3174,15 @@ main:focus {
     }
 
     .certificates-year h3::before {
-        left: calc(var(--rail) - 1.6rem);
+        inset-inline-start: calc(var(--rail) - var(--indent) - var(--marker-r));
     }
 
-    .jobs-listed ol > li {
+    .jobs-listed > ol > li {
         grid-template-columns: minmax(0, 1fr);
         gap: 0.25rem;
     }
 
-    .jobs-listed ol > li:nth-child(even) .job-picture {
+    .jobs-listed > ol > li:nth-child(even) .job-picture {
         order: 0;
     }
 

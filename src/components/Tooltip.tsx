@@ -88,6 +88,7 @@ export const Tooltip: FC<TooltipProps> = ({ content, children }) => {
                     ref={bubble}
                     role="tooltip"
                     className="tooltip"
+                    dir="auto"
                     hidden={!open}
                     onPointerEnter={() => window.clearTimeout(timer.current)}
                     onPointerLeave={() => later(false, LEAVE_DELAY)}

@@ -1,6 +1,7 @@
 import { createContext, useContext, useLayoutEffect, useRef, type FC, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useScrollLock } from "../hooks/useScrollLock";
+import { useLanguage } from "../i18n/language";
 
 type DetailsDialogProps = {
     /** The control that opened it: the dialog grows out of it and shrinks back into it. */
@@ -16,9 +17,10 @@ const CloseContext = createContext<() => void>(() => undefined);
 /** A text button that closes the surrounding DetailsDialog with its animation. */
 export const DetailsDialogClose: FC = () => {
     const close = useContext(CloseContext);
+    const { t } = useLanguage();
     return (
         <button type="button" className="text-button" onClick={close}>
-            Close
+            {t.close}
         </button>
     );
 };

@@ -2,9 +2,10 @@ import { FileText, Github, Linkedin } from "lucide-react";
 import { useEffect, useRef, useState, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { links } from "../data/resume";
+import { useLanguage } from "../i18n/language";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useScene } from "../hooks/useScene";
-import { asset } from "../lib";
+import { asset, graphemes } from "../lib";
 
 /**
  * A glowing emblem on the laptop's lid, lit like the real laptop's: three zones that cycle through RGB.
@@ -41,8 +42,6 @@ const LidLogo: FC = () => (
     </svg>
 );
 
-const NAME = ["Hashem", "Wannous"] as const;
-const LETTERS = NAME.join("").length;
 const TYPED_KEY = "home-name-typed";
 const START_DELAY = 350;
 const FONT_WAIT_MS = 1000;
@@ -63,9 +62,13 @@ const typedBefore = () => {
  * hidden until its turn, so nothing moves while it types.
  */
 const TypedName: FC = () => {
+    const { lang, t } = useLanguage();
+    const words = t.name.map(graphemes);
+    const letters = words[0].length + words[1].length;
+    const firstLength = words[0].length;
     const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
     const [skip] = useState(() => reduced || typedBefore());
-    const [count, setCount] = useState(skip ? LETTERS : 0);
+    const [count, setCount] = useState(skip ? letters : 0);
 
     useEffect(() => {
         if (skip) return;
@@ -79,12 +82,14 @@ const TypedName: FC = () => {
         let cancelled = false;
         const type = (shown: number) => {
             setCount(shown);
-            if (shown === LETTERS) return;
-            const wait = LETTER_MS * (shown === NAME[0].length ? WORD_PAUSE + 1 : 1);
+            if (shown === letters) return;
+            const wait = LETTER_MS * (shown === firstLength ? WORD_PAUSE + 1 : 1);
             timer = window.setTimeout(() => type(shown + 1), wait);
         };
         /* Typed in the final font, so no letter changes shape halfway, but never held back by a slow font for long */
-        const font = document.fonts.load("800 1em Figtree").catch(() => undefined);
+        const font = (lang === "ar" ? document.fonts.load("1em Lalezar", t.name.join(" ")) : document.fonts.load("800 1em Figtree")).catch(
+            () => undefined,
+        );
         const fallback = new Promise((resolve) => window.setTimeout(resolve, FONT_WAIT_MS));
         Promise.race([font, fallback]).then(() => {
             if (!cancelled) timer = window.setTimeout(() => type(1), START_DELAY);
@@ -93,11 +98,11 @@ const TypedName: FC = () => {
             cancelled = true;
             window.clearTimeout(timer);
         };
-    }, [skip]);
+    }, [skip, letters, firstLength, lang, t.name]);
 
     let index = 0;
-    const word = (text: string) =>
-        [...text].map((letter) => {
+    const word = (text: string[]) =>
+        text.map((letter) => {
             const position = index++;
             return (
                 <span key={position} className="typed-letter" data-on={position < count} data-caret={position === count || undefined}>
@@ -107,12 +112,12 @@ const TypedName: FC = () => {
         });
 
     return (
-        <h1 id="home-heading" aria-label={NAME.join(" ")}>
+        <h1 id="home-heading" aria-label={t.name.join(" ")}>
             <span className="name-first" aria-hidden="true">
-                {word(NAME[0])}
+                {word(words[0])}
             </span>{" "}
             <span className="name-last" aria-hidden="true">
-                {word(NAME[1])}
+                {word(words[1])}
             </span>
         </h1>
     );
@@ -121,29 +126,30 @@ const TypedName: FC = () => {
 export const Opening: FC = () => {
     const ref = useRef<HTMLElement>(null);
     const reduced = useScene(ref);
+    const { lang, t } = useLanguage();
 
     return (
         <section id="home" className={`opening${reduced ? " is-still" : ""}`} ref={ref} aria-labelledby="home-heading">
             <div className="stage">
-                <TypedName />
+                <TypedName key={lang} />
                 <div className="opening-character">
                     <img
                         src={asset("images/character/hero.webp")}
                         width={630}
                         height={900}
-                        alt="Clay figurine of Hashem in a green hoodie, working on an Acer Predator Helios Neo 16S AI laptop"
+                        alt={t.heroAlt}
                         fetchPriority="high"
                     />
                     <LidLogo />
                 </div>
                 <div className="opening-foot">
-                    <p>Software Engineer and Full-Stack Developer – Damascus, Syria</p>
+                    <p>{t.role}</p>
                     <p className="actions">
                         <a className="button" href="#projects">
-                            View projects
+                            {t.viewProjects}
                         </a>
-                        <ExternalLink href={asset(links.resume)} destination="Resume PDF" icon={FileText}>
-                            Resume
+                        <ExternalLink href={asset(links.resume)} destination={t.resumePdf} icon={FileText}>
+                            {t.resume}
                         </ExternalLink>
                         <ExternalLink href={links.github} destination="github.com/AshameTheDestroyer" icon={Github}>
                             GitHub

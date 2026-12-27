@@ -3,18 +3,21 @@ import { useCallback, useRef, useState, type CSSProperties, type FC } from "reac
 import { DetailsDialog, DetailsDialogClose } from "../components/DetailsDialog";
 import { ExternalLink } from "../components/ExternalLink";
 import { Tilt } from "../components/Tilt";
-import { projects, type ProjectItem } from "../data/resume";
+import { projects as projectData } from "../data/resume";
+import type { Project } from "../i18n/content";
+import { useLanguage } from "../i18n/language";
 import { useScene } from "../hooks/useScene";
-import { asset, clamp, settle } from "../lib";
+import { asset, clamp, latinLang, settle } from "../lib";
 
 /** Screens of scrolling each project takes, and the extra screen the sand sheet needs to cover the stage. */
 const SCREENS_PER_PROJECT = 0.45;
-const LAST = projects.length - 1;
+const LAST = projectData.length - 1;
 const TRAVEL = LAST * SCREENS_PER_PROJECT;
 const TOTAL = TRAVEL + 1.1;
 
 /** "Visit site" always leads in the primary style; the code link follows in outline. */
-const ProjectLinks: FC<{ project: ProjectItem }> = ({ project }) => {
+const ProjectLinks: FC<{ project: Project }> = ({ project }) => {
+    const { t } = useLanguage();
     const isCode = project.href.includes("github.com");
     const site = isCode
         ? project.site && { href: project.site, destination: project.siteDestination ?? project.site }
@@ -23,7 +26,7 @@ const ProjectLinks: FC<{ project: ProjectItem }> = ({ project }) => {
         <>
             {site && (
                 <ExternalLink className="button" href={site.href} destination={site.destination}>
-                    Visit site
+                    {t.visitSite}
                 </ExternalLink>
             )}
             {isCode && (
@@ -32,7 +35,7 @@ const ProjectLinks: FC<{ project: ProjectItem }> = ({ project }) => {
                     href={project.href}
                     destination={project.destination}
                 >
-                    View code
+                    {t.viewCode}
                 </ExternalLink>
             )}
         </>
@@ -43,7 +46,10 @@ export const Projects: FC = () => {
     const ref = useRef<HTMLElement>(null);
     const trackRef = useRef<HTMLOListElement>(null);
     const [current, setCurrent] = useState(0);
-    const [open, setOpen] = useState<{ project: ProjectItem; from: HTMLElement } | null>(null);
+    const [open, setOpen] = useState<{ index: number; from: HTMLElement } | null>(null);
+    const { lang, t, content } = useLanguage();
+    const { projects } = content;
+    const opened = open && projects[open.index];
 
     const onFrame = useCallback((pin: number) => {
         const track = trackRef.current;
@@ -75,11 +81,11 @@ export const Projects: FC = () => {
             aria-labelledby="projects-heading"
         >
             <div className="stage">
-                <h2 id="projects-heading">Projects</h2>
+                <h2 id="projects-heading">{t.nav.projects}</h2>
                 <ol className="track" ref={trackRef}>
                     {projects.map((project, index) => (
                         <li
-                            key={project.name}
+                            key={project.image}
                             className="panel"
                             style={{ "--offset": index, "--distance": index } as CSSProperties}
                             onFocus={(event) => {
@@ -94,18 +100,25 @@ export const Projects: FC = () => {
                                 <img className="reflection" src={asset(`images/projects/${project.image}`)} alt="" aria-hidden="true" />
                             </div>
                             <div className="panel-copy">
-                                <h3 className={project.title.length > 14 ? "is-long" : undefined}>{project.title}</h3>
+                                <h3 className={project.title.length > 14 ? "is-long" : undefined} lang={latinLang(project.title, lang)}>
+                                    {project.title}
+                                </h3>
                                 <p>{project.short}</p>
-                                {project.stack && <p className="quiet">{project.stack}</p>}
+                                {project.stack && (
+                                    <p className="quiet">
+                                        <bdi>{project.stack}</bdi>
+                                    </p>
+                                )}
                                 <p className="actions">
                                     <ProjectLinks project={project} />
                                     <button
                                         type="button"
                                         className="text-button"
                                         aria-haspopup="dialog"
-                                        onClick={(event) => setOpen({ project, from: event.currentTarget })}
+                                        onClick={(event) => setOpen({ index, from: event.currentTarget })}
                                     >
-                                        Details<span className="visually-hidden"> of {project.title}</span>
+                                        {t.details}
+                                        <span className="visually-hidden">{t.detailsOf(project.title)}</span>
                                     </button>
                                 </p>
                             </div>
@@ -116,40 +129,46 @@ export const Projects: FC = () => {
                     <div className="project-index">
                         <ul>
                             {projects.map((project, index) => (
-                                <li key={project.name}>
+                                <li key={project.image}>
                                     <button type="button" aria-current={index === current ? "true" : undefined} onClick={() => goTo(index)}>
-                                        {project.title.startsWith("Ministry") ? "Ministry" : project.title}
+                                        {project.indexLabel}
                                     </button>
                                 </li>
                             ))}
                         </ul>
                         <p aria-hidden="true">
-                            {current + 1} of {projects.length}
+                            {t.position(current + 1, projects.length)}
                         </p>
                     </div>
                 )}
             </div>
 
-            {open && (
+            {open && opened && (
                 <DetailsDialog from={open.from} labelledBy="project-dialog-title" onClosed={() => setOpen(null)}>
-                    <h3 id="project-dialog-title">{open.project.name}</h3>
-                    {open.project.stack && <p className="quiet">{open.project.stack}</p>}
+                    <h3 id="project-dialog-title" lang={latinLang(opened.name, lang)}>
+                        {opened.name}
+                    </h3>
+                    {opened.stack && (
+                        <p className="quiet">
+                            <bdi>{opened.stack}</bdi>
+                        </p>
+                    )}
                     <ul className="bullets">
-                        {open.project.bullets.map((bullet) => (
+                        {opened.bullets.map((bullet) => (
                             <li key={bullet}>{bullet}</li>
                         ))}
                     </ul>
-                    {open.project.note && (
+                    {opened.note && (
                         <aside className="project-note" aria-labelledby="project-note-label">
                             <p id="project-note-label" className="project-note-label">
                                 <NotebookPen className="icon" aria-hidden="true" />
-                                Notes
+                                {t.notes}
                             </p>
-                            <p>{open.project.note}</p>
+                            <p>{opened.note}</p>
                         </aside>
                     )}
                     <p className="actions">
-                        <ProjectLinks project={open.project} />
+                        <ProjectLinks project={opened} />
                         <DetailsDialogClose />
                     </p>
                 </DetailsDialog>

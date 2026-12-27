@@ -2,15 +2,11 @@ import { BadgeCheck, ChevronDown, ChevronUp, FileText } from "lucide-react";
 import { useRef, useState, type CSSProperties, type FC } from "react";
 import { certificates, issuerIcons, type Certificate } from "../data/resume";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-import { asset } from "../lib";
+import { formatDay } from "../i18n/dates";
+import { useLanguage } from "../i18n/language";
+import { asset, latinLang } from "../lib";
 import { ExternalLink } from "./ExternalLink";
 import { Tooltip } from "./Tooltip";
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const formatDate = (date: string) => {
-    const [year, month, day] = date.split("-").map(Number);
-    return `${day} ${MONTHS[month - 1]} ${year}`;
-};
 
 const pdfHref = (pdf: string) => (/^https?:/.test(pdf) ? pdf : asset(pdf));
 const iconFor = (name: string) => asset(`images/issuers/${issuerIcons[name]}.webp`);
@@ -22,18 +18,28 @@ const restByYear = [...new Set(rest.map((certificate) => certificate.date.slice(
     (year) => [year, rest.filter((certificate) => certificate.date.startsWith(year))] as const,
 );
 
-const Issuer: FC<{ certificate: Certificate }> = ({ certificate }) => (
-    <>
-        {certificate.issuer}
-        {certificate.platform && <span className="certificate-platform"> on {certificate.platform}</span>}
-    </>
-);
+const Issuer: FC<{ certificate: Certificate }> = ({ certificate }) => {
+    const { lang, t } = useLanguage();
+    return (
+        <>
+            <bdi lang={latinLang(certificate.issuer, lang)}>{certificate.issuer}</bdi>
+            {certificate.platform && (
+                <span className="certificate-platform">
+                    {" "}
+                    {t.onPlatform} <bdi lang={latinLang(certificate.platform, lang)}>{certificate.platform}</bdi>
+                </span>
+            )}
+        </>
+    );
+};
 
 export const Certificates: FC = () => {
     const [open, setOpen] = useState(false);
     const sectionRef = useRef<HTMLElement>(null);
     const toggleRef = useRef<HTMLButtonElement>(null);
     const reducedMotion = useReducedMotion();
+    const { lang, t } = useLanguage();
+    const formatDate = (date: string) => formatDay(date, lang);
 
     /* The list collapses from far below, so the reader is brought back to the top of the section */
     const hide = () => {
@@ -45,9 +51,9 @@ export const Certificates: FC = () => {
     return (
         <section ref={sectionRef} id="certificates" aria-labelledby="certificates-heading">
             <div className="certificates-head">
-                <h2 id="certificates-heading">Certificates</h2>
+                <h2 id="certificates-heading">{t.nav.certificates}</h2>
                 <p className="quiet">
-                    {certificates.length} earned since {certificates.at(-1)?.date.slice(0, 4)}, {featured.length} highlighted
+                    {t.certificatesSummary(certificates.length, certificates.at(-1)?.date.slice(0, 4) ?? "", featured.length)}
                 </p>
             </div>
             <ul className="certificates-top">
@@ -57,24 +63,26 @@ export const Certificates: FC = () => {
                         <p className="certificate-issuer">
                             <Issuer certificate={certificate} />
                         </p>
-                        <h3>{certificate.title}</h3>
+                        <h3>
+                            <bdi lang={latinLang(certificate.title, lang)}>{certificate.title}</bdi>
+                        </h3>
                         <p className="quiet">
                             <time dateTime={certificate.date}>{formatDate(certificate.date)}</time>
                         </p>
                         {(certificate.pdf || certificate.verifyUrl) && (
                             <p className="certificate-links">
                                 {certificate.pdf && (
-                                    <ExternalLink href={pdfHref(certificate.pdf)} destination={`${certificate.title}, PDF`} icon={FileText}>
-                                        PDF
+                                    <ExternalLink href={pdfHref(certificate.pdf)} destination={t.pdfOf(certificate.title)} icon={FileText}>
+                                        {t.pdf}
                                     </ExternalLink>
                                 )}
                                 {certificate.verifyUrl && (
                                     <ExternalLink
                                         href={certificate.verifyUrl}
-                                        destination={`${certificate.title}, verified on ${hostOf(certificate.verifyUrl)}`}
+                                        destination={t.verifiedOn(certificate.title, hostOf(certificate.verifyUrl))}
                                         icon={BadgeCheck}
                                     >
-                                        Verify
+                                        {t.verify}
                                     </ExternalLink>
                                 )}
                             </p>
@@ -91,7 +99,7 @@ export const Certificates: FC = () => {
                 aria-controls="certificates-more"
                 onClick={() => setOpen((value) => !value)}
             >
-                {open ? "Hide the other certificates" : "Show the other certificates"}
+                {open ? t.hideOthers : t.showOthers}
                 <span className="certificates-count">{rest.length}</span>
                 <ChevronDown className="icon" aria-hidden="true" />
             </button>
@@ -107,26 +115,34 @@ export const Certificates: FC = () => {
                                         <li key={certificate.title} style={{ "--i": Math.min(rest.indexOf(certificate), 14) } as CSSProperties}>
                                             <img src={iconFor(certificate.issuer)} width={160} height={160} alt="" loading="lazy" />
                                             <div>
-                                                <p className="certificate-title">{certificate.title}</p>
-                                                <p className="quiet">
-                                                    <Issuer certificate={certificate} />, <time dateTime={certificate.date}>{formatDate(certificate.date)}</time>
+                                                <p className="certificate-title">
+                                                    <bdi lang={latinLang(certificate.title, lang)}>{certificate.title}</bdi>
+                                                </p>
+                                                <p className="quiet certificate-meta">
+                                                    <Issuer certificate={certificate} />
+                                                    {lang === "ar" ? <span className="visually-hidden">، </span> : ", "}
+                                                    <time dateTime={certificate.date}>{formatDate(certificate.date)}</time>
                                                 </p>
                                             </div>
                                             <span className="certificate-actions">
                                                 {certificate.pdf && (
-                                                    <Tooltip content="Open the PDF">
+                                                    <Tooltip content={t.openPdf}>
                                                         <a href={pdfHref(certificate.pdf)} target="_blank" rel="noreferrer noopener">
                                                             <FileText className="icon" aria-hidden="true" />
-                                                            <span className="visually-hidden">{certificate.title}, PDF (opens in a new tab)</span>
+                                                            <span className="visually-hidden">
+                                                                {t.pdfOf(certificate.title)}
+                                                                {t.opensInNewTab}
+                                                            </span>
                                                         </a>
                                                     </Tooltip>
                                                 )}
                                                 {certificate.verifyUrl && (
-                                                    <Tooltip content={`Verify on ${hostOf(certificate.verifyUrl)}`}>
+                                                    <Tooltip content={t.verifyOn(hostOf(certificate.verifyUrl))}>
                                                         <a href={certificate.verifyUrl} target="_blank" rel="noreferrer noopener">
                                                             <BadgeCheck className="icon" aria-hidden="true" />
                                                             <span className="visually-hidden">
-                                                                Verify {certificate.title} on {hostOf(certificate.verifyUrl)} (opens in a new tab)
+                                                                {t.verifyTitleOn(certificate.title, hostOf(certificate.verifyUrl))}
+                                                                {t.opensInNewTab}
                                                             </span>
                                                         </a>
                                                     </Tooltip>
@@ -140,7 +156,8 @@ export const Certificates: FC = () => {
                     </ol>
                     <div className="certificates-hide-bar">
                         <button type="button" className="certificates-toggle certificates-hide" aria-controls="certificates-more" onClick={hide}>
-                            Hide<span className="visually-hidden"> the other certificates</span>
+                            {t.hide}
+                            <span className="visually-hidden">{t.theOthers}</span>
                             <ChevronUp className="icon" aria-hidden="true" />
                         </button>
                     </div>
