@@ -1,4 +1,4 @@
-import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState, type FC, type ReactElement } from "react";
+import { cloneElement, Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type FC, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 
 type TooltipProps = {
@@ -9,6 +9,8 @@ type TooltipProps = {
 
 const GAP = 8;
 const EDGE = 8;
+/** Keeps the arrow clear of the bubble's rounded corners. */
+const ARROW_INSET = 12;
 const HOVER_DELAY = 120;
 /* Long enough to move the pointer from the trigger onto the tooltip without it closing */
 const LEAVE_DELAY = 140;
@@ -39,14 +41,16 @@ export const Tooltip: FC<TooltipProps> = ({ content, children }) => {
         const place = () => {
             const target = anchor.current?.getBoundingClientRect();
             if (target == null) return;
+            // Measured at the left edge: a fixed box shrinks to fit the room right of where it last sat
+            node.style.left = "0px";
             const { width, height } = node.getBoundingClientRect();
             const viewport = document.documentElement.clientWidth;
             const above = target.top - GAP - height >= EDGE;
             const centre = target.left + target.width / 2;
-            const left = Math.min(Math.max(centre - width / 2, EDGE), viewport - EDGE - width);
+            const left = Math.max(Math.min(centre - width / 2, viewport - EDGE - width), EDGE);
             node.style.left = `${left}px`;
             node.style.top = `${above ? target.top - GAP - height : target.bottom + GAP}px`;
-            node.style.setProperty("--arrow", `${centre - left}px`);
+            node.style.setProperty("--arrow", `${Math.min(Math.max(centre - left, ARROW_INSET), width - ARROW_INSET)}px`);
             node.dataset.side = above ? "top" : "bottom";
         };
         const onKey = (event: KeyboardEvent) => {
@@ -88,7 +92,12 @@ export const Tooltip: FC<TooltipProps> = ({ content, children }) => {
                     onPointerEnter={() => window.clearTimeout(timer.current)}
                     onPointerLeave={() => later(false, LEAVE_DELAY)}
                 >
-                    {content}
+                    {content.split(/(?<=\/)/).map((part, index) => (
+                        <Fragment key={index}>
+                            {index > 0 && <wbr />}
+                            {part}
+                        </Fragment>
+                    ))}
                 </div>,
                 document.body,
             )}
