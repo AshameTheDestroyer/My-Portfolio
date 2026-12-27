@@ -1,12 +1,11 @@
-import { BadgeCheck, FileText } from "lucide-react";
-import { useRef, useState, type CSSProperties, type FC } from "react";
+import { useRef, type CSSProperties, type FC } from "react";
+import { Certificates } from "../components/Certificates";
 import { ExternalLink } from "../components/ExternalLink";
 import { SkillShowcase } from "../components/SkillShowcase";
-import { certificates, education, languages, summary } from "../data/resume";
+import { education, languages, summary } from "../data/resume";
 import { useScene } from "../hooks/useScene";
 import { asset } from "../lib";
 
-const INITIAL_CERTIFICATES = 6;
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
 /* Browsers never hyphenate capitalised words, so the long ones get soft hyphens to keep the justified lines even */
 const SOFT_HYPHENS: Record<string, string> = {
@@ -20,14 +19,11 @@ const SOFT_HYPHENS: Record<string, string> = {
 };
 const [summaryStart, summaryEnd] = summary.replace(/\b[A-Z][A-Za-z]+\b/g, (word) => SOFT_HYPHENS[word] ?? word).split(/\bcarve\b/);
 
-const pdfHref = (pdf: string) => (/^https?:/.test(pdf) ? pdf : asset(pdf));
-
 export const About: FC = () => {
     const ref = useRef<HTMLDivElement>(null);
     const carveRef = useRef<HTMLElement>(null);
     useScene(ref);
     useScene(carveRef);
-    const [showAll, setShowAll] = useState(false);
 
     return (
         <>
@@ -117,41 +113,7 @@ export const About: FC = () => {
                         </ol>
                     </div>
                 </section>
-                <section id="certificates" aria-labelledby="certificates-heading">
-                    <h2 id="certificates-heading">Certificates</h2>
-                    <ul className="certificates">
-                        {(showAll ? certificates : certificates.slice(0, INITIAL_CERTIFICATES)).map((certificate) => (
-                            <li key={`${certificate.title}-${certificate.date}`} className="certificate">
-                                <p className="certificate-issuer">{certificate.issuer}</p>
-                                <h3>{certificate.title}</h3>
-                                <p className="quiet">{certificate.date}</p>
-                                {(certificate.pdf || certificate.verifyUrl) && (
-                                    <p className="certificate-links">
-                                        {certificate.pdf && (
-                                            <ExternalLink href={pdfHref(certificate.pdf)} destination={`${certificate.title}, PDF`} icon={FileText}>
-                                                PDF
-                                            </ExternalLink>
-                                        )}
-                                        {certificate.verifyUrl && (
-                                            <ExternalLink
-                                                href={certificate.verifyUrl}
-                                                destination={`${certificate.title}, verified by ${new URL(certificate.verifyUrl).hostname}`}
-                                                icon={BadgeCheck}
-                                            >
-                                                Verify
-                                            </ExternalLink>
-                                        )}
-                                    </p>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                    {certificates.length > INITIAL_CERTIFICATES && (
-                        <button type="button" className="text-button" aria-expanded={showAll} onClick={() => setShowAll((all) => !all)}>
-                            {showAll ? "Show fewer" : `Show all ${certificates.length} certificates`}
-                        </button>
-                    )}
-                </section>
+                <Certificates />
             </div>
         </>
     );

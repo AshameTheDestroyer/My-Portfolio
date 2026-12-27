@@ -393,30 +393,91 @@ export const skillGroups: { name: string; items: string[] }[] = [
 
 export type Certificate = {
     title: string;
+    /** Who awarded it. Its icon comes from `issuerIcons`. */
     issuer: string;
+    /** Where it was earned, when that is not the issuer itself, e.g. Coursera. */
+    platform?: string;
+    /** Day it was awarded, as YYYY-MM-DD. */
     date: string;
     /** The certificate as a PDF: a file in public/certificates ("certificates/name.pdf") or a full URL. Empty hides the link. */
     pdf: string;
     /** The issuer's page that verifies it. Empty or left out hides the link. */
     verifyUrl?: string;
+    /** Shown on top; the rest sit behind "Show more". */
+    featured?: boolean;
 };
 
+/** Icon file in public/images/issuers for each issuer and platform. */
+export const issuerIcons: Record<string, string> = {
+    Babbel: "babbel",
+    Coursera: "coursera",
+    Credly: "credly",
+    "Damascus University": "damascus-university",
+    "DeepLearning.AI": "deeplearning-ai",
+    "EF SET": "efset",
+    "FMEE Exhibition": "fmee",
+    Google: "google",
+    "Hong Kong University of Science & Technology": "hkust",
+    "Humans in the Loop Foundation": "humans-in-the-loop",
+    ICPC: "icpc",
+    LinkedIn: "linkedin",
+    Meta: "meta",
+    "Mueller Tec": "mueller-tec",
+    "Subul Impact Outsourcing": "subul",
+};
+
+/** Newest first. */
 export const certificates: Certificate[] = [
-    { title: "Google Project Management Specialization", issuer: "Google, Coursera", date: "Aug 2026", pdf: "", verifyUrl: "" },
-    { title: "FMEE Exhibition Appreciation Certificate", issuer: "FMEE Exhibition", date: "Nov 2025", pdf: "", verifyUrl: "" },
-    { title: "2025 Damascus University Qualification Collegiate Programming Contest", issuer: "ICPC", date: "Jul 2025", pdf: "", verifyUrl: "" },
-    { title: "Machine Learning Specialization", issuer: "DeepLearning.AI – Coursera", date: "Mar 2025", pdf: "", verifyUrl: "" },
-    { title: "Mathematics for Machine Learning Specialization", issuer: "DeepLearning.AI – Coursera", date: "Oct 2024", pdf: "", verifyUrl: "" },
-    { title: "2024 Damascus University Collegiate Programming Contest", issuer: "ICPC", date: "Jun 2024", pdf: "", verifyUrl: "" },
-    { title: "2024 Damascus University Qualification Collegiate Programming Contest", issuer: "ICPC", date: "Jun 2024", pdf: "", verifyUrl: "" },
-    { title: "Front-End Developer Certificate Badge", issuer: "Meta – Coursera", date: "Apr 2024", pdf: "", verifyUrl: "" },
-    { title: "Coding Interview Preparation", issuer: "Meta – Coursera", date: "Apr 2024", pdf: "", verifyUrl: "" },
-    { title: "Front-End Developer Capstone", issuer: "Meta – Coursera", date: "Apr 2024", pdf: "", verifyUrl: "" },
-    { title: "Principles of UX-UI Design", issuer: "Meta – Coursera", date: "Apr 2024", pdf: "", verifyUrl: "" },
-    { title: "HTML & CSS in Depth", issuer: "Meta – Coursera", date: "Mar 2024", pdf: "", verifyUrl: "" },
-    { title: "Programming with JavaScript", issuer: "Meta – Coursera", date: "Feb 2024", pdf: "", verifyUrl: "" },
-    { title: "Introduction to Front-End Development", issuer: "Meta – Coursera", date: "Feb 2024", pdf: "", verifyUrl: "" },
-    { title: "Version Control", issuer: "Meta – Coursera", date: "Nov 2023", pdf: "", verifyUrl: "" },
-    { title: "Advanced React", issuer: "Meta – Coursera", date: "Nov 2023", pdf: "", verifyUrl: "" },
-    { title: "React Basics", issuer: "Meta – Coursera", date: "Oct 2023", pdf: "", verifyUrl: "" },
+    { title: "Google Project Management Specialization", issuer: "Google", platform: "Coursera", date: "2026-08-13", pdf: "certificates/google-project-management-specialization.pdf", verifyUrl: "https://coursera.org/verify/professional-cert/FSSHESOW69N8", featured: true },
+    { title: "Accelerate Your Job Search with AI", issuer: "Google", platform: "Coursera", date: "2026-08-13", pdf: "certificates/accelerate-your-job-search-with-ai.pdf", verifyUrl: "https://coursera.org/verify/M5KGZ05JECZV" },
+    { title: "Capstone - Applying Project Management in the Real World", issuer: "Google", platform: "Coursera", date: "2026-08-13", pdf: "certificates/capstone-applying-project-management-in-the-real-world.pdf", verifyUrl: "https://coursera.org/verify/00D4S6JNBDL2" },
+    { title: "Agile Project Management", issuer: "Google", platform: "Coursera", date: "2026-08-13", pdf: "certificates/agile-project-management.pdf", verifyUrl: "https://coursera.org/verify/GHHNAZZYJIXH" },
+    { title: "Applied Faculty Certificate", issuer: "Damascus University", date: "2026-08-12", pdf: "certificates/applied-faculty-certificate.pdf", verifyUrl: "http://www.damascusuniversity.edu.sy/Auth?Qr=1d48-df33-9a12-cccc9409-3a1ea990a219", featured: true },
+    { title: "Project Execution - Running the Project", issuer: "Google", platform: "Coursera", date: "2026-08-11", pdf: "", verifyUrl: "https://coursera.org/verify/FZ6HY9H3C7HW" },
+    { title: "Project Planning - Putting It All Together", issuer: "Google", platform: "Coursera", date: "2026-08-09", pdf: "certificates/project-planning-putting-it-all-together.pdf", verifyUrl: "https://coursera.org/verify/SBHGLNDNX9JQ" },
+    { title: "Project Initiation - Starting a Successful Project", issuer: "Google", platform: "Coursera", date: "2026-08-09", pdf: "certificates/project-initiation-starting-a-successful-project.pdf", verifyUrl: "https://coursera.org/verify/IRB7ECVKG1H5" },
+    { title: "Foundations of Project Management", issuer: "Google", platform: "Coursera", date: "2026-08-06", pdf: "certificates/foundations-of-project-management.pdf", verifyUrl: "https://coursera.org/verify/0325XQC85GC2" },
+    { title: "Deep Learning Specialization", issuer: "DeepLearning.AI", platform: "Coursera", date: "2026-04-27", pdf: "certificates/deep-learning-specialization.pdf", verifyUrl: "https://coursera.org/verify/specialization/Q15U7HCW8VLJ", featured: true },
+    { title: "Sequence Models", issuer: "DeepLearning.AI", platform: "Coursera", date: "2026-04-27", pdf: "certificates/sequence-models.pdf", verifyUrl: "https://coursera.org/verify/3QXV5MU3UG6O" },
+    { title: "Deep Learning Specialization Badge", issuer: "DeepLearning.AI", platform: "Credly", date: "2026-03-17", pdf: "certificates/deep-learning-specialization-badge.pdf", verifyUrl: "https://www.credly.com/badges/5b898e54-d5ed-4a55-a88d-c79e5521c651/public_url" },
+    { title: "AI Innovator Pathway", issuer: "Subul Impact Outsourcing", date: "2026-02-16", pdf: "certificates/ai-innovator-pathway.pdf", verifyUrl: "" },
+    { title: "German B2 - Upper Intermediate", issuer: "Babbel", date: "2026-02-15", pdf: "certificates/german-b2-upper-intermediate.pdf", verifyUrl: "", featured: true },
+    { title: "AI Innovator Pathway - Career Counseling Program", issuer: "Humans in the Loop Foundation", date: "2026-02-08", pdf: "certificates/ai-innovator-pathway-career-counseling-program.pdf", verifyUrl: "" },
+    { title: "Convolutional Neural Networks", issuer: "DeepLearning.AI", platform: "Coursera", date: "2026-01-30", pdf: "certificates/convolutional-neural-networks.pdf", verifyUrl: "https://coursera.org/verify/1F8PQ65M14X8" },
+    { title: "German B1 - Intermediate", issuer: "Babbel", date: "2026-01-15", pdf: "certificates/german-b1-intermediate.pdf", verifyUrl: "" },
+    { title: "Advanced Techniques for Product Management", issuer: "Mueller Tec", date: "2026-01-05", pdf: "certificates/advanced-techniques-for-product-management.pdf", verifyUrl: "" },
+    { title: "Damascus University Graduation Shield", issuer: "Damascus University", date: "2025-12-28", pdf: "certificates/damascus-university-graduation-shield.pdf", verifyUrl: "" },
+    { title: "Damascus University Graduation Appreciation", issuer: "Damascus University", date: "2025-12-28", pdf: "certificates/damascus-university-graduation-appreciation.pdf", verifyUrl: "" },
+    { title: "German A2.2 - Beginner II", issuer: "Babbel", date: "2025-12-27", pdf: "certificates/german-a2-2-beginner-ii.pdf", verifyUrl: "" },
+    { title: "German A2.1 - Beginner I", issuer: "Babbel", date: "2025-12-19", pdf: "certificates/german-a2-1-beginner-i.pdf", verifyUrl: "" },
+    { title: "LinkedIn Premium Quick Tips", issuer: "LinkedIn", date: "2025-12-16", pdf: "certificates/linkedin-premium-quick-tips.pdf", verifyUrl: "https://www.linkedin.com/learning/certificates/ac0b283b58fdfb8153d1599662e8c92068193abc9184b6dbf366ca1c9a189c23?trk=share_certificate" },
+    { title: "German A1.2 - Newcomer II", issuer: "Babbel", date: "2025-11-29", pdf: "certificates/german-a1-2-newcomer-ii.pdf", verifyUrl: "" },
+    { title: "Structuring Machine Learning Projects", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-11-22", pdf: "certificates/structuring-machine-learning-projects.pdf", verifyUrl: "https://coursera.org/verify/WYUD0MURW436" },
+    { title: "German A1.1 - Newcomer I", issuer: "Babbel", date: "2025-11-16", pdf: "certificates/german-a1-1-newcomer-i.pdf", verifyUrl: "" },
+    { title: "FMEE Exhibition", issuer: "FMEE Exhibition", date: "2025-11-12", pdf: "certificates/fmee-exhibition.pdf", verifyUrl: "" },
+    { title: "Improving Deep Neural Networks: Hyperparameter Tuning, Regularization & Optimization", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-08-15", pdf: "certificates/improving-deep-neural-networks-hyperparameter-tuning-regularization-optimization.pdf", verifyUrl: "https://coursera.org/verify/KNI8JIA56902" },
+    { title: "The 2025 ICPC Damascus University Qualification Collegiate Programming Contest", issuer: "ICPC", date: "2025-07-11", pdf: "certificates/the-2025-icpc-damascus-university-qualification-collegiate-programming-contest.pdf", verifyUrl: "https://icpc.global/private/teams/1074494", featured: true },
+    { title: "Neural Networks & Deep Learning", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-05-17", pdf: "certificates/neural-networks-deep-learning.pdf", verifyUrl: "https://coursera.org/verify/X4YFJN23ZC7M" },
+    { title: "Machine Learning Specialization", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-03-15", pdf: "certificates/machine-learning-specialization.pdf", verifyUrl: "https://coursera.org/verify/specialization/E2G8VDQYMPY7", featured: true },
+    { title: "Unsupervised Learning, Recommenders & Reinforcement Learning", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-03-15", pdf: "certificates/unsupervised-learning-recommenders-reinforcement-learning.pdf", verifyUrl: "https://coursera.org/verify/FYD2NTRJS4LP" },
+    { title: "Advanced Learning Algorithms", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-02-22", pdf: "certificates/advanced-learning-algorithms.pdf", verifyUrl: "https://coursera.org/verify/7BA2X5H62IRW" },
+    { title: "Supervised Machine Learning - Regression & Classification", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-01-26", pdf: "certificates/supervised-machine-learning-regression-classification.pdf", verifyUrl: "https://coursera.org/verify/TCCVTV13KJKK" },
+    { title: "English C2 Proficiency", issuer: "EF SET", date: "2024-10-30", pdf: "certificates/english-c2-proficiency.pdf", verifyUrl: "https://cert.efset.org/en/yb3mKW", featured: true },
+    { title: "Mathematics for Machine Learning & Data Science", issuer: "DeepLearning.AI", platform: "Coursera", date: "2024-10-25", pdf: "certificates/mathematics-for-machine-learning-data-science.pdf", verifyUrl: "https://coursera.org/verify/specialization/KPMQ32RT177G", featured: true },
+    { title: "Probability & Statistics for Machine Learning & Data Science", issuer: "DeepLearning.AI", platform: "Coursera", date: "2024-10-25", pdf: "certificates/probability-statistics-for-machine-learning-data-science.pdf", verifyUrl: "https://coursera.org/verify/8AG2JX5JXNSW" },
+    { title: "Calculus for Machine Learning & Data Science", issuer: "DeepLearning.AI", platform: "Coursera", date: "2024-09-08", pdf: "certificates/calculus-for-machine-learning-data-science.pdf", verifyUrl: "https://coursera.org/verify/PSMV0KD3LI5V" },
+    { title: "Linear Algebra for Machine Learning & Data Science", issuer: "DeepLearning.AI", platform: "Coursera", date: "2024-08-06", pdf: "certificates/linear-algebra-for-machine-learning-data-science.pdf", verifyUrl: "https://coursera.org/verify/G9MPQBOV51FB" },
+    { title: "The 2024 ICPC Damascus University Collegiate Programming Contest", issuer: "ICPC", date: "2024-06-11", pdf: "certificates/the-2024-icpc-damascus-university-collegiate-programming-contest.pdf", verifyUrl: "https://icpc.global/private/teams/991880" },
+    { title: "The 2024 ICPC Damascus University Qualification Collegiate Programming Contest", issuer: "ICPC", date: "2024-06-08", pdf: "certificates/the-2024-icpc-damascus-university-qualification-collegiate-programming-contest.pdf", verifyUrl: "https://icpc.global/private/teams/988319" },
+    { title: "Front-End Developer Badge", issuer: "Meta", platform: "Coursera", date: "2024-04-23", pdf: "certificates/front-end-developer-badge.pdf", verifyUrl: "https://www.credly.com/go/Q06W5GUs", featured: true },
+    { title: "Coding Interview Preparation", issuer: "Meta", platform: "Coursera", date: "2024-04-22", pdf: "certificates/coding-interview-preparation.pdf", verifyUrl: "https://coursera.org/verify/6P79DFGW97MM" },
+    { title: "Front-End Developer Capstone", issuer: "Meta", platform: "Coursera", date: "2024-04-18", pdf: "certificates/front-end-developer-capstone.pdf", verifyUrl: "https://coursera.org/verify/NQSB5BEQNSXK" },
+    { title: "Principles of UX-UI Design", issuer: "Meta", platform: "Coursera", date: "2024-04-06", pdf: "certificates/principles-of-ux-ui-design.pdf", verifyUrl: "https://coursera.org/verify/NX532FBAE4D7" },
+    { title: "HTML & CSS in Depth", issuer: "Meta", platform: "Coursera", date: "2024-03-24", pdf: "certificates/html-css-in-depth.pdf", verifyUrl: "https://coursera.org/verify/5YE4F4T28UNJ" },
+    { title: "Programming with JavaScript", issuer: "Meta", platform: "Coursera", date: "2024-02-27", pdf: "certificates/programming-with-javascript.pdf", verifyUrl: "https://coursera.org/verify/QBV8C3CFXWQ7" },
+    { title: "Matrix Algebra for Engineers", issuer: "Hong Kong University of Science & Technology", platform: "Coursera", date: "2024-02-22", pdf: "certificates/matrix-algebra-for-engineers.pdf", verifyUrl: "https://coursera.org/verify/TPVWM6AY8UB3" },
+    { title: "Introduction to Front-End Development", issuer: "Meta", platform: "Coursera", date: "2024-02-07", pdf: "certificates/introduction-to-front-end-development.pdf", verifyUrl: "https://coursera.org/verify/4TJPLXXM3FAV" },
+    { title: "Version Control", issuer: "Meta", platform: "Coursera", date: "2023-11-21", pdf: "certificates/version-control.pdf", verifyUrl: "https://coursera.org/verify/XPP4XQMQK2DH" },
+    { title: "Advanced React", issuer: "Meta", platform: "Coursera", date: "2023-11-03", pdf: "certificates/advanced-react.pdf", verifyUrl: "https://coursera.org/verify/8BWDVA3NEM9D" },
+    { title: "React Basics", issuer: "Meta", platform: "Coursera", date: "2023-10-26", pdf: "certificates/react-basics.pdf", verifyUrl: "https://coursera.org/verify/Q8ZKNXSHGMY4" },
 ];

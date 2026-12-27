@@ -1618,23 +1618,32 @@ main:focus {
     }
 }
 
-.certificates {
+.certificates-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+}
+
+.certificates-top {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.6rem 1.25rem;
     margin: 0;
-    padding: 0;
+    padding: 1.6rem 0 0;
     list-style: none;
 }
 
 .certificate {
+    position: relative;
     display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 0.45rem;
-    padding: 1.2rem 1.3rem;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.4rem;
+    padding: 2.6rem 1.35rem 1.25rem;
     border: 1px solid var(--line);
-    border-radius: 0.9rem;
-    background: var(--raised);
+    border-radius: 1rem;
+    background: linear-gradient(160deg, var(--raised), rgb(11 37 35 / 0.55));
     transition: border-color 160ms ease;
 }
 
@@ -1642,8 +1651,25 @@ main:focus {
     border-color: var(--primary);
 }
 
+/* The issuer's clay icon sits on the card's top edge like a sticker */
+.certificate-icon {
+    position: absolute;
+    top: -1.75rem;
+    left: 1rem;
+    width: 3.75rem;
+    height: auto;
+    filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.4));
+    rotate: calc(-6deg + var(--i) * 3deg);
+    transition: rotate 300ms cubic-bezier(0.34, 1.56, 0.64, 1), scale 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.certificate:hover .certificate-icon {
+    rotate: 8deg;
+    scale: 1.12;
+}
+
 .certificate h3 {
-    font-size: 1.05rem;
+    font-size: 1.08rem;
     line-height: 1.35;
 }
 
@@ -1651,8 +1677,15 @@ main:focus {
     color: var(--primary-light);
     font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+}
+
+.certificate-platform {
+    color: var(--quiet);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
 }
 
 .certificate-links {
@@ -1664,9 +1697,11 @@ main:focus {
     border-top: 1px dashed var(--line);
 }
 
-.certificate-links a {
+.certificate-links a,
+.certificate-actions a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 2.4rem;
     padding: 0.3rem 0.85rem;
     border-radius: 99px;
@@ -1679,13 +1714,130 @@ main:focus {
     transition: background-color 160ms ease, color 160ms ease;
 }
 
-.certificate-links a:hover {
+.certificate-links a:hover,
+.certificate-actions a:hover {
     background: var(--primary);
     color: var(--on-primary);
 }
 
-.record .text-button {
-    justify-self: start;
+.certificates-toggle {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.9rem;
+    padding: 0.4rem 0.6rem 0.4rem 1.3rem;
+    border: 1px solid var(--primary);
+    border-radius: 99px;
+    background: rgb(0 146 110 / 0.12);
+    color: var(--ink);
+    font: 700 0.95rem var(--display);
+    transition: background-color 160ms ease;
+}
+
+.certificates-toggle:hover {
+    background: rgb(0 146 110 / 0.28);
+}
+
+.certificates-count {
+    min-width: 1.9rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 99px;
+    background: var(--sand);
+    color: var(--on-sand);
+    font-size: 0.8rem;
+}
+
+.certificates-toggle .icon {
+    margin: 0 0.3rem 0 0;
+    transition: rotate 300ms ease;
+}
+
+.certificates-toggle[aria-expanded="true"] .icon {
+    rotate: 180deg;
+}
+
+.certificates-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.certificates-more[data-open="true"] {
+    grid-template-rows: 1fr;
+}
+
+.certificates-more-inner {
+    display: grid;
+    gap: 2rem;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.certificates-year {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.certificates-year h3 {
+    padding-top: 0.6rem;
+    color: var(--sand);
+    font-size: 1.4rem;
+}
+
+.certificates-year ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+    gap: 0.6rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.certificates-year li {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.6rem 0.7rem;
+    border-bottom: 1px solid var(--line);
+    opacity: 0;
+    translate: 0 0.6rem;
+    transition: opacity 300ms ease, translate 300ms ease;
+}
+
+.certificates-more[data-open="true"] li {
+    opacity: 1;
+    translate: none;
+    transition-delay: calc(120ms + var(--i) * 30ms);
+}
+
+.certificates-year img {
+    width: 100%;
+    height: auto;
+}
+
+.certificates-year .quiet {
+    font-size: 0.8rem;
+}
+
+.certificate-title {
+    font: 600 0.95rem/1.3 var(--display);
+}
+
+.certificate-actions {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.certificate-actions a {
+    width: 2.4rem;
+    padding: 0;
+}
+
+.certificate-actions .icon {
+    margin: 0;
 }
 
 /* Contact */
@@ -2246,6 +2398,19 @@ main:focus {
 
     .education-art {
         max-width: 17rem;
+    }
+
+    .certificates-top {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .certificates-year {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.25rem;
+    }
+
+    .certificates-year ul {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .contact-copy {

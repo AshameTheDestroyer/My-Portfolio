@@ -20,7 +20,8 @@ npm run build
 | Signature | `public/images/signature.webp`, with its pen strokes in `src/data/signature.ts` |
 | Skill icons | `public/images/skills/`, transparent, 192 x 192 WebP |
 | Graduation cap and diploma | `public/images/education/`, transparent |
-| Certificate PDFs | `public/certificates/` |
+| Certificate PDFs | `public/certificates/`, named after the certificate in kebab-case |
+| Issuer icons | `public/images/issuers/`, transparent, 160 x 160 WebP |
 
 To swap a picture, replace the file and keep its name. For a new project, add an entry to `projects` in
 `src/data/resume.ts` and put its picture in the folder. The scroll length follows the number of projects.
@@ -36,14 +37,18 @@ Each entry in `certificates` has these fields:
 | Field | Required | What it holds |
 | --- | --- | --- |
 | `title` | yes | The certificate's name, as printed on it |
-| `issuer` | yes | Who gave it, e.g. `Meta – Coursera` |
-| `date` | yes | Month and year, e.g. `Apr 2024` |
+| `issuer` | yes | Who awarded it, e.g. `Meta`. Its icon comes from `issuerIcons` |
+| `platform` | no | Where it was earned when that is not the issuer, e.g. `Coursera` or `Credly` |
+| `date` | yes | The day it was awarded, as `YYYY-MM-DD` |
 | `pdf` | yes, may be `""` | The PDF: a file in `public/certificates/` written as `certificates/react-basics.pdf`, or a full URL |
 | `verifyUrl` | no | The issuer's page that verifies the certificate, e.g. a Coursera verify link |
+| `featured` | no | `true` puts it among the highlighted cards on top; the rest open with "Show the other certificates" |
 
-A card shows a **PDF** button only when `pdf` is filled in, and a **Verify** button only when `verifyUrl` is.
-Leave a field empty rather than guessing a link. The newest certificate goes first; the first six show
-before "Show all".
+A certificate shows a PDF link only when `pdf` is filled in, and a verify link only when `verifyUrl` is.
+Leave a field empty rather than guessing a link. Keep the list newest first; the archive groups it by year.
+
+A new issuer needs an entry in `issuerIcons` and its icon in `public/images/issuers/`: transparent,
+160 x 160 WebP, in the same clay style.
 
 ## How the scroll works
 
