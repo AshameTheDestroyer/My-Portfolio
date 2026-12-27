@@ -1,50 +1,51 @@
 # Hashem Wannous
 
-Portfolio for Hashem Wannous, Software Engineer and Full-Stack Developer in Damascus, Syria.
+**Software Engineer and Full-Stack Developer, Damascus, Syria**
 
-```
-npm install
-npm run dev
-npm run build
-```
+This is Hashem's personal portfolio: one scrolling page with his projects, work history, skills, education,
+certificates and contact details, illustrated in a clay-model style.
 
-## Changing the content
+> Dedicated Software Engineer specialized in Full-Stack Development using MERN Stack, with 3+ years of experience
+> building scalable, responsive web applications using React.js, Next.js, Node.js, Express.js, and MongoDB.
+> Proficient in TypeScript, Material-UI, and crafting clean, intuitive user interfaces.
 
-| What | Where |
+[Résumé (PDF)](public/artifacts/hashem-wannous-resume.pdf) ·
+[LinkedIn](https://www.linkedin.com/in/ashamethedestroyer/) ·
+[GitHub](https://github.com/AshameTheDestroyer) ·
+[Email](mailto:hashem.wannous@gmail.com)
+
+## Highlights
+
+- **Software Engineer Team Lead** at the Syrian Ministry of Administrative Development (Jun 2026 – present):
+  leads and mentors junior developers, assigns and reviews their work on Jira and reviews merge requests on GitLab.
+- **Built two official government platforms:** the [Ministry of Administrative Development website](https://moad.gov.sy/),
+  with its CMS dashboard and the form builder behind its recruitment portal, and [Bunat](https://bunat.moad.gov.sy/),
+  Syria's national volunteering platform.
+- **AI Software Engineer intern** at Subul Impact Outsourcing (The Hague, remote): AI developer tools with
+  LangChain, LangGraph and retrieval-augmented generation, deployed on Microsoft Azure.
+- **Front-End Developer** at Unifi Solutions (Canada, remote): 15+ reusable UI components and 16+ features
+  delivered in agile sprints, plus 30+ REST APIs in Node.js.
+- **Mathware**, a graduation project at Damascus University that helps engineering students learn core
+  mathematics with an AI assistant, selected for the FMEE Exhibition.
+- **52 certificates**, including Google Project Management, the DeepLearning.AI Deep Learning and Machine Learning
+  specializations, the Meta Front-End Developer badge and EF SET English C2, plus ICPC programming contests.
+- **Education:** Bachelor of Applied Science in Computer Science, Damascus University (grade 86.47%, 3.45 GPA), and
+  a Bachelor of Engineering in Information Technology Engineering in progress at the Syrian Virtual University.
+- **Languages:** Arabic (native), English (proficient, C2) and German (intermediate).
+
+## What's on the site
+
+| Section | What you'll find |
 | --- | --- |
-| All text, links, projects, jobs | `src/data/resume.ts` |
-| Colours | the `:root` block at the top of `src/global.css` |
-| Project pictures | `public/images/projects/`, 5:3, about 1280 x 768 |
-| Job models | `public/images/experience/`, transparent background, about 1000 x 920 |
-| Character | `public/images/character/`, transparent background |
-| Signature | `public/images/signature.webp`, with its pen strokes in `src/data/signature.ts` |
+| Projects | Eight projects, from the government platforms to Skill Sight, an AI-assisted hiring platform, and three games |
+| Experience | Each job on a timeline, with what he did there |
+| About and Skills | A short introduction, languages, and his skills grouped by area |
+| Education and Certificates | Both degrees, and every certificate with its PDF or verification link where one exists |
+| Contact | Email, WhatsApp, phone, LinkedIn, GitHub and the résumé |
 
-To swap a picture, replace the file and keep its name. For a new project, add an entry to `projects` in
-`src/data/resume.ts` and put its picture in the folder. The scroll length follows the number of projects.
+## Contact
 
-## How the scroll works
-
-`src/hooks/useScene.ts` writes two CSS variables on each scene, `--enter` and `--pin`, and the CSS does the rest.
-No animation library is used. People who ask their device for less motion get a still page, and so do phones held sideways.
-
-## New character poses
-
-Attach the figurine picture to an image tool, ask for a plain white background, and use one of these prompts. Every figure keeps the same face: a calm, natural, slightly serious look with realistic proportions, never a cartoon grin.
-
-**Opening (`hero.webp`), green hoodie with the Predator Helios Neo 16S AI**
-
-This is the original opening figure with only the laptop's pixels repainted matte obsidian black and its silhouette edges cleaned of light fringe; the figure itself is untouched. To change the laptop again, edit only that area of the picture rather than generating a new figure.
-
-The lid's glowing emblem is drawn over the picture by `LidLogo` in `src/scenes/Opening.tsx`. If the laptop moves, measure the lid's four corners again and update the `matrix(...)` there.
-
-**About (`about.webp`), black hoodie, walking in with a relaxed hello**
-
-> Clay figurine, full body, no base: swept-back dark hair, black glasses, full beard, black hoodie with a cream paint splash, blue jeans, dark brown boots. Mid-stride towards the viewer, a black backpack over one shoulder, the hand on the right of the picture raised in a small relaxed hello. Calm, slightly serious expression.
-
-**Contact (`contact.webp`), black suit, open-hand invitation**
-
-> Clay figurine bust cut at the waist: medium-length black hair swept back off the forehead in loose, slightly wavy, textured strands with good volume on top and a natural hairline (not slicked down), black rectangular glasses, full beard, black suit, white shirt, green striped tie, small silver eagle lapel pin. Facing the viewer, the hand on the left of the picture raised at chest height with the palm turned up in a welcoming "let's talk" gesture, a thumb and four clearly separated, slightly curled fingers. Calm, confident, slightly serious expression. Leave clear white space around the hand and both elbows so nothing touches the edge of the picture.
-
-The hand reaches into the gap beside the text, so `.contact-character` in `src/global.css` lets the figure grow a little past its column.
-
-Remove the background, then save as WebP with transparency, 630 pixels wide. Check the cutout at 2x over the dark green and near-black section backgrounds: no white or light rim along the hair and silhouette, and no leftover white backdrop in gaps such as between an ear and a hood or inside the glasses.
+- Email: [hashem.wannous@gmail.com](mailto:hashem.wannous@gmail.com)
+- LinkedIn: [linkedin.com/in/ashamethedestroyer](https://www.linkedin.com/in/ashamethedestroyer/)
+- GitHub: [github.com/AshameTheDestroyer](https://github.com/AshameTheDestroyer)
+- WhatsApp: [wa.me/963947233978](https://wa.me/963947233978)

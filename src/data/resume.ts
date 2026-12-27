@@ -40,10 +40,11 @@ export const navItems = [
 export const summary =
     "Dedicated Software Engineer specialized in Full-Stack Development using MERN Stack, with 3+ years of experience building scalable, responsive web applications using React.js, Next.js, Node.js, Express.js, and MongoDB. Proficient in TypeScript, Material-UI, and crafting clean, intuitive user interfaces. Committed to continuous learning and aiming to carve my name in tech.";
 
-export const languages = [
-    "Arabic: Native.",
-    "English: Proficient – C2.",
-    "German: Intermediate – B1.",
+/** `cefr` fills the A1–C2 meter; a native language fills all of it. */
+export const languages: { name: string; level: string; cefr?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" }[] = [
+    { name: "Arabic", level: "Native" },
+    { name: "English", level: "Proficient", cefr: "C2" },
+    { name: "German", level: "Intermediate", cefr: "B1" },
 ];
 
 export type ExperienceRole = {
@@ -79,7 +80,7 @@ export const experience: ExperienceItem[] = [
                 from: "2026-06",
                 label: "Ministry (Team Lead)",
                 image: "lead.webp",
-                imageAlt: "Clay model of a team lead at a task board with two teammates",
+                imageAlt: "Clay model of a task board on an easel, with a calendar, an open notebook and a pencil, two notes and a stack of folders",
                 bullets: [
                     "Led and supervised junior developers, assigning and reviewing tasks on Jira and overseeing their execution.",
                     "Reviewed tens of merge requests on GitLab, providing feedback to maintain code quality and consistency.",
@@ -94,7 +95,7 @@ export const experience: ExperienceItem[] = [
                 to: "2026-05",
                 label: "Ministry (Software Engineer)",
                 image: "engineer.webp",
-                imageAlt: "Clay model of a dashboard window with a chart and a form button being placed",
+                imageAlt: "Clay model of a form with ticked checkboxes beside a bar chart, a second panel with a pointer clicking its button, a ruler and a lock shield",
                 bullets: [
                     "Engineered responsive Front-End architectures using Next.js, React.js and TypeScript, with libraries such as Material-UI and Zod, focused on performance and cross-browser compatibility for government websites.",
                     "Developed the ministry's public-facing website with SEO best practices and CMS integration, and built an administrative dashboard with role-based access control and state management for internal operations.",
@@ -116,7 +117,7 @@ export const experience: ExperienceItem[] = [
                 to: "2026-02",
                 label: "Subul",
                 image: "ai.webp",
-                imageAlt: "Clay model of a network of nodes growing out of a computer chip",
+                imageAlt: "Clay model of a network of nodes rising from a computer chip, fed by a document under a magnifying glass and a database, with a cloud above and a speech bubble",
                 bullets: [
                     "Built AI-powered developer tools using LangChain, LangGraph and Retrieval-Augmented Generation (RAG) systems.",
                     "Developed a policy-aware code refactoring system that improves source code quality while complying with organization-specific governance rules.",
@@ -138,7 +139,7 @@ export const experience: ExperienceItem[] = [
                 to: "2025-10",
                 label: "Unifi Solutions",
                 image: "frontend.webp",
-                imageAlt: "Clay model of interface parts stacked like toys: a toggle, a slider, a checkbox and a button",
+                imageAlt: "Clay model of interface parts: toggles, a slider, checkboxes, a button and a profile card",
                 bullets: [
                     "Built 15+ reusable UI components with React.js, Next.js, TypeScript, Material-UI and Tailwind CSS for web, desktop and CMS projects, improving consistency and cutting UI development time by ~25%.",
                     "Collaborated with cross-functional teams in agile sprints to deliver 16+ features, using clear communication to reduce scope misunderstandings and rework.",
@@ -159,7 +160,7 @@ export const experience: ExperienceItem[] = [
                 to: "2024-02",
                 label: "Freelance",
                 image: "freelance.webp",
-                imageAlt: "Clay model of a laptop with code, a cactus and a mug",
+                imageAlt: "Clay model of a toolbox with a wrench, a screwdriver and code brackets, beside a cactus, a steaming mug, a pencil and a sketchbook of cubes",
                 bullets: [
                     "Built a Full-Stack web app with React.js, TypeScript, Node.js and Express.js, delivering a responsive interface that improved user task completion by an estimated 20–30% over the initial prototype.",
                     "Developed 10+ reusable UI components with Material-UI and SASS, reducing duplicate code and speeding up future feature work by ~25%.",
@@ -199,7 +200,7 @@ export const projects: ProjectItem[] = [
         title: "Ministry of Administrative Development",
         short: "The ministry's official website, with a private CMS dashboard and the form builder behind its recruitment portal.",
         image: "ministry.webp",
-        imageAlt: "Clay model of a civic building beside an application form with ticked boxes",
+        imageAlt: "Clay model of a monitor showing an Arabic website, beside a civic building, a stack of papers, a checklist and a briefcase",
         href: links.ministrySite,
         destination: "moad.gov.sy",
         stack: "Next.js, Material-UI, Zod",
@@ -215,7 +216,7 @@ export const projects: ProjectItem[] = [
         title: "Bunat",
         short: "Syria's official volunteering platform, connecting volunteers with government and institutional opportunities.",
         image: "bunat.webp",
-        imageAlt: "Clay model of volunteers stacking blocks together, topped with a heart",
+        imageAlt: "Clay model of a laptop showing an Arabic website, with a volunteer vest, a potted plant, a phone with a heart and blocks topped with a heart",
         href: links.bunat,
         destination: "bunat.moad.gov.sy",
         stack: "Next.js, Material-UI, Zod, PWA",
@@ -231,7 +232,7 @@ export const projects: ProjectItem[] = [
         title: "Mathware",
         short: "A graduation project that helps engineering students master core mathematics, with an AI assistant and structured learning paths.",
         image: "mathware.webp",
-        imageAlt: "Clay model of a book with a golden pi, a sigma and geometric solids",
+        imageAlt: "Clay model of a laptop showing the Engineers' Mathematical Guide, with a green pi symbol, a sigma, a cone, a cube, a graduation cap and an open book",
         href: links.mathware,
         destination: "github.com/AshameTheDestroyer/Engineers-Mathematical-Guide",
         site: links.mathwareSite,
@@ -251,7 +252,7 @@ export const projects: ProjectItem[] = [
         title: "Skill Sight",
         short: "A hiring platform where HR teams build assessments and an AI service helps score the candidates.",
         image: "skill-sight.webp",
-        imageAlt: "Clay model of three candidate cards under a golden magnifying glass",
+        imageAlt: "Clay model of a monitor showing a list of active jobs, with three rated candidate cards, a magnifying glass, a clipboard and a small robot",
         href: links.skillSight,
         destination: "github.com/AshameTheDestroyer/Skill-Sight",
         note: "The project's hosting plan has expired, so it cannot be viewed live as of now, unless downloaded locally.",
@@ -268,7 +269,7 @@ export const projects: ProjectItem[] = [
         title: "Wellness Vet Clinic",
         short: "Core modules of a veterinary clinic management website, including appointment scheduling.",
         image: "wellness.webp",
-        imageAlt: "Clay model of a paw print, a bone, a capsule and a green cross",
+        imageAlt: "Clay model of a laptop showing the Wellness Veterinary Clinic website, with a puppy, a calendar, a paw print, a bone and a green cross",
         href: links.wellness,
         destination: "github.com/AshameTheDestroyer/Wellness-Vet-Clinic",
         site: links.wellnessSite,
@@ -284,7 +285,7 @@ export const projects: ProjectItem[] = [
         title: "Solitaire",
         short: "A complete Solitaire game, later ported from the web to the desktop with Electron.js.",
         image: "solitaire.webp",
-        imageAlt: "Clay model of a fan of playing cards",
+        imageAlt: "Clay model of a monitor showing the Solitaire game, with a fan of playing cards, a stack of tiles and a golden box",
         href: links.solitaire,
         destination: "github.com/AshameTheDestroyer/Solitaire",
         site: links.solitaireSite,
@@ -299,7 +300,7 @@ export const projects: ProjectItem[] = [
         title: "Chess",
         short: "A fully playable Chess game with custom themes, rule toggles and move hints.",
         image: "chess.webp",
-        imageAlt: "Clay model of a golden king among pawns on a chess board",
+        imageAlt: "Clay model of a laptop showing the Chess game, with a golden king, a knight, two pawns, a rook and a paint palette",
         href: links.chess,
         destination: "github.com/AshameTheDestroyer/Chess",
         site: links.chessSite,
@@ -314,7 +315,7 @@ export const projects: ProjectItem[] = [
         title: "Sudoku",
         short: "A Sudoku game with puzzle generation, hints and a backtracking solver, in plain JavaScript.",
         image: "sudoku.webp",
-        imageAlt: "Clay model of a Sudoku board with one golden tile",
+        imageAlt: "Clay model of a laptop showing the Sudoku game, with numbered tiles, one of them golden, a stopwatch, a pencil and a light bulb",
         href: links.sudoku,
         destination: "github.com/AshameTheDestroyer/Sudoku",
         site: links.sudokuSite,
@@ -346,65 +347,137 @@ export const education = [
     },
 ];
 
-export const skillGroups = [
+/** Each skill shows its icon from public/images/skills, named by `skillIcon`. */
+export const skillGroups: { name: string; items: string[] }[] = [
     {
         name: "Core",
-        items: "React.js, Node.js, TypeScript, Next.js, Express.js, MongoDB, REST APIs, Data Structures, Algorithms, Object-Oriented Programming (OOP), Docker, Git, Agile.",
+        items: ["React.js", "Node.js", "TypeScript", "Next.js", "Express.js", "MongoDB", "REST APIs", "Data Structures", "Algorithms", "Object-Oriented Programming (OOP)", "Docker", "Git", "Agile"],
     },
     {
         name: "Languages",
-        items: "JavaScript, TypeScript, Python, SQL, HTML5, CSS3, C#, C++.",
+        items: ["JavaScript", "TypeScript", "Python", "SQL", "HTML5", "CSS3", "C#", "C++"],
     },
     {
         name: "Front-End",
-        items: "React.js, Next.js, Material-UI, Tailwind CSS, Shadcn, SASS/SCSS, Bootstrap, Styled Components, React Router, Responsive Web Design, Progressive Web Apps (PWA).",
+        items: ["React.js", "Next.js", "Material-UI", "Tailwind CSS", "Shadcn", "SASS/SCSS", "Bootstrap", "Styled Components", "React Router", "Responsive Web Design", "Progressive Web Apps (PWA)"],
     },
     {
         name: "Back-End",
-        items: "Node.js, Express.js, MongoDB, Mongoose ODM, RESTful APIs, JSON Web Token (JWT), Authentication, SQL, NoSQL.",
+        items: ["Node.js", "Express.js", "MongoDB", "Mongoose ODM", "RESTful APIs", "JSON Web Token (JWT)", "Authentication", "SQL", "NoSQL"],
     },
     {
         name: "State, Forms and Validation",
-        items: "Redux, Redux Toolkit, Zustand, React Query, TanStack Query, React Hook Form, Zod.",
+        items: ["Redux", "Redux Toolkit", "Zustand", "React Query", "TanStack Query", "React Hook Form", "Zod"],
     },
     {
         name: "DevOps and Cloud",
-        items: "Docker, Microsoft Azure, CI/CD, Git, GitHub, GitLab, Bitbucket, Webpack, Vite.",
+        items: ["Docker", "Microsoft Azure", "CI/CD", "Git", "GitHub", "GitLab", "Bitbucket", "Webpack", "Vite"],
     },
     {
         name: "AI Engineering",
-        items: "LangChain, LangGraph, Retrieval-Augmented Generation (RAG), ChromaDB, FAISS, OpenAI API, Semantic Search.",
+        items: ["LangChain", "LangGraph", "Retrieval-Augmented Generation (RAG)", "ChromaDB", "FAISS", "OpenAI API", "Semantic Search"],
     },
     {
         name: "Engineering Practices",
-        items: "Testing, Jest, Functional Programming (FP), Design Patterns, SOLID Principles, Code Review.",
+        items: ["Testing", "Jest", "Functional Programming (FP)", "Design Patterns", "SOLID Principles", "Code Review"],
     },
     {
         name: "Leadership and Collaboration",
-        items: "Agile Methodologies, Jira, Task Prioritization, Mentoring, Cross-Functional Collaboration, Communication, Problem-Solving.",
+        items: ["Agile Methodologies", "Jira", "Task Prioritization", "Mentoring", "Cross-Functional Collaboration", "Communication", "Problem-Solving"],
     },
     {
         name: "Familiar with",
-        items: "React Native, Electron.js.",
+        items: ["React Native", "Electron.js"],
     },
 ];
 
-export const certificates = [
-    { name: "Google Project Management Specialization", issuer: "Google, Coursera", date: "Aug 2026" },
-    { name: "FMEE Exhibition Appreciation Certificate", issuer: "FMEE Exhibition", date: "Nov 2025" },
-    { name: "2025 Damascus University Qualification Collegiate Programming Contest", issuer: "ICPC", date: "Jul 2025" },
-    { name: "Machine Learning Specialization", issuer: "DeepLearning.AI – Coursera", date: "Mar 2025" },
-    { name: "Mathematics for Machine Learning Specialization", issuer: "DeepLearning.AI – Coursera", date: "Oct 2024" },
-    { name: "2024 Damascus University Collegiate Programming Contest", issuer: "ICPC", date: "Jun 2024" },
-    { name: "2024 Damascus University Qualification Collegiate Programming Contest", issuer: "ICPC", date: "Jun 2024" },
-    { name: "Front-End Developer Certificate Badge", issuer: "Meta – Coursera", date: "Apr 2024" },
-    { name: "Coding Interview Preparation", issuer: "Meta – Coursera", date: "Apr 2024" },
-    { name: "Front-End Developer Capstone", issuer: "Meta – Coursera", date: "Apr 2024" },
-    { name: "Principles of UX-UI Design", issuer: "Meta – Coursera", date: "Apr 2024" },
-    { name: "HTML & CSS in Depth", issuer: "Meta – Coursera", date: "Mar 2024" },
-    { name: "Programming with JavaScript", issuer: "Meta – Coursera", date: "Feb 2024" },
-    { name: "Introduction to Front-End Development", issuer: "Meta – Coursera", date: "Feb 2024" },
-    { name: "Version Control", issuer: "Meta – Coursera", date: "Nov 2023" },
-    { name: "Advanced React", issuer: "Meta – Coursera", date: "Nov 2023" },
-    { name: "React Basics", issuer: "Meta – Coursera", date: "Oct 2023" },
+export type Certificate = {
+    title: string;
+    /** Who awarded it. Its icon comes from `issuerIcons`. */
+    issuer: string;
+    /** Where it was earned, when that is not the issuer itself, e.g. Coursera. */
+    platform?: string;
+    /** Day it was awarded, as YYYY-MM-DD. */
+    date: string;
+    /** The certificate as a PDF: a file in public/certificates ("certificates/name.pdf") or a full URL. Empty hides the link. */
+    pdf: string;
+    /** The issuer's page that verifies it. Empty or left out hides the link. */
+    verifyUrl?: string;
+    /** Shown on top; the rest sit behind "Show more". */
+    featured?: boolean;
+};
+
+/** Icon file in public/images/issuers for each issuer and platform. */
+export const issuerIcons: Record<string, string> = {
+    Babbel: "babbel",
+    Coursera: "coursera",
+    Credly: "credly",
+    "Damascus University": "damascus-university",
+    "DeepLearning.AI": "deeplearning-ai",
+    "EF SET": "efset",
+    "FMEE Exhibition": "fmee",
+    Google: "google",
+    "Hong Kong University of Science & Technology": "hkust",
+    "Humans in the Loop Foundation": "humans-in-the-loop",
+    ICPC: "icpc",
+    LinkedIn: "linkedin",
+    Meta: "meta",
+    "Mueller Tec": "mueller-tec",
+    "Subul Impact Outsourcing": "subul",
+};
+
+/** Newest first. */
+export const certificates: Certificate[] = [
+    { title: "Google Project Management Specialization", issuer: "Google", platform: "Coursera", date: "2026-08-13", pdf: "certificates/google-project-management-specialization.pdf", verifyUrl: "https://coursera.org/verify/professional-cert/FSSHESOW69N8", featured: true },
+    { title: "Accelerate Your Job Search with AI", issuer: "Google", platform: "Coursera", date: "2026-08-13", pdf: "certificates/accelerate-your-job-search-with-ai.pdf", verifyUrl: "https://coursera.org/verify/M5KGZ05JECZV" },
+    { title: "Capstone - Applying Project Management in the Real World", issuer: "Google", platform: "Coursera", date: "2026-08-13", pdf: "certificates/capstone-applying-project-management-in-the-real-world.pdf", verifyUrl: "https://coursera.org/verify/00D4S6JNBDL2" },
+    { title: "Agile Project Management", issuer: "Google", platform: "Coursera", date: "2026-08-13", pdf: "certificates/agile-project-management.pdf", verifyUrl: "https://coursera.org/verify/GHHNAZZYJIXH" },
+    { title: "Applied Faculty Certificate", issuer: "Damascus University", date: "2026-08-12", pdf: "certificates/applied-faculty-certificate.pdf", verifyUrl: "http://www.damascusuniversity.edu.sy/Auth?Qr=1d48-df33-9a12-cccc9409-3a1ea990a219", featured: true },
+    { title: "Project Execution - Running the Project", issuer: "Google", platform: "Coursera", date: "2026-08-11", pdf: "", verifyUrl: "https://coursera.org/verify/FZ6HY9H3C7HW" },
+    { title: "Project Planning - Putting It All Together", issuer: "Google", platform: "Coursera", date: "2026-08-09", pdf: "certificates/project-planning-putting-it-all-together.pdf", verifyUrl: "https://coursera.org/verify/SBHGLNDNX9JQ" },
+    { title: "Project Initiation - Starting a Successful Project", issuer: "Google", platform: "Coursera", date: "2026-08-09", pdf: "certificates/project-initiation-starting-a-successful-project.pdf", verifyUrl: "https://coursera.org/verify/IRB7ECVKG1H5" },
+    { title: "Foundations of Project Management", issuer: "Google", platform: "Coursera", date: "2026-08-06", pdf: "certificates/foundations-of-project-management.pdf", verifyUrl: "https://coursera.org/verify/0325XQC85GC2" },
+    { title: "Deep Learning Specialization", issuer: "DeepLearning.AI", platform: "Coursera", date: "2026-04-27", pdf: "certificates/deep-learning-specialization.pdf", verifyUrl: "https://coursera.org/verify/specialization/Q15U7HCW8VLJ", featured: true },
+    { title: "Sequence Models", issuer: "DeepLearning.AI", platform: "Coursera", date: "2026-04-27", pdf: "certificates/sequence-models.pdf", verifyUrl: "https://coursera.org/verify/3QXV5MU3UG6O" },
+    { title: "Deep Learning Specialization Badge", issuer: "DeepLearning.AI", platform: "Credly", date: "2026-03-17", pdf: "certificates/deep-learning-specialization-badge.pdf", verifyUrl: "https://www.credly.com/badges/5b898e54-d5ed-4a55-a88d-c79e5521c651/public_url" },
+    { title: "AI Innovator Pathway", issuer: "Subul Impact Outsourcing", date: "2026-02-16", pdf: "certificates/ai-innovator-pathway.pdf", verifyUrl: "" },
+    { title: "German B2 - Upper Intermediate", issuer: "Babbel", date: "2026-02-15", pdf: "certificates/german-b2-upper-intermediate.pdf", verifyUrl: "", featured: true },
+    { title: "AI Innovator Pathway - Career Counseling Program", issuer: "Humans in the Loop Foundation", date: "2026-02-08", pdf: "certificates/ai-innovator-pathway-career-counseling-program.pdf", verifyUrl: "" },
+    { title: "Convolutional Neural Networks", issuer: "DeepLearning.AI", platform: "Coursera", date: "2026-01-30", pdf: "certificates/convolutional-neural-networks.pdf", verifyUrl: "https://coursera.org/verify/1F8PQ65M14X8" },
+    { title: "German B1 - Intermediate", issuer: "Babbel", date: "2026-01-15", pdf: "certificates/german-b1-intermediate.pdf", verifyUrl: "" },
+    { title: "Advanced Techniques for Product Management", issuer: "Mueller Tec", date: "2026-01-05", pdf: "certificates/advanced-techniques-for-product-management.pdf", verifyUrl: "" },
+    { title: "Damascus University Graduation Shield", issuer: "Damascus University", date: "2025-12-28", pdf: "certificates/damascus-university-graduation-shield.pdf", verifyUrl: "" },
+    { title: "Damascus University Graduation Appreciation", issuer: "Damascus University", date: "2025-12-28", pdf: "certificates/damascus-university-graduation-appreciation.pdf", verifyUrl: "" },
+    { title: "German A2.2 - Beginner II", issuer: "Babbel", date: "2025-12-27", pdf: "certificates/german-a2-2-beginner-ii.pdf", verifyUrl: "" },
+    { title: "German A2.1 - Beginner I", issuer: "Babbel", date: "2025-12-19", pdf: "certificates/german-a2-1-beginner-i.pdf", verifyUrl: "" },
+    { title: "LinkedIn Premium Quick Tips", issuer: "LinkedIn", date: "2025-12-16", pdf: "certificates/linkedin-premium-quick-tips.pdf", verifyUrl: "https://www.linkedin.com/learning/certificates/ac0b283b58fdfb8153d1599662e8c92068193abc9184b6dbf366ca1c9a189c23?trk=share_certificate" },
+    { title: "German A1.2 - Newcomer II", issuer: "Babbel", date: "2025-11-29", pdf: "certificates/german-a1-2-newcomer-ii.pdf", verifyUrl: "" },
+    { title: "Structuring Machine Learning Projects", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-11-22", pdf: "certificates/structuring-machine-learning-projects.pdf", verifyUrl: "https://coursera.org/verify/WYUD0MURW436" },
+    { title: "German A1.1 - Newcomer I", issuer: "Babbel", date: "2025-11-16", pdf: "certificates/german-a1-1-newcomer-i.pdf", verifyUrl: "" },
+    { title: "FMEE Exhibition", issuer: "FMEE Exhibition", date: "2025-11-12", pdf: "certificates/fmee-exhibition.pdf", verifyUrl: "" },
+    { title: "Improving Deep Neural Networks: Hyperparameter Tuning, Regularization & Optimization", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-08-15", pdf: "certificates/improving-deep-neural-networks-hyperparameter-tuning-regularization-optimization.pdf", verifyUrl: "https://coursera.org/verify/KNI8JIA56902" },
+    { title: "The 2025 ICPC Damascus University Qualification Collegiate Programming Contest", issuer: "ICPC", date: "2025-07-11", pdf: "certificates/the-2025-icpc-damascus-university-qualification-collegiate-programming-contest.pdf", verifyUrl: "https://icpc.global/private/teams/1074494", featured: true },
+    { title: "Neural Networks & Deep Learning", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-05-17", pdf: "certificates/neural-networks-deep-learning.pdf", verifyUrl: "https://coursera.org/verify/X4YFJN23ZC7M" },
+    { title: "Machine Learning Specialization", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-03-15", pdf: "certificates/machine-learning-specialization.pdf", verifyUrl: "https://coursera.org/verify/specialization/E2G8VDQYMPY7", featured: true },
+    { title: "Unsupervised Learning, Recommenders & Reinforcement Learning", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-03-15", pdf: "certificates/unsupervised-learning-recommenders-reinforcement-learning.pdf", verifyUrl: "https://coursera.org/verify/FYD2NTRJS4LP" },
+    { title: "Advanced Learning Algorithms", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-02-22", pdf: "certificates/advanced-learning-algorithms.pdf", verifyUrl: "https://coursera.org/verify/7BA2X5H62IRW" },
+    { title: "Supervised Machine Learning - Regression & Classification", issuer: "DeepLearning.AI", platform: "Coursera", date: "2025-01-26", pdf: "certificates/supervised-machine-learning-regression-classification.pdf", verifyUrl: "https://coursera.org/verify/TCCVTV13KJKK" },
+    { title: "English C2 Proficiency", issuer: "EF SET", date: "2024-10-30", pdf: "certificates/english-c2-proficiency.pdf", verifyUrl: "https://cert.efset.org/en/yb3mKW", featured: true },
+    { title: "Mathematics for Machine Learning & Data Science", issuer: "DeepLearning.AI", platform: "Coursera", date: "2024-10-25", pdf: "certificates/mathematics-for-machine-learning-data-science.pdf", verifyUrl: "https://coursera.org/verify/specialization/KPMQ32RT177G", featured: true },
+    { title: "Probability & Statistics for Machine Learning & Data Science", issuer: "DeepLearning.AI", platform: "Coursera", date: "2024-10-25", pdf: "certificates/probability-statistics-for-machine-learning-data-science.pdf", verifyUrl: "https://coursera.org/verify/8AG2JX5JXNSW" },
+    { title: "Calculus for Machine Learning & Data Science", issuer: "DeepLearning.AI", platform: "Coursera", date: "2024-09-08", pdf: "certificates/calculus-for-machine-learning-data-science.pdf", verifyUrl: "https://coursera.org/verify/PSMV0KD3LI5V" },
+    { title: "Linear Algebra for Machine Learning & Data Science", issuer: "DeepLearning.AI", platform: "Coursera", date: "2024-08-06", pdf: "certificates/linear-algebra-for-machine-learning-data-science.pdf", verifyUrl: "https://coursera.org/verify/G9MPQBOV51FB" },
+    { title: "The 2024 ICPC Damascus University Collegiate Programming Contest", issuer: "ICPC", date: "2024-06-11", pdf: "certificates/the-2024-icpc-damascus-university-collegiate-programming-contest.pdf", verifyUrl: "https://icpc.global/private/teams/991880" },
+    { title: "The 2024 ICPC Damascus University Qualification Collegiate Programming Contest", issuer: "ICPC", date: "2024-06-08", pdf: "certificates/the-2024-icpc-damascus-university-qualification-collegiate-programming-contest.pdf", verifyUrl: "https://icpc.global/private/teams/988319" },
+    { title: "Front-End Developer Badge", issuer: "Meta", platform: "Coursera", date: "2024-04-23", pdf: "certificates/front-end-developer-badge.pdf", verifyUrl: "https://www.credly.com/go/Q06W5GUs", featured: true },
+    { title: "Coding Interview Preparation", issuer: "Meta", platform: "Coursera", date: "2024-04-22", pdf: "certificates/coding-interview-preparation.pdf", verifyUrl: "https://coursera.org/verify/6P79DFGW97MM" },
+    { title: "Front-End Developer Capstone", issuer: "Meta", platform: "Coursera", date: "2024-04-18", pdf: "certificates/front-end-developer-capstone.pdf", verifyUrl: "https://coursera.org/verify/NQSB5BEQNSXK" },
+    { title: "Principles of UX-UI Design", issuer: "Meta", platform: "Coursera", date: "2024-04-06", pdf: "certificates/principles-of-ux-ui-design.pdf", verifyUrl: "https://coursera.org/verify/NX532FBAE4D7" },
+    { title: "HTML & CSS in Depth", issuer: "Meta", platform: "Coursera", date: "2024-03-24", pdf: "certificates/html-css-in-depth.pdf", verifyUrl: "https://coursera.org/verify/5YE4F4T28UNJ" },
+    { title: "Programming with JavaScript", issuer: "Meta", platform: "Coursera", date: "2024-02-27", pdf: "certificates/programming-with-javascript.pdf", verifyUrl: "https://coursera.org/verify/QBV8C3CFXWQ7" },
+    { title: "Matrix Algebra for Engineers", issuer: "Hong Kong University of Science & Technology", platform: "Coursera", date: "2024-02-22", pdf: "certificates/matrix-algebra-for-engineers.pdf", verifyUrl: "https://coursera.org/verify/TPVWM6AY8UB3" },
+    { title: "Introduction to Front-End Development", issuer: "Meta", platform: "Coursera", date: "2024-02-07", pdf: "certificates/introduction-to-front-end-development.pdf", verifyUrl: "https://coursera.org/verify/4TJPLXXM3FAV" },
+    { title: "Version Control", issuer: "Meta", platform: "Coursera", date: "2023-11-21", pdf: "certificates/version-control.pdf", verifyUrl: "https://coursera.org/verify/XPP4XQMQK2DH" },
+    { title: "Advanced React", issuer: "Meta", platform: "Coursera", date: "2023-11-03", pdf: "certificates/advanced-react.pdf", verifyUrl: "https://coursera.org/verify/8BWDVA3NEM9D" },
+    { title: "React Basics", issuer: "Meta", platform: "Coursera", date: "2023-10-26", pdf: "certificates/react-basics.pdf", verifyUrl: "https://coursera.org/verify/Q8ZKNXSHGMY4" },
 ];

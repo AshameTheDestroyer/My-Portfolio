@@ -1,18 +1,30 @@
-import { useRef, useState, type CSSProperties, type FC } from "react";
+import { Star } from "lucide-react";
+import { useRef, type CSSProperties, type FC } from "react";
+import { Certificates } from "../components/Certificates";
 import { ExternalLink } from "../components/ExternalLink";
-import { certificates, education, languages, skillGroups, summary } from "../data/resume";
+import { SkillShowcase } from "../components/SkillShowcase";
+import { education, languages, summary } from "../data/resume";
 import { useScene } from "../hooks/useScene";
 import { asset } from "../lib";
 
-const INITIAL_CERTIFICATES = 5;
-const [summaryStart, summaryEnd] = summary.split(/\bcarve\b/);
+const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
+/* Browsers never hyphenate capitalised words, so the long ones get soft hyphens to keep the justified lines even */
+const SOFT_HYPHENS: Record<string, string> = {
+    Dedicated: "Dedi\u00ADcated",
+    Engineer: "Engi\u00ADneer",
+    Development: "Devel\u00ADopment",
+    Proficient: "Profi\u00ADcient",
+    TypeScript: "Type\u00ADScript",
+    MongoDB: "Mongo\u00ADDB",
+    Committed: "Com\u00ADmitted",
+};
+const [summaryStart, summaryEnd] = summary.replace(/\b[A-Z][A-Za-z]+\b/g, (word) => SOFT_HYPHENS[word] ?? word).split(/\bcarve\b/);
 
 export const About: FC = () => {
     const ref = useRef<HTMLDivElement>(null);
     const carveRef = useRef<HTMLElement>(null);
     useScene(ref);
     useScene(carveRef);
-    const [showAll, setShowAll] = useState(false);
 
     return (
         <>
@@ -44,12 +56,21 @@ export const About: FC = () => {
                                 </strong>
                                 {summaryEnd}
                             </p>
-                            <ul className="languages">
+                            <ul className="languages" aria-label="Languages">
                                 {languages.map((language) => {
-                                    const [name, level] = language.replace(/\.$/, "").split(": ");
+                                    const filled = language.cefr ? CEFR.indexOf(language.cefr) + 1 : CEFR.length;
                                     return (
-                                        <li key={name}>
-                                            <strong>{name}</strong> {level}
+                                        <li key={language.name} className={language.cefr ? undefined : "is-native"}>
+                                            <strong>{language.name}</strong>
+                                            <span className="language-badge">
+                                                {language.cefr ?? <Star className="icon" fill="currentColor" aria-hidden="true" />}
+                                            </span>
+                                            <span className="language-meter" aria-hidden="true">
+                                                {CEFR.map((step, index) => (
+                                                    <span key={step} className={index < filled ? "is-filled" : undefined} />
+                                                ))}
+                                            </span>
+                                            <span className="language-level">{language.level}</span>
                                         </li>
                                     );
                                 })}
@@ -57,55 +78,45 @@ export const About: FC = () => {
                         </section>
                         <section id="skills" aria-labelledby="skills-heading">
                             <h2 id="skills-heading">Skills</h2>
-                            <dl className="skills">
-                                {skillGroups.map((group) => (
-                                    <div key={group.name}>
-                                        <dt>{group.name}</dt>
-                                        <dd>{group.items.replace(/\.$/, "")}</dd>
-                                    </div>
-                                ))}
-                            </dl>
+                            <SkillShowcase />
                         </section>
                     </div>
                 </div>
             </div>
 
             <div className="wrap record">
-                <section id="education" aria-labelledby="education-heading">
-                    <h2 id="education-heading">Education</h2>
-                    {education.map((item) => (
-                        <div key={item.school} className="school">
-                            <h3>{item.degree}</h3>
-                            <p>
-                                <ExternalLink href={item.schoolHref} destination={item.destination}>
-                                    {item.school}
-                                </ExternalLink>
-                            </p>
-                            <p className="quiet">
-                                {item.dates}
-                                {item.detail && <>. {item.detail}</>}
-                            </p>
-                        </div>
-                    ))}
+                <section id="education" className="education" aria-labelledby="education-heading">
+                    <div className="education-art" aria-hidden="true">
+                        <img className="education-diploma" src={asset("images/education/diploma.webp")} width={480} height={279} alt="" loading="lazy" />
+                        <img className="education-cap" src={asset("images/education/cap.webp")} width={480} height={335} alt="" loading="lazy" />
+                    </div>
+                    <div className="education-body">
+                        <h2 id="education-heading">Education</h2>
+                        <ol className="degrees">
+                            {education.map((item) => {
+                                const [from, to = "Present"] = item.dates.match(/\d{4}/g) ?? [];
+                                return (
+                                    <li key={item.school} className="degree">
+                                        <p className="degree-years" aria-hidden="true">
+                                            {from} <span>–</span> {to}
+                                        </p>
+                                        <h3>{item.degree}</h3>
+                                        <p>
+                                            <ExternalLink href={item.schoolHref} destination={item.destination}>
+                                                {item.school}
+                                            </ExternalLink>
+                                        </p>
+                                        <p className="quiet">
+                                            {item.dates}, {item.place}
+                                        </p>
+                                        {item.detail && <p className="degree-grade">{item.detail}</p>}
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </div>
                 </section>
-                <section id="certificates" aria-labelledby="certificates-heading">
-                    <h2 id="certificates-heading">Certificates</h2>
-                    <ul className="certificates">
-                        {(showAll ? certificates : certificates.slice(0, INITIAL_CERTIFICATES)).map((certificate) => (
-                            <li key={`${certificate.name}-${certificate.date}`}>
-                                <span>{certificate.name}</span>
-                                <span className="quiet">
-                                    {certificate.issuer}, {certificate.date}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                    {certificates.length > INITIAL_CERTIFICATES && (
-                        <button type="button" className="text-button" aria-expanded={showAll} onClick={() => setShowAll((all) => !all)}>
-                            {showAll ? "Show fewer" : `Show all ${certificates.length} certificates`}
-                        </button>
-                    )}
-                </section>
+                <Certificates />
             </div>
         </>
     );

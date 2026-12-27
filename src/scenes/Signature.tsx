@@ -776,6 +776,9 @@ const loadImage = (path: string) => {
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
+/* After the Home name has finished typing */
+const BUILD_DELAY_MS = 2400;
+
 export const Signature: FC = () => {
     const ref = useRef<HTMLElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -806,7 +809,7 @@ export const Signature: FC = () => {
             context.drawImage(logoCanvas, 0, 0);
         };
 
-        void Promise.all([loadImage("images/logo-full.webp"), loadImage("images/signature.webp")]).then(
+        const build = () => void Promise.all([loadImage("images/logo-full.webp"), loadImage("images/signature.webp")]).then(
             ([logo, signature]) => {
                 if (cancelled || !logoContext) return;
                 logoContext.imageSmoothingQuality = "high";
@@ -860,8 +863,31 @@ export const Signature: FC = () => {
             },
         );
 
+        /*
+         * Building the line art keeps the page busy for a moment, so it waits until the name on Home has typed, or
+         * until the footer comes within two screens if someone heads there sooner. The still logo needs no wait.
+         */
+        let timer = 0;
+        let observer: IntersectionObserver | undefined;
+        const start = () => {
+            window.clearTimeout(timer);
+            observer?.disconnect();
+            if (!cancelled) build();
+        };
+        if (reduced) {
+            start();
+        } else {
+            timer = window.setTimeout(start, BUILD_DELAY_MS);
+            observer = new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && start(), {
+                rootMargin: "200% 0px",
+            });
+            observer.observe(canvas);
+        }
+
         return () => {
             cancelled = true;
+            window.clearTimeout(timer);
+            observer?.disconnect();
             paintRef.current = () => {};
         };
     }, [reduced]);
