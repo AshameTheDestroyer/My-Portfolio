@@ -1147,11 +1147,15 @@ main:focus {
 }
 
 /*
- * Skills is the last thing beside the sticky figure. With its heading under the header, the grid must still reach the
- * bottom of the screen (6rem is .about-copy's bottom padding), or the figure is pushed up and loses its head.
+ * Skills is the last thing beside the sticky figure. Jumping to it stops with the end of About still showing above
+ * the heading, which also keeps the grid reaching the bottom of the screen, so the figure is not pushed up.
  */
 #skills {
-    min-height: calc(100vh - var(--header-h) - 6rem);
+    scroll-margin-top: var(--skills-gutter);
+}
+
+.about {
+    --skills-gutter: clamp(9rem, 30vh - 2.5rem, 19rem);
 }
 
 .about-copy section,
@@ -2557,7 +2561,7 @@ main:focus {
     }
 
     #skills {
-        min-height: 0;
+        scroll-margin-top: 0;
         padding-block: 4rem 3rem;
     }
 
@@ -2655,7 +2659,7 @@ main:focus {
 
     /* Phones: each year sits above its certificates, and the rail stays on the left of both */
     .certificates-timeline {
-        --dot-y: 0.75rem;
+        --dot-y: 1.1rem;
     }
 
     .certificates-year {
@@ -2664,10 +2668,12 @@ main:focus {
         padding-left: 1.6rem;
     }
 
+    /* Stacked above its list, the year sticks under the header and the certificates slide beneath it */
     .certificates-year h3 {
-        position: relative;
-        top: auto;
-        padding: 0.05rem 0 0;
+        top: var(--header-h);
+        z-index: 2;
+        padding: 0.4rem 0 0.55rem;
+        background: linear-gradient(var(--ground) 75%, rgb(6 20 19 / 0));
     }
 
     .certificates-year h3::before {

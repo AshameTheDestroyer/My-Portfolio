@@ -31,18 +31,19 @@ const Issuer: FC<{ certificate: Certificate }> = ({ certificate }) => (
 
 export const Certificates: FC = () => {
     const [open, setOpen] = useState(false);
+    const sectionRef = useRef<HTMLElement>(null);
     const toggleRef = useRef<HTMLButtonElement>(null);
     const reducedMotion = useReducedMotion();
 
-    /* The list collapses from far below, so the reader is brought back to where it started */
+    /* The list collapses from far below, so the reader is brought back to the top of the section */
     const hide = () => {
         setOpen(false);
         toggleRef.current?.focus({ preventScroll: true });
-        toggleRef.current?.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
+        sectionRef.current?.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
     };
 
     return (
-        <section id="certificates" aria-labelledby="certificates-heading">
+        <section ref={sectionRef} id="certificates" aria-labelledby="certificates-heading">
             <div className="certificates-head">
                 <h2 id="certificates-heading">Certificates</h2>
                 <p className="quiet">
