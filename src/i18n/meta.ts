@@ -12,20 +12,20 @@ export const META: Record<Lang, { role: string; title: string; description: stri
         locale: "en_US",
     },
     de: {
-        role: "Software Engineer und Full-Stack-Entwickler",
-        title: "Hashem Wannous – Software Engineer und Full-Stack-Entwickler",
+        role: "Softwareingenieur und Full-Stack-Entwickler",
+        title: "Hashem Wannous – Softwareingenieur und Full-Stack-Entwickler",
         description:
-            "Portfolio von Hashem Wannous, Software Engineer und Full-Stack-Entwickler in Damaskus, Syrien: Projekte, Erfahrung, Fähigkeiten, Ausbildung, Zertifikate und Kontakt.",
+            "Portfolio von Hashem Wannous, Softwareingenieur und Full-Stack-Entwickler in Damaskus, Syrien: Projekte, Erfahrung, Fähigkeiten, Ausbildung, Zertifikate und Kontakt.",
         imageAlt:
-            "Hashem Wannous, Software Engineer und Full-Stack-Entwickler, neben seiner Tonfigur im grünen Hoodie mit Laptop und seinem goldenen Monogramm",
+            "Hashem Wannous, Softwareingenieur und Full-Stack-Entwickler, neben seiner Tonfigur im grünen Hoodie mit Laptop und seinem goldenen Monogramm",
         locale: "de_DE",
     },
     ar: {
         role: "مهندس برمجيات ومطوّر Full-Stack",
-        title: "هاشم ونوس – مهندس برمجيات ومطوّر Full-Stack",
+        title: "هاشم ونّوس – مهندس برمجيات ومطوّر Full-Stack",
         description:
-            "معرض أعمال هاشم ونوس، مهندس برمجيات ومطوّر Full-Stack في دمشق، سوريا: المشاريع والخبرات والمهارات والتعليم والشهادات ووسائل التواصل.",
-        imageAlt: "هاشم ونوس، مهندس برمجيات ومطوّر Full-Stack، بجانب مجسّمه الطيني بهودي أخضر يحمل حاسوبًا محمولًا، مع شعاره الذهبي",
+            "معرض أعمال هاشم ونّوس، مهندس برمجيات ومطوّر Full-Stack في دمشق، سوريا: المشاريع والخبرات والمهارات والتعليم والشهادات ووسائل التواصل.",
+        imageAlt: "هاشم ونّوس، مهندس برمجيات ومطوّر Full-Stack، بجانب مجسّمه الطيني بهودي أخضر يحمل حاسوبًا محمولًا، مع شعاره الذهبي",
         locale: "ar_SY",
     },
 };

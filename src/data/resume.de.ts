@@ -2,7 +2,7 @@ import type { ResumeText } from "../i18n/content";
 
 export const de: ResumeText = {
     summary: [
-        "Engagierter Software Engineer mit Schwerpunkt Full-Stack-Entwicklung mit dem MERN Stack und über 3 Jahren Erfahrung in der Entwicklung skalierbarer, responsiver Webanwendungen mit React.js, Next.js, Node.js, Express.js und MongoDB. Versiert in TypeScript, Material-UI und in der Gestaltung klarer, intuitiver Benutzeroberflächen. Dem kontinuierlichen Lernen verpflichtet und mit dem Ziel, meinen Namen in die Tech-Welt zu ",
+        "Engagierter Softwareingenieur mit Schwerpunkt Full-Stack-Entwicklung mit dem MERN Stack und über 3 Jahren Erfahrung in der Entwicklung skalierbarer, responsiver Webanwendungen mit React.js, Next.js, Node.js, Express.js und MongoDB. Versiert in TypeScript, Material-UI und in der Gestaltung klarer, intuitiver Benutzeroberflächen. Dem kontinuierlichen Lernen verpflichtet und mit dem Ziel, meinen Namen in die Tech-Welt zu ",
         "meißeln",
         ".",
     ],
@@ -22,7 +22,7 @@ export const de: ResumeText = {
     },
     roles: {
         "lead.webp": {
-            title: "Teamleiter Software Engineering",
+            title: "Software\u00ADingenieur und Teamleiter",
             label: "Ministerium (Teamleitung)",
             imageAlt:
                 "Tonmodell einer Aufgabentafel auf einer Staffelei, mit Kalender, aufgeschlagenem Notizbuch und Bleistift, zwei Notizen und einem Stapel Ordner",
@@ -34,8 +34,8 @@ export const de: ResumeText = {
             ],
         },
         "engineer.webp": {
-            title: "Software Engineer",
-            label: "Ministerium (Software Engineer)",
+            title: "Software\u00ADingenieur",
+            label: "Ministerium (Software\u00ADingenieur)",
             imageAlt:
                 "Tonmodell eines Formulars mit angehakten Kästchen neben einem Balkendiagramm, ein zweites Feld, auf dessen Schaltfläche ein Mauszeiger klickt, ein Lineal und ein Schild mit Schloss",
             bullets: [
@@ -46,7 +46,7 @@ export const de: ResumeText = {
             ],
         },
         "ai.webp": {
-            title: "AI Software Engineer (Praktikum)",
+            title: "KI-Software\u00ADingenieur (Praktikum)",
             label: "Subul",
             imageAlt:
                 "Tonmodell eines Netzwerks aus Knoten, das aus einem Computerchip aufsteigt, gespeist von einem Dokument unter einer Lupe und einer Datenbank, mit einer Wolke darüber und einer Sprechblase",
@@ -84,7 +84,7 @@ export const de: ResumeText = {
     projects: {
         "ministry.webp": {
             name: "Offizielle Website des syrischen Ministeriums für Verwaltungsentwicklung",
-            title: "Ministerium für Verwaltungsentwicklung",
+            title: "Ministerium für Verwaltungs\u00ADentwicklung",
             indexLabel: "Ministerium",
             short: "Die offizielle Website des Ministeriums, mit privatem CMS-Dashboard und dem Formular-Builder hinter seinem Rekrutierungsportal.",
             imageAlt:

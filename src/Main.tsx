@@ -11,13 +11,10 @@ import "@fontsource/figtree/latin-700.css";
 import "@fontsource/figtree/latin-800.css";
 import "@fontsource/red-hat-mono/latin-400.css";
 import "@fontsource/red-hat-mono/latin-700.css";
-/* Only downloaded once Arabic text asks for them */
+/* Arabic letters only, and only downloaded once Arabic text asks for them */
 import "@fontsource/el-messiri/arabic-400.css";
 import "@fontsource/el-messiri/arabic-600.css";
 import "@fontsource/el-messiri/arabic-700.css";
-import "@fontsource/el-messiri/latin-400.css";
-import "@fontsource/el-messiri/latin-600.css";
-import "@fontsource/el-messiri/latin-700.css";
 import "@fontsource/lalezar/arabic-400.css";
 import "./global.css";
 

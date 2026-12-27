@@ -7,7 +7,7 @@ import { projects as projectData } from "../data/resume";
 import type { Project } from "../i18n/content";
 import { useLanguage } from "../i18n/language";
 import { useScene } from "../hooks/useScene";
-import { asset, clamp, settle } from "../lib";
+import { asset, clamp, latinLang, settle } from "../lib";
 
 /** Screens of scrolling each project takes, and the extra screen the sand sheet needs to cover the stage. */
 const SCREENS_PER_PROJECT = 0.45;
@@ -47,7 +47,7 @@ export const Projects: FC = () => {
     const trackRef = useRef<HTMLOListElement>(null);
     const [current, setCurrent] = useState(0);
     const [open, setOpen] = useState<{ index: number; from: HTMLElement } | null>(null);
-    const { t, content } = useLanguage();
+    const { lang, t, content } = useLanguage();
     const { projects } = content;
     const opened = open && projects[open.index];
 
@@ -100,7 +100,9 @@ export const Projects: FC = () => {
                                 <img className="reflection" src={asset(`images/projects/${project.image}`)} alt="" aria-hidden="true" />
                             </div>
                             <div className="panel-copy">
-                                <h3 className={project.title.length > 14 ? "is-long" : undefined}>{project.title}</h3>
+                                <h3 className={project.title.length > 14 ? "is-long" : undefined} lang={latinLang(project.title, lang)}>
+                                    {project.title}
+                                </h3>
                                 <p>{project.short}</p>
                                 {project.stack && (
                                     <p className="quiet">
@@ -143,7 +145,9 @@ export const Projects: FC = () => {
 
             {open && opened && (
                 <DetailsDialog from={open.from} labelledBy="project-dialog-title" onClosed={() => setOpen(null)}>
-                    <h3 id="project-dialog-title">{opened.name}</h3>
+                    <h3 id="project-dialog-title" lang={latinLang(opened.name, lang)}>
+                        {opened.name}
+                    </h3>
                     {opened.stack && (
                         <p className="quiet">
                             <bdi>{opened.stack}</bdi>

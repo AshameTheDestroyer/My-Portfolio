@@ -36,6 +36,8 @@ const en = {
     notes: "Notes",
 
     linkedinCompany: "LinkedIn company page",
+    linkedinMinistry: "LinkedIn ministry page",
+    phoneCall: "Call by phone",
     whatIDid: "What I did there",
     asTitle: (title: string) => ` as ${title}`,
     jobsByDate: "Jobs by date",
@@ -104,7 +106,7 @@ const de: Strings = {
     backToTop: "Nach oben",
 
     heroAlt: "Tonfigur von Hashem im grünen Hoodie, die an einem Acer Predator Helios Neo 16S AI Laptop arbeitet",
-    role: "Software Engineer und Full-Stack-Entwickler – Damaskus, Syrien",
+    role: "Softwareingenieur und Full-Stack-Entwickler – Damaskus, Syrien",
     viewProjects: "Projekte ansehen",
     resume: "Lebenslauf",
     resumePdf: "Lebenslauf (PDF)",
@@ -117,6 +119,8 @@ const de: Strings = {
     notes: "Notizen",
 
     linkedinCompany: "Unternehmensseite auf LinkedIn",
+    linkedinMinistry: "Seite des Ministeriums auf LinkedIn",
+    phoneCall: "Telefonisch anrufen",
     whatIDid: "Meine Aufgaben dort",
     asTitle: (title) => ` als ${title}`,
     jobsByDate: "Stellen nach Datum",
@@ -161,7 +165,7 @@ const de: Strings = {
 };
 
 const ar: Strings = {
-    name: ["هاشم", "ونوس"],
+    name: ["هاشم", "ونّوس"],
     skipToContent: "انتقل إلى المحتوى",
     home: "، الصفحة الرئيسية",
     primaryNav: "التنقل الرئيسي",
@@ -196,6 +200,8 @@ const ar: Strings = {
     notes: "ملاحظات",
 
     linkedinCompany: "صفحة الشركة على LinkedIn",
+    linkedinMinistry: "صفحة الوزارة على LinkedIn",
+    phoneCall: "اتصال هاتفي",
     whatIDid: "ما أنجزته هناك",
     asTitle: (title) => ` بصفتي ${title}`,
     jobsByDate: "الوظائف حسب التاريخ",
@@ -223,7 +229,7 @@ const ar: Strings = {
     verifyOn: (host) => `التحقق على ${host}`,
     verifyTitleOn: (title, host) => `التحقق من ${title} على ${host}`,
 
-    call: [[{ text: "لنبنِ" }], [{ text: "شيئًا " }, { text: "معًا!", gold: true }]],
+    call: [[{ text: "لنبنِ شيئًا " }, { text: "معًا!", gold: true }]],
     contactMe: "تواصل معي",
     copyEmail: "نسخ البريد الإلكتروني",
     copied: "تم النسخ",
@@ -231,8 +237,8 @@ const ar: Strings = {
     city: "دمشق، سوريا",
 
     brand: "الشعار",
-    monogram: "شعار هاشم ونوس بالأحرف الأولى",
-    signature: "هاشم ونوس – دمشق، سوريا",
+    monogram: "شعار هاشم ونّوس بالأحرف الأولى",
+    signature: "هاشم ونّوس – دمشق، سوريا",
 
     notFound: "الصفحة غير موجودة",
     notFoundText: "هذا العنوان ليس جزءًا من معرض الأعمال.",

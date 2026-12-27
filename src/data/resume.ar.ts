@@ -15,7 +15,7 @@ export const ar: ResumeText = {
         "Syrian Ministry of Administrative Development": { employer: "وزارة التنمية الإدارية السورية", place: "دمشق، سوريا (حضوريًا)" },
         "Subul Impact Outsourcing": { place: "لاهاي، هولندا (عن بُعد)" },
         "Unifi Solutions": { place: "كندا (عن بُعد)" },
-        "Freelance Programming": { employer: "برمجة حرّة", place: "دمشق، سوريا (عن بُعد)" },
+        "Freelance Programming": { employer: "Freelancing", place: "دمشق، سوريا (عن بُعد)" },
     },
     roles: {
         "lead.webp": {
@@ -63,8 +63,8 @@ export const ar: ResumeText = {
             ],
         },
         "freelance.webp": {
-            title: "مطوّر Full-Stack (عمل حر)",
-            label: "عمل حر",
+            title: "مطوّر Full-Stack (Freelancer)",
+            label: "Freelancing",
             imageAlt: "مجسّم طيني لصندوق عدّة فيه مفتاح ربط ومفك براغي وأقواس شيفرة، بجانب صبّارة وكوب يتصاعد منه البخار وقلم رصاص ودفتر رسم فيه مكعبات",
             bullets: [
                 "بنيت تطبيق ويب Full-Stack باستخدام React.js وTypeScript وNode.js وExpress.js، بواجهة متجاوبة حسّنت إنجاز المستخدمين لمهامهم بنسبة تقديرية بين 20 و30% مقارنةً بالنموذج الأولي.",

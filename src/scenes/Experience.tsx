@@ -1,9 +1,9 @@
-import { useCallback, useId, useRef, useState, type CSSProperties, type FC } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FC } from "react";
 import { DetailsDialog, DetailsDialogClose } from "../components/DetailsDialog";
 import { ExternalLink } from "../components/ExternalLink";
 import { Tilt } from "../components/Tilt";
 import { Timeline } from "../components/Timeline";
-import { experience } from "../data/resume";
+import { experience, links } from "../data/resume";
 import type { Content } from "../i18n/content";
 import { useLanguage } from "../i18n/language";
 import { useMediaQuery } from "../hooks/useMediaQuery";
@@ -32,7 +32,10 @@ const JobHeading: FC<{ job: Job; titleId?: string }> = ({ job, titleId }) => {
             <h3 id={titleId}>{job.title}</h3>
             <p className="job-place">
                 {job.employerHref ? (
-                    <ExternalLink href={job.employerHref} destination={t.linkedinCompany}>
+                    <ExternalLink
+                        href={job.employerHref}
+                        destination={job.employerHref === links.ministryLinkedin ? t.linkedinMinistry : t.linkedinCompany}
+                    >
                         {job.employer}
                     </ExternalLink>
                 ) : (
@@ -55,11 +58,31 @@ const JobBullets: FC<{ job: Job }> = ({ job }) => (
 
 /** Wide screens: one pinned stage, the jobs take turns on it. */
 const PinnedJobs: FC = () => {
-    const { t, content } = useLanguage();
+    const { lang, t, content } = useLanguage();
     const jobs = jobsOf(content);
     const ref = useRef<HTMLDivElement>(null);
     const listRef = useRef<HTMLOListElement>(null);
     const [current, setCurrent] = useState(0);
+
+    /* A job with more text than the stage has room for is zoomed out until it clears the heading and the timeline */
+    useLayoutEffect(() => {
+        const list = listRef.current;
+        if (list == null) return;
+        const fit = () => {
+            for (const job of list.children) {
+                const copy = job.querySelector<HTMLElement>(".job-copy");
+                if (copy == null) continue;
+                copy.style.removeProperty("--fit");
+                const room = job.clientHeight;
+                if (copy.offsetHeight > room) copy.style.setProperty("--fit", (room / copy.offsetHeight).toFixed(3));
+            }
+        };
+        fit();
+        const observer = new ResizeObserver(fit);
+        observer.observe(list);
+        void document.fonts.ready.then(fit);
+        return () => observer.disconnect();
+    }, [lang]);
 
     const onFrame = useCallback((pin: number) => {
         const position = settle(clamp(pin) * LAST);

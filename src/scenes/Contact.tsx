@@ -1,11 +1,12 @@
 import { FileText, Github, Linkedin, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Fragment, useCallback, useRef, useState, type FC, type RefObject } from "react";
 import { ExternalLink } from "../components/ExternalLink";
+import { Tooltip } from "../components/Tooltip";
 import { links } from "../data/resume";
 import { useLanguage } from "../i18n/language";
 import type { Strings } from "../i18n/strings";
 import { useScene } from "../hooks/useScene";
-import { asset, clamp, graphemes } from "../lib";
+import { asset, clamp, graphemes, latinLang } from "../lib";
 
 const address = links.email.replace("mailto:", "");
 
@@ -54,7 +55,7 @@ export const Contact: FC = () => {
     const ref = useRef<HTMLElement>(null);
     const heading = useRef<HTMLHeadingElement>(null);
     const [typed, setTyped] = useState(0);
-    const { t } = useLanguage();
+    const { lang, t } = useLanguage();
     const total = callLength(t.call);
 
     /*
@@ -90,7 +91,7 @@ export const Contact: FC = () => {
                     <TypedCall shown={reduced ? total : Math.min(typed, total)} caret={!reduced} headingRef={heading} />
                     <h3 className="contact-title">{t.contactMe}</h3>
                     <p className="address">
-                        <a href={links.email}>
+                        <a href={links.email} lang={latinLang(address, lang)}>
                             hashem.wannous
                             <wbr />
                             @gmail.com
@@ -103,10 +104,12 @@ export const Contact: FC = () => {
                         <ExternalLink href={links.whatsapp} destination="wa.me/963947233978" icon={MessageCircle}>
                             WhatsApp
                         </ExternalLink>
-                        <a href="tel:+963947233978">
-                            <Phone className="icon icon-lead" aria-hidden="true" />
-                            <bdi dir="ltr">+963 947 233 978</bdi>
-                        </a>
+                        <Tooltip content={t.phoneCall}>
+                            <a href="tel:+963947233978">
+                                <Phone className="icon icon-lead" aria-hidden="true" />
+                                <bdi dir="ltr">+963 947 233 978</bdi>
+                            </a>
+                        </Tooltip>
                         <span role="status">{copied}</span>
                     </p>
                     <p className="actions">

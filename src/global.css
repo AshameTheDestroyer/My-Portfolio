@@ -35,13 +35,13 @@
 }
 
 /*
- * Arabic: El Messiri for all text, Latin words and numbers included, and Lalezar for headings.
- * Lalezar only carries Arabic letters, so Latin names in headings stay in Figtree.
+ * Arabic: El Messiri for Arabic text and Lalezar for Arabic headings. Both load only their Arabic
+ * subsets, so Latin letters, digits and punctuation fall through to the same fonts as in English.
  */
 :root[lang="ar"] {
     --display: "El Messiri", "Figtree", "Segoe UI", system-ui, sans-serif;
     --mono: "El Messiri", "Red Hat Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-    --title: "Lalezar", "Figtree", "El Messiri", "Segoe UI", system-ui, sans-serif;
+    --title: "Lalezar", "El Messiri", "Figtree", "Segoe UI", system-ui, sans-serif;
     /* Lalezar has one weight and El Messiri stops at 700: no faked bold */
     font-synthesis-weight: none;
 }
@@ -52,7 +52,7 @@
 }
 
 /* Spacing out Arabic letters would pull the joined letters apart */
-:root[lang="ar"] * {
+:root[lang="ar"] *:not(:lang(en)) {
     letter-spacing: normal !important;
 }
 
@@ -112,6 +112,7 @@ h3 {
     font-weight: 700;
     line-height: 1.05;
     text-wrap: balance;
+    overflow-wrap: break-word;
 }
 
 h2 {
@@ -698,6 +699,11 @@ main:focus {
     transform: translateX(calc(var(--flip) * var(--pin) * -26vw));
 }
 
+/* "Wannous" runs about 0.45em past "Hashem"; the Arabic surname is no longer than the first name, so it steps in by that much instead */
+:root[lang="ar"] .name-last {
+    inset-inline-start: calc(var(--gutter) + 0.45em);
+}
+
 .opening-character {
     position: absolute;
     inset-inline-end: 5vw;
@@ -1220,6 +1226,7 @@ main:focus {
 }
 
 .jobs-pinned .job-copy {
+    zoom: var(--fit, 1);
     opacity: calc(1 - var(--distance) * 2.4);
     transform: translateY(calc(var(--offset) * 7rem));
 }
@@ -2399,11 +2406,11 @@ main:focus {
 
 .address {
     font: 700 clamp(1.9rem, 3.7vw, 3.9rem) / 1.05 var(--display);
-    letter-spacing: -0.03em;
 }
 
 /* One unbroken line under the whole address, set below the "@" and "g" so they don't break it */
 .address a {
+    letter-spacing: -0.03em;
     text-decoration-thickness: 2px;
     text-decoration-skip-ink: none;
     text-underline-offset: 0.3em;
@@ -2779,6 +2786,24 @@ main:focus {
     .picture {
         justify-self: start;
         width: min(100%, 58vh);
+    }
+
+    /* On the pinned stage the text takes the height it needs and the picture fits in what is left, so long text never reaches the counter */
+    .projects:not(.is-still) .panel {
+        grid-template-rows: minmax(0, 1fr) auto;
+        align-items: stretch;
+    }
+
+    .projects:not(.is-still) .picture {
+        container-type: size;
+        display: flex;
+        align-items: flex-end;
+        justify-self: stretch;
+        width: 100%;
+    }
+
+    .projects:not(.is-still) .picture .tilt {
+        width: min(100%, 58vh, 100cqh * 5 / 3);
     }
 
     .picture .reflection {
