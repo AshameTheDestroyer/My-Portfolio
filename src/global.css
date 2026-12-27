@@ -325,13 +325,20 @@ main:focus {
     font-size: 0.9375rem;
 }
 
+/* Zero wide, so it never reaches past the edge of the screen; Header reads the full row from its scrollWidth */
 .nav-measure {
     position: absolute;
     top: 0;
     inset-inline-start: 0;
-    width: max-content;
+    width: 0;
+    overflow: hidden;
     visibility: hidden;
     pointer-events: none;
+}
+
+.nav-measure li {
+    flex: none;
+    white-space: nowrap;
 }
 
 .nav-row a,
