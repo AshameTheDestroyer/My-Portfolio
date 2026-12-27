@@ -15,6 +15,19 @@ const LAST = projectData.length - 1;
 const TRAVEL = LAST * SCREENS_PER_PROJECT;
 const TOTAL = TRAVEL + 1.1;
 
+/**
+ * Each picture also comes 800 pixels wide (bunat-800.webp beside bunat.webp). Pictures fill about half a wide screen
+ * and the whole width of a tall one (see .picture in global.css), so ordinary screens no longer fetch the large one.
+ */
+const pictureSources = (image: string) => {
+    const path = asset(`images/projects/${image}`);
+    return {
+        src: path,
+        srcSet: `${path.replace(/\.webp$/, "-800.webp")} 800w, ${path} 1280w`,
+        sizes: "(max-aspect-ratio: 6/5) 100vw, 50vw",
+    };
+};
+
 /** "Visit site" always leads in the primary style; the code link follows in outline. */
 const ProjectLinks: FC<{ project: Project }> = ({ project }) => {
     const { t } = useLanguage();
@@ -95,9 +108,9 @@ export const Projects: FC = () => {
                         >
                             <div className="picture">
                                 <Tilt>
-                                    <img src={asset(`images/projects/${project.image}`)} alt={project.imageAlt} width={1280} height={768} />
+                                    <img {...pictureSources(project.image)} alt={project.imageAlt} width={1280} height={768} />
                                 </Tilt>
-                                <img className="reflection" src={asset(`images/projects/${project.image}`)} alt="" aria-hidden="true" />
+                                <img className="reflection" {...pictureSources(project.image)} alt="" aria-hidden="true" />
                             </div>
                             <div className="panel-copy">
                                 <h3 className={project.title.length > 14 ? "is-long" : undefined} lang={latinLang(project.title, lang)}>
