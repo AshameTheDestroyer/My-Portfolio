@@ -1250,79 +1250,175 @@ main:focus {
     will-change: transform;
 }
 
-.timeline {
+/* The jobs as dots on one line, drawn like the certificates' years but dark on the sand */
+.year-timeline {
+    --accent: var(--on-sand);
+    --accent-line: var(--on-sand-quiet);
+    --dim-line: rgb(11 36 34 / 0.16);
+    --behind: #d4b787;
+    --towards: 90deg;
     position: relative;
     z-index: 2;
-    margin-inline-end: max(0px, var(--to-top-clearance) - var(--gutter));
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(1rem, 2.5vw, 2rem);
 }
 
-.timeline ul {
-    position: relative;
-    height: 5.75rem;
+[dir="rtl"] .year-timeline {
+    --towards: 270deg;
+}
+
+.year-timeline:not(.is-compact) {
+    margin-inline-end: calc(var(--to-top-clearance) - var(--gutter) + 1rem);
+}
+
+.year-timeline-year {
     margin: 0;
+    color: var(--accent);
+    font-family: var(--title);
+    font-size: clamp(3rem, 5.2vw, 4.6rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+}
+
+.year-timeline-track {
+    flex: 1;
+    min-width: 0;
+}
+
+.year-timeline-now {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin: 0 0 0.45rem;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.year-timeline-now > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    unicode-bidi: isolate;
+}
+
+.year-timeline-now > :first-child {
+    flex: none;
+    max-width: 100%;
+    font: 600 0.95rem/1.3 var(--display);
+}
+
+.year-timeline-now .quiet {
+    color: var(--accent-line);
+    font-size: 0.8rem;
+}
+
+.year-timeline ol {
+    position: relative;
+    height: 2rem;
+    margin: 0;
+    margin-inline: 1rem;
     padding: 0;
     list-style: none;
 }
 
-.timeline li {
+/* The line, fading off like the certificates' rail, and how far along it the reader is */
+.year-timeline ol::before,
+.year-timeline ol::after {
+    content: "";
     position: absolute;
-    top: calc((2 - var(--row)) * 2.9rem);
-    height: 2.75rem;
-    padding-inline-end: 3px;
+    top: calc(50% - 1px);
+    inset-inline-start: 0;
+    height: 2px;
 }
 
-.timeline button {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    padding: 0 0.6rem;
+.year-timeline ol::before {
+    inset-inline-end: 0;
+    background: linear-gradient(var(--towards), var(--accent-line), var(--dim-line));
+}
+
+.year-timeline ol::after {
+    width: calc(var(--progress) * 100%);
+    background: var(--accent);
+}
+
+.year-timeline li {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    translate: calc(var(--flip) * -50%) -50%;
+}
+
+.year-timeline button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    aspect-ratio: 1;
+    padding: 0;
     border: 0;
-    border-radius: 0.35rem;
-    background: #c6a672;
-    color: var(--on-sand);
-    font-size: 0.8125rem;
-    line-height: 1.08;
-    text-align: start;
-    text-wrap: balance;
-    transition: background-color 220ms ease, color 220ms ease;
+    background: none;
+    cursor: pointer;
 }
 
-.timeline button:hover {
-    background: #b9965f;
+.year-timeline-dot {
+    width: 0.8rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent-line);
+    box-shadow: 0 0 0 4px var(--behind), 0 0 0 5px var(--accent-line);
+    transition: scale 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
 }
 
-.timeline button[aria-current="true"] {
-    background: var(--primary-deep);
-    color: var(--ink);
-    font-weight: 700;
+.year-timeline button:hover .year-timeline-dot {
+    scale: 1.15;
 }
 
-.years {
-    position: relative;
-    height: 1.6rem;
-    margin-top: 0.35rem;
-    color: var(--on-sand-quiet);
-    font-size: 0.95rem;
+.year-timeline [aria-current="true"] .year-timeline-dot {
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--behind), 0 0 0 5px var(--accent);
+    scale: 1.3;
 }
 
-.years span {
-    position: absolute;
-    padding-inline-start: 0.45rem;
-    border-inline-start: 1px solid var(--on-sand-quiet);
-    line-height: 1.5rem;
+/* Phones: a bar that sticks under the header while the jobs scroll by */
+.year-timeline.is-compact {
+    --behind: #dcc195;
+    position: sticky;
+    top: var(--header-h);
+    z-index: 3;
+    align-items: center;
+    margin: 0.75rem calc(var(--gutter) * -1) -0.5rem;
+    padding: 0.75rem var(--gutter) 1.1rem;
+    background: linear-gradient(var(--behind) calc(100% - 0.7rem), rgb(220 193 149 / 0));
+}
+
+.year-timeline.is-compact .year-timeline-year {
+    font-size: 2.1rem;
+}
+
+.year-timeline.is-compact .year-timeline-now {
+    margin-bottom: 0;
+}
+
+.year-timeline.is-compact .year-timeline-now > :first-child {
+    font-size: 0.85rem;
+}
+
+.jobs-listed > ol > li {
+    scroll-margin-top: calc(var(--header-h) + 6rem);
 }
 
 .jobs-listed {
     padding-block: calc(var(--header-h) + 3.5rem) 3rem;
 }
 
-.jobs-listed ol {
+.jobs-listed > ol {
     display: grid;
     gap: 4rem;
     margin-top: 1rem;
 }
 
-.jobs-listed ol > li {
+.jobs-listed > ol > li {
     --enter: 1;
     display: grid;
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
@@ -1330,7 +1426,7 @@ main:focus {
     gap: clamp(1.5rem, 5vw, 3.5rem);
 }
 
-.jobs-listed ol > li:nth-child(even) .job-picture {
+.jobs-listed > ol > li:nth-child(even) .job-picture {
     order: 1;
 }
 
@@ -2723,21 +2819,6 @@ main:focus {
         font-size: 0.97rem;
         line-height: 1.38;
     }
-
-    .timeline ul {
-        height: 5.1rem;
-    }
-
-    .timeline li {
-        top: calc((2 - var(--row)) * 2.6rem);
-        height: 2.5rem;
-    }
-
-    .timeline button {
-        padding-inline: 0.5rem;
-        font-size: 0.75rem;
-        line-height: 1.05;
-    }
 }
 
 /* Smaller screens */
@@ -3041,12 +3122,12 @@ main:focus {
         inset-inline-start: calc(var(--rail) - 1.6rem);
     }
 
-    .jobs-listed ol > li {
+    .jobs-listed > ol > li {
         grid-template-columns: minmax(0, 1fr);
         gap: 0.25rem;
     }
 
-    .jobs-listed ol > li:nth-child(even) .job-picture {
+    .jobs-listed > ol > li:nth-child(even) .job-picture {
         order: 0;
     }
 

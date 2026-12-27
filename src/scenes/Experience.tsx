@@ -1,8 +1,8 @@
-import { useCallback, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FC } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FC, type RefObject } from "react";
 import { DetailsDialog, DetailsDialogClose } from "../components/DetailsDialog";
 import { ExternalLink } from "../components/ExternalLink";
 import { Tilt } from "../components/Tilt";
-import { Timeline } from "../components/Timeline";
+import { YearTimeline } from "../components/YearTimeline";
 import { experience, links } from "../data/resume";
 import type { Content } from "../i18n/content";
 import { useLanguage } from "../i18n/language";
@@ -63,6 +63,7 @@ const PinnedJobs: FC = () => {
     const ref = useRef<HTMLDivElement>(null);
     const listRef = useRef<HTMLOListElement>(null);
     const [current, setCurrent] = useState(0);
+    const [position, setPosition] = useState(0);
 
     /* A job with more text than the stage has room for is zoomed out until it clears the heading and the timeline */
     useLayoutEffect(() => {
@@ -92,6 +93,7 @@ const PinnedJobs: FC = () => {
             (job as HTMLElement).style.setProperty("--distance", Math.abs(offset).toFixed(4));
         });
         setCurrent(Math.round(position));
+        setPosition(Math.round(position * 200) / 200);
     }, []);
     useScene(ref, onFrame);
 
@@ -122,7 +124,7 @@ const PinnedJobs: FC = () => {
                         </li>
                     ))}
                 </ol>
-                <Timeline entries={jobs} current={current} onSelect={goTo} />
+                <YearTimeline entries={jobs} current={current} position={position} onSelect={goTo} />
             </div>
         </div>
     );
@@ -166,10 +168,46 @@ const ListedJob: FC<{ job: Job }> = ({ job }) => {
     );
 };
 
+/** Phones: the job nearest the top third of the screen is current; the bar follows the scroll between jobs. */
+const ListedTimeline: FC<{ jobs: Job[]; listRef: RefObject<HTMLOListElement | null> }> = ({ jobs, listRef }) => {
+    const [position, setPosition] = useState(0);
+
+    useEffect(() => {
+        let frame = 0;
+        const measure = () => {
+            frame = 0;
+            const items = [...(listRef.current?.children ?? [])] as HTMLElement[];
+            const line = window.innerHeight / 3;
+            const tops = items.map((item) => item.getBoundingClientRect().top);
+            let index = 0;
+            while (index < tops.length - 1 && tops[index + 1] <= line) index++;
+            const next = Math.min(index + 1, tops.length - 1);
+            const part = next === index ? 0 : clamp((line - tops[index]) / (tops[next] - tops[index]));
+            setPosition(Math.round((index + part) * 200) / 200);
+        };
+        const schedule = () => {
+            if (frame === 0) frame = requestAnimationFrame(measure);
+        };
+        measure();
+        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener("scroll", schedule);
+            window.removeEventListener("resize", schedule);
+        };
+    }, [listRef]);
+
+    const goTo = (index: number) => listRef.current?.children[index]?.scrollIntoView({ block: "start" });
+
+    return <YearTimeline entries={jobs} current={Math.round(position)} position={position} onSelect={goTo} compact />;
+};
+
 export const Experience: FC = () => {
     const ref = useRef<HTMLElement>(null);
     useScene(ref);
     const { t, content } = useLanguage();
+    const listRef = useRef<HTMLOListElement>(null);
     const listed = useMediaQuery("(max-width: 1023px), (max-height: 619px), (prefers-reduced-motion: reduce)");
 
     return (
@@ -177,7 +215,8 @@ export const Experience: FC = () => {
             {listed ? (
                 <div className="jobs-listed wrap">
                     <h2 id="experience-heading">{t.nav.experience}</h2>
-                    <ol>
+                    <ListedTimeline jobs={jobsOf(content)} listRef={listRef} />
+                    <ol ref={listRef}>
                         {jobsOf(content).map((job) => (
                             <ListedJob key={job.image} job={job} />
                         ))}
