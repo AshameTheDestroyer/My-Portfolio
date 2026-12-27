@@ -134,28 +134,28 @@ export const de: ResumeText = {
             ],
         },
         "wellness.webp": {
-            name: "Wellness Vet Clinic",
-            title: "Wellness Vet Clinic",
+            name: "Wellness-Tierklinik",
+            title: "Wellness-Tierklinik",
             short: "Kernmodule der Verwaltungswebsite einer Tierklinik, einschließlich Terminplanung.",
             imageAlt:
-                "Tonmodell eines Laptops mit der Website der Wellness Veterinary Clinic, mit einem Welpen, einem Kalender, einem Pfotenabdruck, einem Knochen und einem grünen Kreuz",
+                "Tonmodell eines Laptops mit der Website der Wellness-Tierklinik, mit einem Welpen, einem Kalender, einem Pfotenabdruck, einem Knochen und einem grünen Kreuz",
             note: "Eine Demo meines allerersten Projekts für ein Unternehmen; nur diesen Teil davon kann ich veröffentlichen.",
             bullets: [
                 "Entwarf und erstellte Kernmodule der Website eines Verwaltungssystems für eine Tierklinik, darunter Terminplanung, Benutzeroberflächen und Paginierung. Für ein Unternehmen zur Unterstützung seiner Plattformziele entwickelt, mit React.js, TypeScript, SASS/SCSS und weiteren Technologien.",
             ],
         },
         "solitaire.webp": {
-            name: "Solitaire",
-            title: "Solitaire",
-            short: "Ein vollständiges Solitaire-Spiel, später mit Electron.js vom Web auf den Desktop portiert.",
-            imageAlt: "Tonmodell eines Monitors mit dem Solitaire-Spiel, mit einem Fächer aus Spielkarten, einem Stapel Spielsteine und einer goldenen Schachtel",
+            name: "Solitär",
+            title: "Solitär",
+            short: "Ein vollständiges Solitärspiel, später mit Electron.js vom Web auf den Desktop portiert.",
+            imageAlt: "Tonmodell eines Monitors mit dem Solitärspiel, mit einem Fächer aus Spielkarten, einem Stapel Spielsteine und einer goldenen Schachtel",
             bullets: [
-                "Entwickelte ein voll funktionsfähiges Solitaire-Spiel mit komplexer Spiellogik, später mit Electron.js für plattformübergreifende Kompatibilität vom Web auf den Desktop portiert. Wandte zentrale Software-Entwurfsmuster an (z. B. State, Observer), um Spielablauf und UI-Aktualisierungen zu steuern.",
+                "Entwickelte ein voll funktionsfähiges Solitärspiel mit komplexer Spiellogik, später mit Electron.js für plattformübergreifende Kompatibilität vom Web auf den Desktop portiert. Wandte zentrale Software-Entwurfsmuster an (z. B. State, Observer), um Spielablauf und UI-Aktualisierungen zu steuern.",
             ],
         },
         "chess.webp": {
-            name: "Chess",
-            title: "Chess",
+            name: "Schach",
+            title: "Schach",
             short: "Ein vollständig spielbares Schachspiel mit eigenen Themes, umschaltbaren Regeln und Zugtipps.",
             imageAlt: "Tonmodell eines Laptops mit dem Schachspiel, mit einem goldenen König, einem Springer, zwei Bauern, einem Turm und einer Farbpalette",
             bullets: [
