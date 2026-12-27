@@ -105,9 +105,10 @@ var paint = function (p) {
 };
 
 var tick = function (now) {
-    var ease = 1 - Math.exp(-Math.min(now - last, 64) / 140);
+    var step = Math.min(now - last, 64);
     last = now;
-    shown = target - shown < 0.002 ? target : shown + (target - shown) * ease;
+    /* Eases towards what has arrived, but never slower than the whole line in 0.4 s, so the end is not held back */
+    shown = Math.min(target, shown + Math.max((target - shown) * (1 - Math.exp(-step / 140)), step / 400));
     paint(shown);
     frame = shown < target ? requestAnimationFrame(tick) : 0;
     if (shown >= 1 && onFull) { var done = onFull; onFull = null; done(); }
@@ -173,7 +174,7 @@ export function loader(): Plugin {
             base = config.base;
         },
         transformIndexHtml(html, ctx) {
-            const latin = fontsIn(ctx, base, ["figtree-latin-700-normal", "figtree-latin-800-normal", "red-hat-mono-latin-400-normal"]);
+            const latin = fontsIn(ctx, base, ["figtree-latin-700-normal", "figtree-latin-800-normal", "red-hat-mono-latin-400-normal", "red-hat-mono-latin-700-normal"]);
             const arabic = fontsIn(ctx, base, ["el-messiri-arabic-400-normal", "lalezar-arabic-400-normal"]);
             const tags: HtmlTagDescriptor[] = [
                 { tag: "style", children: style, injectTo: "head" },
