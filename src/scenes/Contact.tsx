@@ -1,54 +1,33 @@
 import { FileText, Github, Linkedin, MapPin, MessageCircle, Phone } from "lucide-react";
-import { Fragment, useEffect, useRef, useState, type FC } from "react";
+import { Fragment, useCallback, useRef, useState, type FC, type RefObject } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { links } from "../data/resume";
 import { useScene } from "../hooks/useScene";
-import { asset } from "../lib";
+import { asset, clamp } from "../lib";
 
 const address = links.email.replace("mailto:", "");
 
 const call = [[{ text: "Let's build" }], [{ text: "something " }, { text: "together!", gold: true }]];
 const callText = call.map((line) => line.map((part) => part.text).join("")).join(" ");
-const callLetters = call.flat().map((part) => part.text).join("");
-const callLength = callLetters.length;
-const firstLineLength = call[0].reduce((sum, part) => sum + part.text.length, 0);
+const callLength = call.flat().reduce((sum, part) => sum + part.text.length, 0);
 
-const typingDelay = (typed: number) =>
-    typed === 0 ? 260 : typed === firstLineLength ? 420 : callLetters[typed - 1] === " " ? 120 : 70;
+/** Where the heading's top starts typing and where it is done, as fractions of the screen height */
+const typingFrom = 0.92;
+const typingTo = 1 / 3;
 
 /**
- * Types the heading in once it scrolls into view, one fully drawn letter at a time.
+ * The heading, typed as far as `shown` letters, each fully drawn, with a caret after the last one.
  * Letters not typed yet are hidden but keep their place, so both lines hold their size from the start.
  */
-const TypedCall: FC<{ reduced: boolean }> = ({ reduced }) => {
-    const ref = useRef<HTMLHeadingElement>(null);
-    const [typed, setTyped] = useState(-1);
-    const shown = reduced ? callLength : typed;
-
-    useEffect(() => {
-        const heading = ref.current;
-        if (heading == null || reduced) return;
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) setTyped((value) => (value < 0 ? 0 : value));
-                else if (entry.boundingClientRect.top > (entry.rootBounds?.bottom ?? innerHeight)) setTyped(-1);
-            },
-            { rootMargin: "0px 0px -25% 0px", threshold: 1 },
-        );
-        observer.observe(heading);
-        return () => observer.disconnect();
-    }, [reduced]);
-
-    useEffect(() => {
-        if (reduced || typed < 0 || typed >= callLength) return;
-        const timer = window.setTimeout(() => setTyped(typed + 1), typingDelay(typed));
-        return () => window.clearTimeout(timer);
-    }, [typed, reduced]);
-
-    const caret = reduced ? null : <span className={`caret${shown >= callLength ? " is-done" : ""}`} />;
+const TypedCall: FC<{ shown: number; caret: boolean; headingRef: RefObject<HTMLHeadingElement | null> }> = ({
+    shown,
+    caret,
+    headingRef,
+}) => {
+    const mark = caret && shown > 0 ? <span className={`caret${shown >= callLength ? " is-done" : ""}`} /> : null;
     let index = 0;
     return (
-        <h2 id="contact-heading" className="contact-call" ref={ref} aria-label={callText}>
+        <h2 id="contact-heading" className="contact-call" ref={headingRef} aria-label={callText}>
             {call.map((line, row) => (
                 <span key={row} aria-hidden="true">
                     {line.map((part) => {
@@ -56,9 +35,8 @@ const TypedCall: FC<{ reduced: boolean }> = ({ reduced }) => {
                             const at = index++;
                             return (
                                 <Fragment key={at}>
-                                    {shown === 0 && at === 0 && caret}
                                     <span className={at < shown ? undefined : "is-untyped"}>{letter}</span>
-                                    {at === shown - 1 && caret}
+                                    {at === shown - 1 && mark}
                                 </Fragment>
                             );
                         });
@@ -72,7 +50,23 @@ const TypedCall: FC<{ reduced: boolean }> = ({ reduced }) => {
 
 export const Contact: FC = () => {
     const ref = useRef<HTMLElement>(null);
-    const reduced = useScene(ref);
+    const heading = useRef<HTMLHeadingElement>(null);
+    const [typed, setTyped] = useState(0);
+
+    /*
+     * Typed by scroll, not by time: the eased --enter of the section places the heading on screen,
+     * and the letters follow it from typingFrom down the screen to typingTo, both ways.
+     */
+    const type = useCallback((_pin: number, enter: number) => {
+        const section = ref.current;
+        const title = heading.current;
+        if (section == null || title == null) return;
+        const height = window.innerHeight;
+        const top = height * (1 - enter) + title.getBoundingClientRect().top - section.getBoundingClientRect().top;
+        const progress = clamp((height * typingFrom - top) / (height * (typingFrom - typingTo)));
+        setTyped(Math.floor(progress * callLength));
+    }, []);
+    const reduced = useScene(ref, type);
     const [copied, setCopied] = useState("");
 
     const copy = async () => {
@@ -89,7 +83,7 @@ export const Contact: FC = () => {
         <section id="contact" className="contact" ref={ref} aria-labelledby="contact-heading">
             <div className="wrap contact-grid">
                 <div className="contact-copy">
-                    <TypedCall reduced={reduced} />
+                    <TypedCall shown={reduced ? callLength : typed} caret={!reduced} headingRef={heading} />
                     <h3 className="contact-title">Contact me</h3>
                     <p className="address">
                         <a href={links.email}>
