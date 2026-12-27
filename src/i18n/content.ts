@@ -41,11 +41,14 @@ const build = (lang: Lang) => {
                 dates: formatRange(role.from, role.to, lang, present),
             })),
         })),
-        projects: resume.projects.map((project) => ({
-            ...project,
-            indexLabel: project.title.startsWith("Ministry") ? "Ministry" : project.title,
-            ...text?.projects[project.image],
-        })),
+        projects: resume.projects.map((project) => {
+            const translated = text?.projects[project.image];
+            return {
+                ...project,
+                indexLabel: project.title.startsWith("Ministry") ? "Ministry" : (translated?.title ?? project.title),
+                ...translated,
+            };
+        }),
         education: resume.education.map((item, index) => ({
             ...item,
             ...text?.education[index],
