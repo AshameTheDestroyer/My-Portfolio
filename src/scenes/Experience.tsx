@@ -168,9 +168,13 @@ const ListedJob: FC<{ job: Job }> = ({ job }) => {
     );
 };
 
-/** Phones: the job nearest the top third of the screen is current; the bar follows the scroll between jobs. */
+/**
+ * Phones: the job nearest the top third of the screen is current; the bar follows the scroll between jobs.
+ * The bar paints the section's own background lined up with the section, so it cannot be told apart from it.
+ */
 const ListedTimeline: FC<{ jobs: Job[]; listRef: RefObject<HTMLOListElement | null> }> = ({ jobs, listRef }) => {
     const [position, setPosition] = useState(0);
+    const barRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
         let frame = 0;
@@ -184,6 +188,15 @@ const ListedTimeline: FC<{ jobs: Job[]; listRef: RefObject<HTMLOListElement | nu
             const next = Math.min(index + 1, tops.length - 1);
             const part = next === index ? 0 : clamp((line - tops[index]) / (tops[next] - tops[index]));
             setPosition(Math.round((index + part) * 200) / 200);
+
+            const bar = barRef.current;
+            const section = bar?.closest("section")?.getBoundingClientRect();
+            if (bar == null || section == null) return;
+            const box = bar.getBoundingClientRect();
+            bar.style.setProperty("--section-x", `${box.left - section.left}px`);
+            bar.style.setProperty("--section-y", `${box.top - section.top}px`);
+            bar.style.setProperty("--section-w", `${section.width}px`);
+            bar.style.setProperty("--section-h", `${section.height}px`);
         };
         const schedule = () => {
             if (frame === 0) frame = requestAnimationFrame(measure);
@@ -200,7 +213,7 @@ const ListedTimeline: FC<{ jobs: Job[]; listRef: RefObject<HTMLOListElement | nu
 
     const goTo = (index: number) => listRef.current?.children[index]?.scrollIntoView({ block: "start" });
 
-    return <YearTimeline entries={jobs} current={Math.round(position)} position={position} onSelect={goTo} compact />;
+    return <YearTimeline entries={jobs} current={Math.round(position)} position={position} onSelect={goTo} compact ref={barRef} />;
 };
 
 export const Experience: FC = () => {

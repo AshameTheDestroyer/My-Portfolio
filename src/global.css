@@ -1103,7 +1103,8 @@ main:focus {
     margin-top: -100vh;
     margin-top: -100svh;
     padding-bottom: 8vw;
-    background: linear-gradient(172deg, #e2c99f 0%, var(--sand) 40%, #cdae7c 100%);
+    --section-ground: linear-gradient(172deg, #e2c99f 0%, var(--sand) 40%, #cdae7c 100%);
+    background: var(--section-ground);
     color: var(--on-sand);
     clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 calc(100% - 7vw));
 }
@@ -1126,12 +1127,12 @@ main:focus {
     pointer-events: none;
 }
 
-.experience::before {
+.experience {
     --dots: rgb(11 36 34 / 0.17);
     --dots-towards: 90deg;
 }
 
-[dir="rtl"] .experience::before {
+[dir="rtl"] .experience {
     --dots-towards: 270deg;
 }
 
@@ -1254,8 +1255,9 @@ main:focus {
 .year-timeline {
     --accent: var(--on-sand);
     --accent-line: var(--on-sand-quiet);
-    --dim-line: rgb(11 36 34 / 0.16);
-    --behind: #d4b787;
+    --dim-line: rgb(11 36 34 / 0.2);
+    --gold: #c9952f;
+    --dot: 0.8rem;
     --towards: 90deg;
     position: relative;
     z-index: 2;
@@ -1288,25 +1290,34 @@ main:focus {
     min-width: 0;
 }
 
+/* The current job's name rides above its dot, sliding from flush start to flush end so it never leaves the line */
 .year-timeline-now {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    margin: 0 0 0.45rem;
+    margin: 0 1rem 0.35rem;
     overflow: hidden;
-    white-space: nowrap;
 }
 
 .year-timeline-now > span {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    width: max-content;
+    max-width: 100%;
+    margin-inline-start: calc(var(--at) * 100%);
+    translate: calc(var(--flip) * var(--at) * -100%) 0;
+    white-space: nowrap;
+    transition: margin-inline-start 320ms ease, translate 320ms ease;
+}
+
+.year-timeline-now span span {
     overflow: hidden;
     text-overflow: ellipsis;
     unicode-bidi: isolate;
 }
 
-.year-timeline-now > :first-child {
+.year-timeline-now span span:first-child {
     flex: none;
     max-width: 100%;
-    font: 600 0.95rem/1.3 var(--display);
+    font: 700 0.95rem/1.3 var(--display);
 }
 
 .year-timeline-now .quiet {
@@ -1316,38 +1327,41 @@ main:focus {
 
 .year-timeline ol {
     position: relative;
-    height: 2rem;
+    height: 2.25rem;
     margin: 0;
     margin-inline: 1rem;
     padding: 0;
     list-style: none;
-}
-
-/* The line, fading off like the certificates' rail, and how far along it the reader is */
-.year-timeline ol::before,
-.year-timeline ol::after {
-    content: "";
-    position: absolute;
-    top: calc(50% - 1px);
-    inset-inline-start: 0;
-    height: 2px;
-}
-
-.year-timeline ol::before {
-    inset-inline-end: 0;
-    background: linear-gradient(var(--towards), var(--accent-line), var(--dim-line));
-}
-
-.year-timeline ol::after {
-    width: calc(var(--progress) * 100%);
-    background: var(--accent);
+    container-type: inline-size;
 }
 
 .year-timeline li {
+    --gap-before: 0.7rem;
+    --gap-after: 0.7rem;
     position: absolute;
     top: 50%;
-    z-index: 1;
+    inset-inline-start: calc(var(--i) * 100%);
     translate: calc(var(--flip) * -50%) -50%;
+}
+
+.year-timeline li.is-current {
+    --gap-after: 1.25rem;
+    z-index: 1;
+}
+
+.year-timeline li.is-after-current {
+    --gap-before: 1.25rem;
+}
+
+/* The line from the previous dot, stopping short of both rings like the certificates' rail, filled as far as the reader has come */
+.year-timeline li:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 1px);
+    inset-inline-end: calc(50% + var(--gap-after));
+    width: calc(100cqw / var(--last) - var(--gap-before) - var(--gap-after));
+    height: 2px;
+    background: linear-gradient(var(--towards), var(--accent) calc(var(--fill) * 100%), var(--dim-line) 0);
 }
 
 .year-timeline button {
@@ -1361,35 +1375,65 @@ main:focus {
     cursor: pointer;
 }
 
+/* Dot, gap and ring are one box, so they stay centred on each other at any size and pixel density */
 .year-timeline-dot {
-    width: 0.8rem;
-    aspect-ratio: 1;
+    box-sizing: content-box;
+    width: var(--dot);
+    height: var(--dot);
+    padding: 4px;
+    border: 1px solid var(--accent-line);
     border-radius: 50%;
-    background: var(--accent-line);
-    box-shadow: 0 0 0 4px var(--behind), 0 0 0 5px var(--accent-line);
-    transition: scale 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+    background: var(--accent-line) content-box;
+    opacity: 0.5;
+    scale: 0.8;
+    transition: scale 260ms ease, opacity 260ms ease, background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
 }
 
 .year-timeline button:hover .year-timeline-dot {
-    scale: 1.15;
+    opacity: 0.85;
+    scale: 0.95;
 }
 
 .year-timeline [aria-current="true"] .year-timeline-dot {
-    background: var(--accent);
-    box-shadow: 0 0 0 4px var(--behind), 0 0 0 5px var(--accent);
-    scale: 1.3;
+    border-color: var(--accent);
+    background-color: var(--gold);
+    box-shadow: 0 0 0 5px rgb(201 149 47 / 0.28);
+    opacity: 1;
+    scale: 1.4;
 }
 
-/* Phones: a bar that sticks under the header while the jobs scroll by */
+/* Phones and tablets: the timeline sticks under the header on a strip of the section's own background, edge to edge */
 .year-timeline.is-compact {
-    --behind: #dcc195;
     position: sticky;
     top: var(--header-h);
     z-index: 3;
     align-items: center;
-    margin: 0.75rem calc(var(--gutter) * -1) -0.5rem;
-    padding: 0.75rem var(--gutter) 1.1rem;
-    background: linear-gradient(var(--behind) calc(100% - 0.7rem), rgb(220 193 149 / 0));
+    margin: 0.75rem 0 -0.25rem;
+    padding: 0.6rem 0 0.7rem;
+}
+
+.year-timeline.is-compact::before,
+.year-timeline.is-compact::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--section-x, 0px) * -1);
+    z-index: -1;
+    width: var(--section-w, 100vw);
+    background-position: 0 calc(var(--section-y, 0px) * -1);
+    background-size: var(--section-w, 100vw) var(--section-h, 100vh);
+}
+
+.year-timeline.is-compact::before {
+    border-bottom: 1px solid rgb(11 36 34 / 0.12);
+    background-image: var(--section-ground);
+}
+
+.year-timeline.is-compact::after {
+    background-image: radial-gradient(circle, var(--dots) 1.2px, transparent 1.7px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(var(--dots-towards), transparent 12%, #000 78%);
 }
 
 .year-timeline.is-compact .year-timeline-year {
@@ -1397,11 +1441,17 @@ main:focus {
 }
 
 .year-timeline.is-compact .year-timeline-now {
-    margin-bottom: 0;
+    margin-bottom: 0.1rem;
 }
 
-.year-timeline.is-compact .year-timeline-now > :first-child {
+.year-timeline.is-compact .year-timeline-now span span:first-child {
     font-size: 0.85rem;
+}
+
+@media (max-width: 599px) {
+    .year-timeline.is-compact .year-timeline-now .quiet {
+        display: none;
+    }
 }
 
 .jobs-listed > ol > li {
@@ -2252,8 +2302,11 @@ main:focus {
 }
 
 /* A rail runs down the start side with a dot for each year; the year rides along while its certificates scroll by */
+/* The rail sits far enough in that the year dots' rings clear the edge the archive is clipped to */
 .certificates-timeline {
-    --rail: 0.5rem;
+    --rail: 0.8rem;
+    --indent: 2rem;
+    --marker-r: calc(0.4rem + 5px);
     --dot-y: 1.45rem;
     --year-gap: 2.25rem;
     display: grid;
@@ -2292,23 +2345,25 @@ main:focus {
     z-index: 1;
     align-self: start;
     padding: 0.6rem 0 0;
-    padding-inline-start: 1.6rem;
+    padding-inline-start: var(--indent);
     color: var(--sand);
     font-size: 1.4rem;
     line-height: 1.2;
 }
 
+/* Dot, gap and ring are one box, so they stay centred on each other at any size and pixel density */
 .certificates-year h3::before {
     content: "";
     position: absolute;
-    top: var(--dot-y);
-    inset-inline-start: var(--rail);
+    top: calc(var(--dot-y) - var(--marker-r));
+    inset-inline-start: calc(var(--rail) - var(--marker-r));
+    box-sizing: content-box;
     width: 0.8rem;
     height: 0.8rem;
+    padding: 4px;
+    border: 1px solid var(--sand-line);
     border-radius: 50%;
-    background: var(--sand);
-    box-shadow: 0 0 0 4px var(--ground), 0 0 0 5px var(--sand-line);
-    translate: calc(var(--flip) * -50%) -50%;
+    background: linear-gradient(var(--sand), var(--sand)) content-box, var(--ground);
 }
 
 .certificates-hide-bar {
@@ -3107,7 +3162,7 @@ main:focus {
     .certificates-year {
         grid-template-columns: minmax(0, 1fr);
         gap: 0.35rem;
-        padding-inline-start: 1.6rem;
+        padding-inline-start: var(--indent);
     }
 
     /* Stacked above its list, the year sticks under the header and the certificates slide beneath it */
@@ -3119,7 +3174,7 @@ main:focus {
     }
 
     .certificates-year h3::before {
-        inset-inline-start: calc(var(--rail) - 1.6rem);
+        inset-inline-start: calc(var(--rail) - var(--indent) - var(--marker-r));
     }
 
     .jobs-listed > ol > li {
