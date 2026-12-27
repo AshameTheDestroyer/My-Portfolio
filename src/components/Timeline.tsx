@@ -1,4 +1,5 @@
 import type { CSSProperties, FC } from "react";
+import { Tooltip } from "./Tooltip";
 
 type Entry = { label: string; title: string; dates: string; from: string; to?: string };
 
@@ -48,14 +49,11 @@ export const Timeline: FC<TimelineProps> = ({ entries, current, onSelect }) => {
                             } as CSSProperties
                         }
                     >
-                        <button
-                            type="button"
-                            aria-current={index === current ? "true" : undefined}
-                            title={`${entry.title}, ${entry.dates}`}
-                            onClick={() => onSelect(index)}
-                        >
-                            {entry.label}
-                        </button>
+                        <Tooltip content={`${entry.title}, ${entry.dates}`}>
+                            <button type="button" aria-current={index === current ? "true" : undefined} onClick={() => onSelect(index)}>
+                                {entry.label}
+                            </button>
+                        </Tooltip>
                     </li>
                 ))}
             </ul>

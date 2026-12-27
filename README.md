@@ -8,6 +8,14 @@ npm run dev
 npm run build
 ```
 
+## Search and sharing
+
+Set `VITE_SITE_URL` to the address the site is published at (see `.env.example`), in `.env.local` or in the host's
+build settings. `seo.ts` uses it for the canonical link, the Open Graph and Twitter tags, the structured data
+and `sitemap.xml`. Without it the build still works, but warns and leaves out everything that needs the address.
+The title, description and structured data are written in `seo.ts`. The share image is `public/og-image.jpg`,
+1200 x 630.
+
 ## Changing the content
 
 | What | Where |

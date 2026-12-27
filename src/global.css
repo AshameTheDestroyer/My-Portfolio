@@ -184,7 +184,7 @@ main:focus {
     gap: 0.35rem 1.4rem;
 }
 
-.actions > a:not(.button),
+.actions a:not(.button),
 .text-button {
     display: inline-flex;
     align-items: center;
@@ -471,6 +471,34 @@ main:focus {
     position: absolute;
     left: var(--gutter);
     will-change: transform;
+}
+
+.typed-letter {
+    position: relative;
+}
+
+.typed-letter[data-on="false"] {
+    visibility: hidden;
+}
+
+/* The caret waits at the left edge of the next letter; it stays visible while the letter itself is still hidden */
+.typed-letter[data-caret]::before {
+    content: "";
+    position: absolute;
+    top: 0.06em;
+    bottom: 0.02em;
+    left: 0.02em;
+    width: 0.07em;
+    border-radius: 0.03em;
+    background: var(--primary-light);
+    visibility: visible;
+    animation: caret-blink 900ms steps(1) infinite;
+}
+
+@keyframes caret-blink {
+    50% {
+        opacity: 0;
+    }
 }
 
 .name-first {
