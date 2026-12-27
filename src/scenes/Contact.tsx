@@ -1,5 +1,5 @@
 import { FileText, Github, Linkedin, MapPin, MessageCircle, Phone } from "lucide-react";
-import { useRef, useState, type FC } from "react";
+import { Fragment, useEffect, useRef, useState, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { links } from "../data/resume";
 import { useScene } from "../hooks/useScene";
@@ -7,9 +7,72 @@ import { asset } from "../lib";
 
 const address = links.email.replace("mailto:", "");
 
+const call = [[{ text: "Let's build" }], [{ text: "something " }, { text: "together!", gold: true }]];
+const callText = call.map((line) => line.map((part) => part.text).join("")).join(" ");
+const callLetters = call.flat().map((part) => part.text).join("");
+const callLength = callLetters.length;
+const firstLineLength = call[0].reduce((sum, part) => sum + part.text.length, 0);
+
+const typingDelay = (typed: number) =>
+    typed === 0 ? 260 : typed === firstLineLength ? 420 : callLetters[typed - 1] === " " ? 120 : 70;
+
+/**
+ * Types the heading in once it scrolls into view, one fully drawn letter at a time.
+ * Letters not typed yet are hidden but keep their place, so both lines hold their size from the start.
+ */
+const TypedCall: FC<{ reduced: boolean }> = ({ reduced }) => {
+    const ref = useRef<HTMLHeadingElement>(null);
+    const [typed, setTyped] = useState(-1);
+    const shown = reduced ? callLength : typed;
+
+    useEffect(() => {
+        const heading = ref.current;
+        if (heading == null || reduced) return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) setTyped((value) => (value < 0 ? 0 : value));
+                else if (entry.boundingClientRect.top > (entry.rootBounds?.bottom ?? innerHeight)) setTyped(-1);
+            },
+            { rootMargin: "0px 0px -25% 0px", threshold: 1 },
+        );
+        observer.observe(heading);
+        return () => observer.disconnect();
+    }, [reduced]);
+
+    useEffect(() => {
+        if (reduced || typed < 0 || typed >= callLength) return;
+        const timer = window.setTimeout(() => setTyped(typed + 1), typingDelay(typed));
+        return () => window.clearTimeout(timer);
+    }, [typed, reduced]);
+
+    const caret = reduced ? null : <span className={`caret${shown >= callLength ? " is-done" : ""}`} />;
+    let index = 0;
+    return (
+        <h2 id="contact-heading" className="contact-call" ref={ref} aria-label={callText}>
+            {call.map((line, row) => (
+                <span key={row} aria-hidden="true">
+                    {line.map((part) => {
+                        const letters = [...part.text].map((letter) => {
+                            const at = index++;
+                            return (
+                                <Fragment key={at}>
+                                    {shown === 0 && at === 0 && caret}
+                                    <span className={at < shown ? undefined : "is-untyped"}>{letter}</span>
+                                    {at === shown - 1 && caret}
+                                </Fragment>
+                            );
+                        });
+                        return part.gold ? <em key={part.text}>{letters}</em> : <Fragment key={part.text}>{letters}</Fragment>;
+                    })}
+                </span>
+            ))}
+        </h2>
+    );
+};
+
 export const Contact: FC = () => {
     const ref = useRef<HTMLElement>(null);
-    useScene(ref);
+    const reduced = useScene(ref);
     const [copied, setCopied] = useState("");
 
     const copy = async () => {
@@ -26,11 +89,7 @@ export const Contact: FC = () => {
         <section id="contact" className="contact" ref={ref} aria-labelledby="contact-heading">
             <div className="wrap contact-grid">
                 <div className="contact-copy">
-                    <h2 id="contact-heading" className="contact-call">
-                        <span>Let's build</span> <span>
-                            something <em>together!</em>
-                        </span>
-                    </h2>
+                    <TypedCall reduced={reduced} />
                     <h3 className="contact-title">Contact me</h3>
                     <p className="address">
                         <a href={links.email}>
