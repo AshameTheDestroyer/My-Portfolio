@@ -5,6 +5,7 @@ import type { Content } from "../i18n/content";
 import { useLanguage } from "../i18n/language";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { asset } from "../lib";
+import { preloadImage } from "../pageLoader";
 import { Tooltip } from "./Tooltip";
 
 /** How long each group stays before the next one comes in. */
@@ -31,7 +32,7 @@ const Icons: FC<{ group: Content["skillGroups"][number]; leaving?: boolean }> = 
     <ul className={leaving ? "showcase-icons is-leaving" : "showcase-icons"} aria-hidden={leaving || undefined}>
         {group.items.map(({ skill, label }, index) => (
             <li key={skill} style={{ "--i": index } as CSSProperties}>
-                <img src={skillIcon(skill)} width={192} height={192} alt="" loading="lazy" decoding="async" />
+                <img src={skillIcon(skill)} width={192} height={192} alt="" />
                 <bdi>{label}</bdi>
             </li>
         ))}
@@ -62,9 +63,11 @@ export const SkillShowcase: FC = () => {
         return () => observer.disconnect();
     }, []);
 
+    /* Every group's icons arrive behind the loader and stay decoded, so a group never comes in with empty tiles */
+    const preloaded = useRef<HTMLImageElement[]>([]);
     useEffect(() => {
-        if (onScreen) for (const skill of skillData[(active + 1) % GROUPS].items) new Image().src = skillIcon(skill);
-    }, [active, onScreen]);
+        preloaded.current = skillData.flatMap((group) => group.items.map((skill) => preloadImage(skillIcon(skill))));
+    }, []);
 
     useEffect(() => {
         const tab = tabs.current[active];
