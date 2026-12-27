@@ -6,6 +6,7 @@ import { useLanguage } from "../i18n/language";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useScene } from "../hooks/useScene";
 import { asset, graphemes } from "../lib";
+import { pageReady } from "../pageLoader";
 
 /**
  * A glowing emblem on the laptop's lid, lit like the real laptop's: three zones that cycle through RGB.
@@ -90,8 +91,9 @@ const TypedName: FC = () => {
         const font = (lang === "ar" ? document.fonts.load("1em Lalezar", t.name.join(" ")) : document.fonts.load("800 1em Figtree")).catch(
             () => undefined,
         );
-        const fallback = new Promise((resolve) => window.setTimeout(resolve, FONT_WAIT_MS));
-        Promise.race([font, fallback]).then(() => {
+        const fallback = () => new Promise((resolve) => window.setTimeout(resolve, FONT_WAIT_MS));
+        /* Behind the loader nobody would see it type */
+        void pageReady.then(() => Promise.race([font, fallback()])).then(() => {
             if (!cancelled) timer = window.setTimeout(() => type(1), START_DELAY);
         });
         return () => {

@@ -3,6 +3,7 @@ import { signatureStrokes } from "../data/signature";
 import { useScene } from "../hooks/useScene";
 import { useLanguage } from "../i18n/language";
 import { asset, clamp } from "../lib";
+import { pageReady } from "../pageLoader";
 
 /** Share of the drawing time each stroke takes: upper arc, the name, lower arc. */
 const TIMES = [
@@ -879,7 +880,10 @@ export const Signature: FC = () => {
         if (reduced) {
             start();
         } else {
-            timer = window.setTimeout(start, BUILD_DELAY_MS);
+            /* Counted from when the loader lifts, so its pictures and work never hold the page up */
+            void pageReady.then(() => {
+                if (!cancelled) timer = window.setTimeout(start, BUILD_DELAY_MS);
+            });
             observer = new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && start(), {
                 rootMargin: "200% 0px",
             });

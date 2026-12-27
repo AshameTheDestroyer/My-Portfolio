@@ -6,6 +6,7 @@ import type { Lang } from "./i18n/languages";
 import { languageHref, readLanguage, rememberLang } from "./i18n/route";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
+import { revealPage } from "./pageLoader";
 
 import "@fontsource/figtree/latin-700.css";
 import "@fontsource/figtree/latin-800.css";
@@ -29,6 +30,8 @@ export const Main: FC = () => {
     const [lang, setLangState] = useState<Lang>(initialLang);
 
     useLayoutEffect(() => applyLanguage(lang), [lang]);
+
+    useEffect(() => revealPage(initialLang), []);
 
     useEffect(() => {
         const onPop = () => setLangState(readLanguage());

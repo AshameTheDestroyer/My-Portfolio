@@ -26,6 +26,7 @@
     },
     "include": [
         "vite.config.ts",
-        "seo.ts"
+        "seo.ts",
+        "loader.ts"
     ]
 }
