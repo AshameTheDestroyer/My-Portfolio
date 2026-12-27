@@ -1,7 +1,4 @@
-import { Linkedin } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, type FC } from "react";
-import { ExternalLink } from "../components/ExternalLink";
-import { links } from "../data/resume";
+import { useCallback, useEffect, useRef, type FC } from "react";
 import { useScene } from "../hooks/useScene";
 import { useLanguage } from "../i18n/language";
 import { asset, clamp } from "../lib";
@@ -46,7 +43,6 @@ export const Signature: FC = () => {
     }, []);
     const reduced = useScene(ref, onFrame);
     const { t } = useLanguage();
-    const contributorsId = useId();
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -143,23 +139,7 @@ export const Signature: FC = () => {
                     role="img"
                     aria-label={t.monogram}
                 />
-                <div className="contributors">
-                    <p className="contributors-label" id={contributorsId}>
-                        {t.contributors}
-                    </p>
-                    <ul aria-labelledby={contributorsId}>
-                        {[
-                            { person: t.developer, href: links.linkedin },
-                            { person: t.designer, href: links.designerLinkedin },
-                        ].map(({ person, href }) => (
-                            <li key={href}>
-                                <ExternalLink href={href} destination={href.replace(/^https:\/\/www\.|\/$/g, "")} icon={Linkedin}>
-                                    {person.name}: {person.role}
-                                </ExternalLink>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
+                <p>{t.signature}</p>
             </div>
         </footer>
     );

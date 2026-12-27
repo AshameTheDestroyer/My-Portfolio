@@ -2765,44 +2765,12 @@ main:focus {
     }
 }
 
-.signature .contributors {
-    display: grid;
-    justify-items: center;
-    gap: 0.45rem;
-    color: var(--quiet);
-}
-
-.contributors-label {
-    color: var(--sand);
-    font-size: 0.72rem;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-}
-
-:root[lang="ar"] .contributors-label {
-    font-size: 0.85rem;
-    letter-spacing: normal;
-}
-
-.signature .contributors ul {
+.signature p {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.25rem 1.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-/* The Arabic font has no colon, and the mono one's would float apart from the name */
-:root[lang="ar"] .signature .contributors {
-    font-family: var(--display);
-}
-
-.signature .contributors a:hover {
-    color: var(--ink);
+    gap: 0 1.5rem;
+    color: var(--quiet);
 }
 
 @media (max-width: 520px) {
