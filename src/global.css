@@ -2578,8 +2578,10 @@ main:focus {
     background: var(--sand);
 }
 
+/* Shrinks with the column where the address would not fit, so it never breaks at the "@" */
 .address {
     font: 700 clamp(1.9rem, 3.7vw, 3.9rem) / 1.05 var(--display);
+    font-size: min(clamp(1.9rem, 3.7vw, 3.9rem), 7.4cqi);
 }
 
 /* One unbroken line under the whole address, set below the "@" and "g" so they don't break it */
@@ -3052,6 +3054,52 @@ main:focus {
     }
 }
 
+/*
+ * Contact on phones and tablets: the links stand in even columns instead of wrapping wherever a row runs out,
+ * and the figure is never taller than the screen under the header, so it shows whole beside or under them.
+ */
+@media (max-width: 1100px) {
+    .contact .actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+        justify-items: start;
+        gap: 0.35rem 1rem;
+    }
+
+    /* Empty until the address is copied: it takes a row of its own under the first group */
+    .contact .actions [role="status"] {
+        grid-column: 1 / -1;
+    }
+
+    /* The two groups read as one list, spaced like its rows; the status row above already brings one row gap */
+    .contact .actions + .actions {
+        margin-top: -1.4rem;
+    }
+
+    .contact-character {
+        width: min(100%, 36rem, (100vh - var(--header-h) - 1.5rem) * 630 / 759);
+        width: min(100%, 36rem, (100svh - var(--header-h) - 1.5rem) * 630 / 759);
+    }
+}
+
+/* Portrait tablets too wide for the stacked layout below: the figure stands under the copy, clear of the links */
+@media (min-width: 821px) and (max-width: 1100px) and (orientation: portrait) {
+    .contact-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+
+    .contact-copy {
+        padding-block: 7rem 0;
+    }
+
+    .contact-character {
+        justify-self: center;
+        width: min(100%, 30rem, (100vh - var(--header-h) - 1.5rem) * 630 / 759);
+        width: min(100%, 30rem, (100svh - var(--header-h) - 1.5rem) * 630 / 759);
+    }
+}
+
 @media (max-width: 820px) {
     .actions {
         column-gap: 1rem;
@@ -3156,13 +3204,18 @@ main:focus {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .contact-grid {
+        gap: 1.25rem;
+    }
+
     .contact-copy {
         padding-block: 7rem 0;
     }
 
     .contact-character {
         justify-self: center;
-        width: min(100%, 28rem);
+        width: min(100%, 28rem, (100vh - var(--header-h) - 1.5rem) * 630 / 759);
+        width: min(100%, 28rem, (100svh - var(--header-h) - 1.5rem) * 630 / 759);
     }
 }
 
@@ -3195,6 +3248,12 @@ main:focus {
 @media (max-width: 599px) {
     .lead {
         font-size: 0.95rem;
+    }
+
+    /* Small enough to show whole on the screen together with the links above it */
+    .contact-character {
+        width: min(100%, 19rem, (100vh - var(--header-h) - 1.5rem) * 630 / 759);
+        width: min(100%, 19rem, (100svh - var(--header-h) - 1.5rem) * 630 / 759);
     }
 
     /* Phones: each language is one short row, its name and level beside the meter and the badge */
