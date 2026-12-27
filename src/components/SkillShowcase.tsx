@@ -1,6 +1,7 @@
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type FC, type KeyboardEvent } from "react";
 import { skillGroups as skillData } from "../data/resume";
+import { withSoftHyphens } from "../data/skillBreaks";
 import type { Content } from "../i18n/content";
 import { useLanguage } from "../i18n/language";
 import { useReducedMotion } from "../hooks/useReducedMotion";
@@ -33,7 +34,7 @@ const Icons: FC<{ group: Content["skillGroups"][number]; leaving?: boolean }> = 
         {group.items.map(({ skill, label }, index) => (
             <li key={skill} style={{ "--i": index } as CSSProperties}>
                 <img src={skillIcon(skill)} width={192} height={192} alt="" />
-                <bdi>{label}</bdi>
+                <bdi>{withSoftHyphens(label)}</bdi>
             </li>
         ))}
     </ul>
