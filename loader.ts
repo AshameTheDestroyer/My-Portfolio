@@ -66,13 +66,17 @@ const style = `html.is-page-loading{overflow:hidden}
 html.page-loader-flying .site-header .brand img{opacity:0}`;
 
 /* Runs before the app: picks the visitor's language, locks the page and draws the progress as it arrives */
-const script = (arabicFonts: string[]) => `(function () {
+const script = (arabicFonts: string[], base: string) => `(function () {
 var loader = document.getElementById("page-loader");
 var html = document.documentElement;
 var strings = ${JSON.stringify(Object.fromEntries(LANGS.map((lang) => [lang, META[lang].loading])))};
 var lang = "${DEFAULT_LANG}";
 try {
-    lang = new URLSearchParams(location.search).get("language") || localStorage.getItem("language") || lang;
+    /* As src/i18n/route.ts reads it: /de and /ar name their language, and the bare address falls back to an old ?language= link, then the remembered choice */
+    var first = location.pathname.slice(${JSON.stringify(base)}.length).split("/")[0].replace(/\\.html$/, "");
+    lang = strings.hasOwnProperty(first) && first !== lang
+        ? first
+        : new URLSearchParams(location.search).get("language") || localStorage.getItem("language") || lang;
 } catch (error) {}
 if (!strings.hasOwnProperty(lang)) lang = "${DEFAULT_LANG}";
 loader.lang = lang;
@@ -193,7 +197,7 @@ export function loader(): Plugin {
                 ...latin.map(fontPreload),
             ];
             return {
-                html: html.replace("<body>", `<body>\n${markup}\n<script>${script(arabic)}</script>`),
+                html: html.replace("<body>", `<body>\n${markup}\n<script>${script(arabic, base)}</script>`),
                 tags,
             };
         },

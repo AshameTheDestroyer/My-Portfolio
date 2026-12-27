@@ -19,11 +19,9 @@ import "@fontsource/el-messiri/arabic-700.css";
 import "@fontsource/lalezar/arabic-400.css";
 import "./global.css";
 
-const knownPath =
-    import.meta.env.MODE === "preview" ||
-    window.location.pathname === "/" || window.location.pathname === "/index.html";
-
-const initialLang = readLanguage();
+const initial = readLanguage();
+const knownPath = import.meta.env.MODE === "preview" || initial.page;
+const initialLang = initial.lang;
 applyLanguage(initialLang);
 
 export const Main: FC = () => {
@@ -34,7 +32,7 @@ export const Main: FC = () => {
     useEffect(() => revealPage(initialLang), []);
 
     useEffect(() => {
-        const onPop = () => setLangState(readLanguage());
+        const onPop = () => setLangState(readLanguage().lang);
         window.addEventListener("popstate", onPop);
         return () => window.removeEventListener("popstate", onPop);
     }, []);

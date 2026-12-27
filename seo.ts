@@ -1,17 +1,20 @@
-import type { HtmlTagDescriptor, Plugin } from "vite";
+import type { Plugin } from "vite";
 import { links } from "./src/data/resume";
-import { DEFAULT_LANG, LANGS, type Lang } from "./src/i18n/languages";
+import { DEFAULT_LANG, dirOf, LANGS, type Lang } from "./src/i18n/languages";
 import { META } from "./src/i18n/meta";
 
-const NAME = "Hashem Wannous";
-const { role: ROLE, title: TITLE, description: DESCRIPTION, imageAlt: IMAGE_ALT, locale: LOCALE } = META[DEFAULT_LANG];
-const IMAGE = { path: "og-image.jpg", width: 1200, height: 630, type: "image/jpeg" };
+const IMAGE = { width: 1200, height: 630, type: "image/jpeg" };
 
-const meta = (key: "name" | "property", name: string, content: string | number): HtmlTagDescriptor => ({
-    tag: "meta",
-    attrs: { [key]: name, content: String(content) },
-    injectTo: "head",
-});
+const escape = (value: string | number) =>
+    String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+const meta = (key: "name" | "property", name: string, content: string | number) =>
+    `<meta ${key}="${name}" content="${escape(content)}" />`;
+
+const link = (attrs: Record<string, string>) =>
+    `<link ${Object.entries(attrs)
+        .map(([name, value]) => `${name}="${escape(value)}"`)
+        .join(" ")} />`;
 
 /** The site's address with one trailing slash, or undefined when it is not set. */
 const normalise = (value: string | undefined) => {
@@ -22,73 +25,83 @@ const normalise = (value: string | undefined) => {
 };
 
 /**
- * Writes the search and share tags into the page, and robots.txt and sitemap.xml next to it. Every absolute address
- * comes from VITE_SITE_URL; without it the build still works, and only the tags that need an address are left out.
+ * Writes each language's search and share tags into its own page: English into index.html, German into de.html and
+ * de/index.html, Arabic into ar.html and ar/index.html, so /de and /ar answer with their own tags before any script
+ * runs. Also writes robots.txt and sitemap.xml. Every absolute address comes from VITE_SITE_URL; without it the build
+ * still works, and only the tags that need an address are left out.
  */
 export function seo(siteUrl: string | undefined): Plugin {
     const site = normalise(siteUrl);
     const absolute = (path: string) => (site ? new URL(path, site).href : undefined);
-    const image = absolute(IMAGE.path);
-    /* English is the bare address; the others add ?language= */
-    const localised = (lang: Lang) => (site && lang !== DEFAULT_LANG ? `${site}?language=${lang}` : site);
-    const alternates: HtmlTagDescriptor[] = site
-        ? [
-              ...LANGS.map((lang) => ({ lang, href: localised(lang) })),
-              { lang: "x-default", href: site },
-          ].map(({ lang, href }) => ({ tag: "link", attrs: { rel: "alternate", hreflang: lang, href }, injectTo: "head" }))
+    /* English is the bare address; the others add their code, as src/i18n/route.ts does */
+    const pageOf = (lang: Lang) => (site && lang !== DEFAULT_LANG ? `${site}${lang}` : site);
+    const alternates = site
+        ? [...LANGS.map((lang) => ({ lang, href: pageOf(lang)! })), { lang: "x-default", href: site }].map(({ lang, href }) =>
+              link({ rel: "alternate", hreflang: lang, href }),
+          )
         : [];
 
-    const person = {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        name: NAME,
-        jobTitle: ROLE,
-        ...(site && { url: site, image }),
-        address: { "@type": "PostalAddress", addressLocality: "Damascus", addressCountry: "SY" },
-        sameAs: [links.github, links.linkedin],
-    };
-
-    const tags: HtmlTagDescriptor[] = [
-        { tag: "title", children: TITLE, injectTo: "head" },
-        meta("name", "description", DESCRIPTION),
-        meta("name", "author", NAME),
-        meta("name", "robots", "index, follow, max-image-preview:large"),
-        ...(site ? [{ tag: "link", attrs: { rel: "canonical", href: site }, injectTo: "head" } as HtmlTagDescriptor] : []),
-        ...alternates,
-        meta("property", "og:type", "profile"),
-        meta("property", "og:site_name", NAME),
-        meta("property", "og:locale", LOCALE),
-        ...LANGS.filter((lang) => lang !== DEFAULT_LANG).map((lang) => meta("property", "og:locale:alternate", META[lang].locale)),
-        meta("property", "og:title", TITLE),
-        meta("property", "og:description", DESCRIPTION),
-        ...(site ? [meta("property", "og:url", site)] : []),
-        ...(image
-            ? [
-                  meta("property", "og:image", image),
-                  meta("property", "og:image:type", IMAGE.type),
-                  meta("property", "og:image:width", IMAGE.width),
-                  meta("property", "og:image:height", IMAGE.height),
-                  meta("property", "og:image:alt", IMAGE_ALT),
-              ]
-            : []),
-        meta("property", "profile:first_name", "Hashem"),
-        meta("property", "profile:last_name", "Wannous"),
-        meta("name", "twitter:card", image ? "summary_large_image" : "summary"),
-        meta("name", "twitter:title", TITLE),
-        meta("name", "twitter:description", DESCRIPTION),
-        ...(image ? [meta("name", "twitter:image", image), meta("name", "twitter:image:alt", IMAGE_ALT)] : []),
-        {
-            tag: "script",
-            attrs: { type: "application/ld+json" },
+    const head = (lang: Lang) => {
+        const { name, firstName, lastName, city, role, title, description, image: imagePath, imageAlt, locale } = META[lang];
+        const page = pageOf(lang);
+        const image = absolute(imagePath);
+        const person = {
+            "@type": "Person",
+            ...(site && { "@id": `${site}#person` }),
+            name,
+            alternateName: LANGS.map((other) => META[other].name).filter((other) => other !== name)[0],
+            jobTitle: role,
+            ...(site && { url: page, image }),
+            address: { "@type": "PostalAddress", addressLocality: city, addressCountry: "SY" },
+            sameAs: [links.github, links.linkedin],
+        };
+        const webPage = {
+            "@type": "ProfilePage",
+            ...(site && { "@id": page, url: page }),
+            name: title,
+            description,
+            inLanguage: lang,
+            mainEntity: person,
+        };
+        return [
+            `<title>${escape(title)}</title>`,
+            meta("name", "description", description),
+            meta("name", "author", name),
+            meta("name", "robots", "index, follow, max-image-preview:large"),
+            ...(page ? [link({ rel: "canonical", href: page })] : []),
+            ...alternates,
+            meta("property", "og:type", "profile"),
+            meta("property", "og:site_name", name),
+            meta("property", "og:locale", locale),
+            ...LANGS.filter((other) => other !== lang).map((other) => meta("property", "og:locale:alternate", META[other].locale)),
+            meta("property", "og:title", title),
+            meta("property", "og:description", description),
+            ...(page ? [meta("property", "og:url", page)] : []),
+            ...(image
+                ? [
+                      meta("property", "og:image", image),
+                      meta("property", "og:image:type", IMAGE.type),
+                      meta("property", "og:image:width", IMAGE.width),
+                      meta("property", "og:image:height", IMAGE.height),
+                      meta("property", "og:image:alt", imageAlt),
+                  ]
+                : []),
+            meta("property", "profile:first_name", firstName),
+            meta("property", "profile:last_name", lastName),
+            meta("name", "twitter:card", image ? "summary_large_image" : "summary"),
+            meta("name", "twitter:title", title),
+            meta("name", "twitter:description", description),
+            ...(image ? [meta("name", "twitter:image", image), meta("name", "twitter:image:alt", imageAlt)] : []),
             /* "<" escaped, so no text in the data can close the script early */
-            children: JSON.stringify(person).replace(/</g, "\\u003c"),
-            injectTo: "head",
-        },
-    ];
+            `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...webPage }).replace(/</g, "\\u003c")}</script>`,
+        ]
+            .map((tag) => `        ${tag}`)
+            .join("\n");
+    };
 
     return {
         name: "portfolio-seo",
-        transformIndexHtml: () => tags,
+        transformIndexHtml: (html) => html.replace("</head>", `${head(DEFAULT_LANG)}\n    </head>`),
         configResolved(config) {
             if (config.command === "build" && !site) {
                 config.logger.warn(
@@ -96,25 +109,42 @@ export function seo(siteUrl: string | undefined): Plugin {
                 );
             }
         },
-        generateBundle() {
-            const robots = ["User-agent: *", "Allow: /", ...(site ? ["", `Sitemap: ${absolute("sitemap.xml")}`] : []), ""];
-            this.emitFile({ type: "asset", fileName: "robots.txt", source: robots.join("\n") });
-            if (!site) return;
-            const lastmod = new Date().toISOString().slice(0, 10);
-            const alternateLinks = [
-                ...LANGS.map((lang) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${localised(lang)}"/>`),
-                `<xhtml:link rel="alternate" hreflang="x-default" href="${site}"/>`,
-            ];
-            const sitemap = [
-                '<?xml version="1.0" encoding="UTF-8"?>',
-                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-                ...LANGS.map((lang) =>
-                    [`    <url>`, `        <loc>${localised(lang)}</loc>`, `        <lastmod>${lastmod}</lastmod>`, ...alternateLinks.map((link) => `        ${link}`), "    </url>"].join("\n"),
-                ),
-                "</urlset>",
-                "",
-            ];
-            this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap.join("\n") });
+        generateBundle: {
+            order: "post",
+            handler(_, bundle) {
+                const index = bundle["index.html"];
+                if (index?.type !== "asset") this.error("index.html is missing from the bundle, so /de and /ar cannot be written");
+                const english = String(index.source);
+                const block = head(DEFAULT_LANG);
+                if (!english.includes(block)) this.error("The English tags are missing from index.html");
+                for (const lang of LANGS.filter((other) => other !== DEFAULT_LANG)) {
+                    const source = english
+                        .replace(block, () => head(lang))
+                        .replace(/<html lang="[^"]*"/, `<html lang="${lang}" dir="${dirOf(lang)}"`);
+                    /* GitHub Pages answers /de with de.html and /de/ with de/index.html */
+                    this.emitFile({ type: "asset", fileName: `${lang}.html`, source });
+                    this.emitFile({ type: "asset", fileName: `${lang}/index.html`, source });
+                }
+
+                const robots = ["User-agent: *", "Allow: /", ...(site ? ["", `Sitemap: ${absolute("sitemap.xml")}`] : []), ""];
+                this.emitFile({ type: "asset", fileName: "robots.txt", source: robots.join("\n") });
+                if (!site) return;
+                const lastmod = new Date().toISOString().slice(0, 10);
+                const alternateLinks = [
+                    ...LANGS.map((lang) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${pageOf(lang)}"/>`),
+                    `<xhtml:link rel="alternate" hreflang="x-default" href="${site}"/>`,
+                ];
+                const sitemap = [
+                    '<?xml version="1.0" encoding="UTF-8"?>',
+                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+                    ...LANGS.map((lang) =>
+                        [`    <url>`, `        <loc>${pageOf(lang)}</loc>`, `        <lastmod>${lastmod}</lastmod>`, ...alternateLinks.map((line) => `        ${line}`), "    </url>"].join("\n"),
+                    ),
+                    "</urlset>",
+                    "",
+                ];
+                this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap.join("\n") });
+            },
         },
     };
 }

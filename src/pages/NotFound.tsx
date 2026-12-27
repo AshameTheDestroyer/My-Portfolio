@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { useLanguage } from "../i18n/language";
-import { languageHref } from "../i18n/route";
+import { langPath } from "../i18n/route";
 
 export const NotFound: FC = () => {
     const { lang, t } = useLanguage();
@@ -11,7 +11,7 @@ export const NotFound: FC = () => {
             <h1>{t.notFound}</h1>
             <p>{t.notFoundText}</p>
             <p>
-                <a href={languageHref(lang, new URL(import.meta.env.BASE_URL, window.location.origin).href)}>{t.notFoundHome}</a>
+                <a href={langPath(lang)}>{t.notFoundHome}</a>
             </p>
         </main>
     );
