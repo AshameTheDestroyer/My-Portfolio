@@ -48,10 +48,10 @@ const markup = `<div id="page-loader" class="page-loader" role="progressbar" ari
 </div>`;
 
 const style = `html.is-page-loading{overflow:hidden}
-.page-loader{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;justify-items:center;gap:1.6rem;color:#b7b29c;font:500 .78rem/1.4 "Red Hat Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;touch-action:none;overscroll-behavior:contain}
+.page-loader{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;justify-items:center;gap:2rem;color:#b7b29c;font:500 .78rem/1.4 "Red Hat Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;touch-action:none;overscroll-behavior:contain}
 .page-loader[lang="ar"]{font:500 .95rem/1.4 system-ui,sans-serif;letter-spacing:normal}
 .page-loader-ground{position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 45%,#0b2523,#061413 70%,#030b0a)}
-.page-loader-mark{position:relative;width:min(10.5rem,40vw);aspect-ratio:1;transform-origin:50% 50%}
+.page-loader-mark{position:relative;width:min(16rem,60vw,42vh);aspect-ratio:1;transform-origin:50% 50%}
 .page-loader-mark svg{display:block;width:100%;height:100%;overflow:visible}
 .page-loader-hollow{fill:#d9bd90;fill-opacity:.2}
 .page-loader-rim{fill:none;stroke:#f3e8d2;stroke-width:25;opacity:.3}
