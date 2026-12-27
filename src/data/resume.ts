@@ -40,10 +40,11 @@ export const navItems = [
 export const summary =
     "Dedicated Software Engineer specialized in Full-Stack Development using MERN Stack, with 3+ years of experience building scalable, responsive web applications using React.js, Next.js, Node.js, Express.js, and MongoDB. Proficient in TypeScript, Material-UI, and crafting clean, intuitive user interfaces. Committed to continuous learning and aiming to carve my name in tech.";
 
-export const languages = [
-    "Arabic: Native.",
-    "English: Proficient – C2.",
-    "German: Intermediate – B1.",
+/** `cefr` fills the A1–C2 meter; a native language fills all of it. */
+export const languages: { name: string; level: string; cefr?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" }[] = [
+    { name: "Arabic", level: "Native" },
+    { name: "English", level: "Proficient", cefr: "C2" },
+    { name: "German", level: "Intermediate", cefr: "B1" },
 ];
 
 export type ExperienceRole = {
@@ -346,65 +347,76 @@ export const education = [
     },
 ];
 
-export const skillGroups = [
+/** Each skill shows its icon from public/images/skills, named by `skillIcon`. */
+export const skillGroups: { name: string; items: string[] }[] = [
     {
         name: "Core",
-        items: "React.js, Node.js, TypeScript, Next.js, Express.js, MongoDB, REST APIs, Data Structures, Algorithms, Object-Oriented Programming (OOP), Docker, Git, Agile.",
+        items: ["React.js", "Node.js", "TypeScript", "Next.js", "Express.js", "MongoDB", "REST APIs", "Data Structures", "Algorithms", "Object-Oriented Programming (OOP)", "Docker", "Git", "Agile"],
     },
     {
         name: "Languages",
-        items: "JavaScript, TypeScript, Python, SQL, HTML5, CSS3, C#, C++.",
+        items: ["JavaScript", "TypeScript", "Python", "SQL", "HTML5", "CSS3", "C#", "C++"],
     },
     {
         name: "Front-End",
-        items: "React.js, Next.js, Material-UI, Tailwind CSS, Shadcn, SASS/SCSS, Bootstrap, Styled Components, React Router, Responsive Web Design, Progressive Web Apps (PWA).",
+        items: ["React.js", "Next.js", "Material-UI", "Tailwind CSS", "Shadcn", "SASS/SCSS", "Bootstrap", "Styled Components", "React Router", "Responsive Web Design", "Progressive Web Apps (PWA)"],
     },
     {
         name: "Back-End",
-        items: "Node.js, Express.js, MongoDB, Mongoose ODM, RESTful APIs, JSON Web Token (JWT), Authentication, SQL, NoSQL.",
+        items: ["Node.js", "Express.js", "MongoDB", "Mongoose ODM", "RESTful APIs", "JSON Web Token (JWT)", "Authentication", "SQL", "NoSQL"],
     },
     {
         name: "State, Forms and Validation",
-        items: "Redux, Redux Toolkit, Zustand, React Query, TanStack Query, React Hook Form, Zod.",
+        items: ["Redux", "Redux Toolkit", "Zustand", "React Query", "TanStack Query", "React Hook Form", "Zod"],
     },
     {
         name: "DevOps and Cloud",
-        items: "Docker, Microsoft Azure, CI/CD, Git, GitHub, GitLab, Bitbucket, Webpack, Vite.",
+        items: ["Docker", "Microsoft Azure", "CI/CD", "Git", "GitHub", "GitLab", "Bitbucket", "Webpack", "Vite"],
     },
     {
         name: "AI Engineering",
-        items: "LangChain, LangGraph, Retrieval-Augmented Generation (RAG), ChromaDB, FAISS, OpenAI API, Semantic Search.",
+        items: ["LangChain", "LangGraph", "Retrieval-Augmented Generation (RAG)", "ChromaDB", "FAISS", "OpenAI API", "Semantic Search"],
     },
     {
         name: "Engineering Practices",
-        items: "Testing, Jest, Functional Programming (FP), Design Patterns, SOLID Principles, Code Review.",
+        items: ["Testing", "Jest", "Functional Programming (FP)", "Design Patterns", "SOLID Principles", "Code Review"],
     },
     {
         name: "Leadership and Collaboration",
-        items: "Agile Methodologies, Jira, Task Prioritization, Mentoring, Cross-Functional Collaboration, Communication, Problem-Solving.",
+        items: ["Agile Methodologies", "Jira", "Task Prioritization", "Mentoring", "Cross-Functional Collaboration", "Communication", "Problem-Solving"],
     },
     {
         name: "Familiar with",
-        items: "React Native, Electron.js.",
+        items: ["React Native", "Electron.js"],
     },
 ];
 
-export const certificates = [
-    { name: "Google Project Management Specialization", issuer: "Google, Coursera", date: "Aug 2026" },
-    { name: "FMEE Exhibition Appreciation Certificate", issuer: "FMEE Exhibition", date: "Nov 2025" },
-    { name: "2025 Damascus University Qualification Collegiate Programming Contest", issuer: "ICPC", date: "Jul 2025" },
-    { name: "Machine Learning Specialization", issuer: "DeepLearning.AI – Coursera", date: "Mar 2025" },
-    { name: "Mathematics for Machine Learning Specialization", issuer: "DeepLearning.AI – Coursera", date: "Oct 2024" },
-    { name: "2024 Damascus University Collegiate Programming Contest", issuer: "ICPC", date: "Jun 2024" },
-    { name: "2024 Damascus University Qualification Collegiate Programming Contest", issuer: "ICPC", date: "Jun 2024" },
-    { name: "Front-End Developer Certificate Badge", issuer: "Meta – Coursera", date: "Apr 2024" },
-    { name: "Coding Interview Preparation", issuer: "Meta – Coursera", date: "Apr 2024" },
-    { name: "Front-End Developer Capstone", issuer: "Meta – Coursera", date: "Apr 2024" },
-    { name: "Principles of UX-UI Design", issuer: "Meta – Coursera", date: "Apr 2024" },
-    { name: "HTML & CSS in Depth", issuer: "Meta – Coursera", date: "Mar 2024" },
-    { name: "Programming with JavaScript", issuer: "Meta – Coursera", date: "Feb 2024" },
-    { name: "Introduction to Front-End Development", issuer: "Meta – Coursera", date: "Feb 2024" },
-    { name: "Version Control", issuer: "Meta – Coursera", date: "Nov 2023" },
-    { name: "Advanced React", issuer: "Meta – Coursera", date: "Nov 2023" },
-    { name: "React Basics", issuer: "Meta – Coursera", date: "Oct 2023" },
+export type Certificate = {
+    title: string;
+    issuer: string;
+    date: string;
+    /** The certificate as a PDF: a file in public/certificates ("certificates/name.pdf") or a full URL. Empty hides the link. */
+    pdf: string;
+    /** The issuer's page that verifies it. Empty or left out hides the link. */
+    verifyUrl?: string;
+};
+
+export const certificates: Certificate[] = [
+    { title: "Google Project Management Specialization", issuer: "Google, Coursera", date: "Aug 2026", pdf: "", verifyUrl: "" },
+    { title: "FMEE Exhibition Appreciation Certificate", issuer: "FMEE Exhibition", date: "Nov 2025", pdf: "", verifyUrl: "" },
+    { title: "2025 Damascus University Qualification Collegiate Programming Contest", issuer: "ICPC", date: "Jul 2025", pdf: "", verifyUrl: "" },
+    { title: "Machine Learning Specialization", issuer: "DeepLearning.AI – Coursera", date: "Mar 2025", pdf: "", verifyUrl: "" },
+    { title: "Mathematics for Machine Learning Specialization", issuer: "DeepLearning.AI – Coursera", date: "Oct 2024", pdf: "", verifyUrl: "" },
+    { title: "2024 Damascus University Collegiate Programming Contest", issuer: "ICPC", date: "Jun 2024", pdf: "", verifyUrl: "" },
+    { title: "2024 Damascus University Qualification Collegiate Programming Contest", issuer: "ICPC", date: "Jun 2024", pdf: "", verifyUrl: "" },
+    { title: "Front-End Developer Certificate Badge", issuer: "Meta – Coursera", date: "Apr 2024", pdf: "", verifyUrl: "" },
+    { title: "Coding Interview Preparation", issuer: "Meta – Coursera", date: "Apr 2024", pdf: "", verifyUrl: "" },
+    { title: "Front-End Developer Capstone", issuer: "Meta – Coursera", date: "Apr 2024", pdf: "", verifyUrl: "" },
+    { title: "Principles of UX-UI Design", issuer: "Meta – Coursera", date: "Apr 2024", pdf: "", verifyUrl: "" },
+    { title: "HTML & CSS in Depth", issuer: "Meta – Coursera", date: "Mar 2024", pdf: "", verifyUrl: "" },
+    { title: "Programming with JavaScript", issuer: "Meta – Coursera", date: "Feb 2024", pdf: "", verifyUrl: "" },
+    { title: "Introduction to Front-End Development", issuer: "Meta – Coursera", date: "Feb 2024", pdf: "", verifyUrl: "" },
+    { title: "Version Control", issuer: "Meta – Coursera", date: "Nov 2023", pdf: "", verifyUrl: "" },
+    { title: "Advanced React", issuer: "Meta – Coursera", date: "Nov 2023", pdf: "", verifyUrl: "" },
+    { title: "React Basics", issuer: "Meta – Coursera", date: "Oct 2023", pdf: "", verifyUrl: "" },
 ];

@@ -18,9 +18,32 @@ npm run build
 | Job models | `public/images/experience/`, transparent background, about 1000 x 920 |
 | Character | `public/images/character/`, transparent background |
 | Signature | `public/images/signature.webp`, with its pen strokes in `src/data/signature.ts` |
+| Skill icons | `public/images/skills/`, transparent, 192 x 192 WebP |
+| Graduation cap and diploma | `public/images/education/`, transparent |
+| Certificate PDFs | `public/certificates/` |
 
 To swap a picture, replace the file and keep its name. For a new project, add an entry to `projects` in
 `src/data/resume.ts` and put its picture in the folder. The scroll length follows the number of projects.
+
+Each skill in `skillGroups` shows the icon named after it in lower case, with every run of other characters
+turned into a dash, `#` read as "sharp" and `+` as "plus": `React.js` is `react-js.webp`, `C#` is
+`c-sharp.webp`, `C++` is `c-plus-plus.webp`. A new skill needs its icon in `public/images/skills/`.
+
+### Certificates
+
+Each entry in `certificates` has these fields:
+
+| Field | Required | What it holds |
+| --- | --- | --- |
+| `title` | yes | The certificate's name, as printed on it |
+| `issuer` | yes | Who gave it, e.g. `Meta – Coursera` |
+| `date` | yes | Month and year, e.g. `Apr 2024` |
+| `pdf` | yes, may be `""` | The PDF: a file in `public/certificates/` written as `certificates/react-basics.pdf`, or a full URL |
+| `verifyUrl` | no | The issuer's page that verifies the certificate, e.g. a Coursera verify link |
+
+A card shows a **PDF** button only when `pdf` is filled in, and a **Verify** button only when `verifyUrl` is.
+Leave a field empty rather than guessing a link. The newest certificate goes first; the first six show
+before "Show all".
 
 ## How the scroll works
 
