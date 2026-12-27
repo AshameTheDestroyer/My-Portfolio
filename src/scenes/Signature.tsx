@@ -1,4 +1,7 @@
+import { Linkedin } from "lucide-react";
 import { useCallback, useEffect, useRef, type FC } from "react";
+import { ExternalLink } from "../components/ExternalLink";
+import { links } from "../data/resume";
 import { useScene } from "../hooks/useScene";
 import { useLanguage } from "../i18n/language";
 import { asset, clamp } from "../lib";
@@ -139,7 +142,18 @@ export const Signature: FC = () => {
                     role="img"
                     aria-label={t.monogram}
                 />
-                <p>{t.signature}</p>
+                <ul className="contributors" aria-label={t.contributors}>
+                    {[
+                        { person: t.developer, href: links.linkedin },
+                        { person: t.designer, href: links.designerLinkedin },
+                    ].map(({ person, href }) => (
+                        <li key={href}>
+                            <ExternalLink href={href} destination={href.replace(/^https:\/\/www\.|\/$/g, "")} icon={Linkedin}>
+                                {person.name}: {person.role}
+                            </ExternalLink>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </footer>
     );

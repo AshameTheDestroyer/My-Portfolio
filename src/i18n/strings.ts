@@ -74,7 +74,9 @@ const en = {
 
     brand: "Brand",
     monogram: "Monogram logo of Hashem Wannous",
-    signature: "Hashem Wannous – Damascus, Syria",
+    contributors: "Contributors",
+    developer: { name: "Hashem Wannous", role: "Developer" },
+    designer: { name: "Amina Allaham", role: "Designer" },
 
     notFound: "Page not found",
     notFoundText: "This address is not part of the portfolio.",
@@ -157,7 +159,9 @@ const de: Strings = {
 
     brand: "Marke",
     monogram: "Monogramm-Logo von Hashem Wannous",
-    signature: "Hashem Wannous – Damaskus, Syrien",
+    contributors: "Mitwirkende",
+    developer: { name: "Hashem Wannous", role: "Entwickler" },
+    designer: { name: "Amina Allaham", role: "Designerin" },
 
     notFound: "Seite nicht gefunden",
     notFoundText: "Diese Adresse gehört nicht zum Portfolio.",
@@ -238,7 +242,9 @@ const ar: Strings = {
 
     brand: "الشعار",
     monogram: "شعار هاشم ونّوس بالأحرف الأولى",
-    signature: "هاشم ونّوس – دمشق، سوريا",
+    contributors: "المساهمون",
+    developer: { name: "هاشم ونّوس", role: "مطوّر" },
+    designer: { name: "أمينة اللحام", role: "مصمّمة" },
 
     notFound: "الصفحة غير موجودة",
     notFoundText: "هذا العنوان ليس جزءًا من معرض الأعمال.",

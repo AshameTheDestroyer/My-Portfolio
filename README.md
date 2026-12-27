@@ -3,8 +3,8 @@
 **Software Engineer and Full-Stack Developer, Damascus, Syria**
 
 This is Hashem's personal portfolio: one scrolling page with his projects, work history, skills, education,
-certificates and contact details, illustrated in a clay-model style. It reads in English, German (`?language=de`)
-and Arabic (`?language=ar`, right-to-left), picked from the language menu in the header.
+certificates and contact details, illustrated in a clay-model style. It reads in English, German (`/de`)
+and Arabic (`/ar`, right-to-left), picked from the language menu in the header.
 
 > Dedicated Software Engineer specialized in Full-Stack Development using MERN Stack, with 3+ years of experience
 > building scalable, responsive web applications using React.js, Next.js, Node.js, Express.js, and MongoDB.

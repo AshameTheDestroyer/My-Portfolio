@@ -2754,12 +2754,24 @@ main:focus {
     }
 }
 
-.signature p {
+.signature .contributors {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0 1.5rem;
+    gap: 0.25rem 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
     color: var(--quiet);
+}
+
+/* The Arabic font has no colon, and the mono one's would float apart from the name */
+:root[lang="ar"] .signature .contributors {
+    font-family: var(--display);
+}
+
+.signature .contributors a:hover {
+    color: var(--ink);
 }
 
 @media (max-width: 520px) {

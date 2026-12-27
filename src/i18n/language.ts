@@ -1,7 +1,8 @@
 import { createContext, useContext } from "react";
 import { contentFor, type Content } from "./content";
-import { DEFAULT_LANG, dirOf, type Lang } from "./languages";
+import { DEFAULT_LANG, dirOf, LANGS, type Lang } from "./languages";
 import { META } from "./meta";
+import { langPath } from "./route";
 import { STRINGS, type Strings } from "./strings";
 
 export type LanguageValue = {
@@ -24,17 +25,35 @@ export const LanguageContext = createContext<LanguageValue>(languageValue(DEFAUL
 
 export const useLanguage = () => useContext(LanguageContext);
 
-/** Puts the language on the page itself: `lang`, `dir`, the tab title, the description and the canonical link. */
+const setMeta = (selector: string, content: string) => document.querySelector(selector)?.setAttribute("content", content);
+
+/**
+ * Puts the language on the page itself: `lang`, `dir`, the tab title, the description, the canonical link and the
+ * share tags, matching what seo.ts writes into that language's own page.
+ */
 export const applyLanguage = (lang: Lang) => {
     const root = document.documentElement;
+    const meta = META[lang];
     root.lang = lang;
     root.dir = dirOf(lang);
-    document.title = META[lang].title;
-    document.querySelector('meta[name="description"]')?.setAttribute("content", META[lang].description);
+    document.title = meta.title;
+    setMeta('meta[name="description"]', meta.description);
+    for (const key of ["og:title", "twitter:title"]) setMeta(`meta[property="${key}"], meta[name="${key}"]`, meta.title);
+    for (const key of ["og:description", "twitter:description"]) {
+        setMeta(`meta[property="${key}"], meta[name="${key}"]`, meta.description);
+    }
+    for (const key of ["og:image:alt", "twitter:image:alt"]) setMeta(`meta[property="${key}"], meta[name="${key}"]`, meta.imageAlt);
+    setMeta('meta[property="og:locale"]', meta.locale);
+    const others = LANGS.filter((other) => other !== lang);
+    document.querySelectorAll('meta[property="og:locale:alternate"]').forEach((tag, index) => {
+        tag.setAttribute("content", META[others[index]].locale);
+    });
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonical) {
-        const url = new URL(canonical.href);
-        url.search = lang === DEFAULT_LANG ? "" : `?language=${lang}`;
-        canonical.href = url.href;
+        const page = new URL(langPath(lang), canonical.href).href;
+        canonical.href = page;
+        setMeta('meta[property="og:url"]', page);
+        const image = new URL(`${import.meta.env.BASE_URL}${meta.image}`, page).href;
+        for (const key of ["og:image", "twitter:image"]) setMeta(`meta[property="${key}"], meta[name="${key}"]`, image);
     }
 };
