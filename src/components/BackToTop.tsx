@@ -1,10 +1,12 @@
 import { ArrowUp } from "lucide-react";
 import { useEffect, useState, type FC } from "react";
+import { useLanguage } from "../i18n/language";
 import { Tooltip } from "./Tooltip";
 
 /** Floats in the corner from the Projects section onwards. */
 export const BackToTop: FC = () => {
     const [shown, setShown] = useState(false);
+    const { t } = useLanguage();
 
     useEffect(() => {
         const update = () => {
@@ -27,8 +29,8 @@ export const BackToTop: FC = () => {
     };
 
     return (
-        <Tooltip content="Back to top">
-            <button type="button" className={`to-top${shown ? " is-shown" : ""}`} aria-label="Back to top" onClick={toTop}>
+        <Tooltip content={t.backToTop}>
+            <button type="button" className={`to-top${shown ? " is-shown" : ""}`} aria-label={t.backToTop} onClick={toTop}>
                 <ArrowUp aria-hidden="true" />
             </button>
         </Tooltip>

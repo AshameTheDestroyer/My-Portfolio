@@ -1,13 +1,11 @@
 import type { HtmlTagDescriptor, Plugin } from "vite";
 import { links } from "./src/data/resume";
+import { DEFAULT_LANG, LANGS, type Lang } from "./src/i18n/languages";
+import { META } from "./src/i18n/meta";
 
 const NAME = "Hashem Wannous";
-const ROLE = "Software Engineer and Full-Stack Developer";
-const TITLE = `${NAME} – ${ROLE}`;
-const DESCRIPTION =
-    "Portfolio of Hashem Wannous, Software Engineer and Full-Stack Developer in Damascus, Syria: projects, experience, skills, education, certificates and contact.";
+const { role: ROLE, title: TITLE, description: DESCRIPTION, imageAlt: IMAGE_ALT, locale: LOCALE } = META[DEFAULT_LANG];
 const IMAGE = { path: "og-image.jpg", width: 1200, height: 630, type: "image/jpeg" };
-const IMAGE_ALT = "Hashem Wannous, Software Engineer and Full-Stack Developer, beside his clay figure in a green hoodie holding a laptop, with his gold monogram";
 
 const meta = (key: "name" | "property", name: string, content: string | number): HtmlTagDescriptor => ({
     tag: "meta",
@@ -31,6 +29,14 @@ export function seo(siteUrl: string | undefined): Plugin {
     const site = normalise(siteUrl);
     const absolute = (path: string) => (site ? new URL(path, site).href : undefined);
     const image = absolute(IMAGE.path);
+    /* English is the bare address; the others add ?language= */
+    const localised = (lang: Lang) => (site && lang !== DEFAULT_LANG ? `${site}?language=${lang}` : site);
+    const alternates: HtmlTagDescriptor[] = site
+        ? [
+              ...LANGS.map((lang) => ({ lang, href: localised(lang) })),
+              { lang: "x-default", href: site },
+          ].map(({ lang, href }) => ({ tag: "link", attrs: { rel: "alternate", hreflang: lang, href }, injectTo: "head" }))
+        : [];
 
     const person = {
         "@context": "https://schema.org",
@@ -48,9 +54,11 @@ export function seo(siteUrl: string | undefined): Plugin {
         meta("name", "author", NAME),
         meta("name", "robots", "index, follow, max-image-preview:large"),
         ...(site ? [{ tag: "link", attrs: { rel: "canonical", href: site }, injectTo: "head" } as HtmlTagDescriptor] : []),
+        ...alternates,
         meta("property", "og:type", "profile"),
         meta("property", "og:site_name", NAME),
-        meta("property", "og:locale", "en_US"),
+        meta("property", "og:locale", LOCALE),
+        ...LANGS.filter((lang) => lang !== DEFAULT_LANG).map((lang) => meta("property", "og:locale:alternate", META[lang].locale)),
         meta("property", "og:title", TITLE),
         meta("property", "og:description", DESCRIPTION),
         ...(site ? [meta("property", "og:url", site)] : []),
@@ -84,7 +92,7 @@ export function seo(siteUrl: string | undefined): Plugin {
         configResolved(config) {
             if (config.command === "build" && !site) {
                 config.logger.warn(
-                    "\nVITE_SITE_URL is not set: the canonical link, og:url, the share image and sitemap.xml are left out.\n",
+                    "\nVITE_SITE_URL is not set: the canonical and hreflang links, og:url, the share image and sitemap.xml are left out.\n",
                 );
             }
         },
@@ -92,10 +100,17 @@ export function seo(siteUrl: string | undefined): Plugin {
             const robots = ["User-agent: *", "Allow: /", ...(site ? ["", `Sitemap: ${absolute("sitemap.xml")}`] : []), ""];
             this.emitFile({ type: "asset", fileName: "robots.txt", source: robots.join("\n") });
             if (!site) return;
+            const lastmod = new Date().toISOString().slice(0, 10);
+            const alternateLinks = [
+                ...LANGS.map((lang) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${localised(lang)}"/>`),
+                `<xhtml:link rel="alternate" hreflang="x-default" href="${site}"/>`,
+            ];
             const sitemap = [
                 '<?xml version="1.0" encoding="UTF-8"?>',
-                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-                `    <url><loc>${site}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`,
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+                ...LANGS.map((lang) =>
+                    [`    <url>`, `        <loc>${localised(lang)}</loc>`, `        <lastmod>${lastmod}</lastmod>`, ...alternateLinks.map((link) => `        ${link}`), "    </url>"].join("\n"),
+                ),
                 "</urlset>",
                 "",
             ];

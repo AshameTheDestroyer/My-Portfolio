@@ -25,17 +25,7 @@ export const links = {
     svu: "https://www.svuonline.org/",
 } as const;
 
-export const navItems = [
-    { id: "home", label: "Home" },
-    { id: "projects", label: "Projects" },
-    { id: "experience", label: "Experience" },
-    { id: "about", label: "About" },
-    { id: "skills", label: "Skills" },
-    { id: "education", label: "Education" },
-    { id: "certificates", label: "Certificates" },
-    { id: "contact", label: "Contact" },
-    { id: "brand", label: "Brand" },
-] as const;
+export const navItems = ["home", "projects", "experience", "about", "skills", "education", "certificates", "contact", "brand"] as const;
 
 export const summary =
     "Dedicated Software Engineer specialized in Full-Stack Development using MERN Stack, with 3+ years of experience building scalable, responsive web applications using React.js, Next.js, Node.js, Express.js, and MongoDB. Proficient in TypeScript, Material-UI, and crafting clean, intuitive user interfaces. Committed to continuous learning and aiming to carve my name in tech.";
@@ -49,7 +39,6 @@ export const languages: { name: string; level: string; cefr?: "A1" | "A2" | "B1"
 
 export type ExperienceRole = {
     title: string;
-    dates: string;
     /** First and last month, for the timeline. No `to` means the job is current. */
     from: string;
     to?: string;
@@ -76,7 +65,6 @@ export const experience: ExperienceItem[] = [
         roles: [
             {
                 title: "Software Engineer Team Lead",
-                dates: "Jun 2026 – Present",
                 from: "2026-06",
                 label: "Ministry (Team Lead)",
                 image: "lead.webp",
@@ -90,7 +78,6 @@ export const experience: ExperienceItem[] = [
             },
             {
                 title: "Software Engineer",
-                dates: "Dec 2025 – May 2026",
                 from: "2025-12",
                 to: "2026-05",
                 label: "Ministry (Software Engineer)",
@@ -112,7 +99,6 @@ export const experience: ExperienceItem[] = [
         roles: [
             {
                 title: "AI Software Engineer (Internship)",
-                dates: "Oct 2025 – Feb 2026",
                 from: "2025-10",
                 to: "2026-02",
                 label: "Subul",
@@ -134,7 +120,6 @@ export const experience: ExperienceItem[] = [
         roles: [
             {
                 title: "Front-End Developer",
-                dates: "May 2024 – Oct 2025",
                 from: "2024-05",
                 to: "2025-10",
                 label: "Unifi Solutions",
@@ -155,7 +140,6 @@ export const experience: ExperienceItem[] = [
         roles: [
             {
                 title: "Full-Stack Developer (Freelance)",
-                dates: "Sep 2023 – Feb 2024",
                 from: "2023-09",
                 to: "2024-02",
                 label: "Freelance",
@@ -334,7 +318,9 @@ export const education = [
         schoolHref: links.svu,
         destination: "svuonline.org",
         place: "Damascus, Syria",
-        dates: "Apr 2022 – Present",
+        /* No `to` means it is still running. */
+        from: "2022-04",
+        to: undefined as string | undefined,
     },
     {
         degree: "Bachelor of Applied Science (BASc) in Computer Science (CS)",
@@ -342,7 +328,8 @@ export const education = [
         schoolHref: links.damascusUniversity,
         destination: "damascusuniversity.edu.sy",
         place: "Damascus, Syria",
-        dates: "Sep 2021 – Sep 2025",
+        from: "2021-09",
+        to: "2025-09",
         detail: "Grade: 86.47% (3.45 GPA)",
     },
 ];

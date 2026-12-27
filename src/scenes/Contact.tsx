@@ -2,14 +2,15 @@ import { FileText, Github, Linkedin, MapPin, MessageCircle, Phone } from "lucide
 import { Fragment, useCallback, useRef, useState, type FC, type RefObject } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { links } from "../data/resume";
+import { useLanguage } from "../i18n/language";
+import type { Strings } from "../i18n/strings";
 import { useScene } from "../hooks/useScene";
-import { asset, clamp } from "../lib";
+import { asset, clamp, graphemes } from "../lib";
 
 const address = links.email.replace("mailto:", "");
 
-const call = [[{ text: "Let's build" }], [{ text: "something " }, { text: "together!", gold: true }]];
-const callText = call.map((line) => line.map((part) => part.text).join("")).join(" ");
-const callLength = call.flat().reduce((sum, part) => sum + part.text.length, 0);
+const callText = (call: Strings["call"]) => call.map((line) => line.map((part) => part.text).join("")).join(" ");
+const callLength = (call: Strings["call"]) => call.flat().reduce((sum, part) => sum + graphemes(part.text).length, 0);
 
 /** Where the heading's top starts typing and where it is done, as fractions of the screen height */
 const typingFrom = 0.92;
@@ -24,14 +25,15 @@ const TypedCall: FC<{ shown: number; caret: boolean; headingRef: RefObject<HTMLH
     caret,
     headingRef,
 }) => {
-    const mark = caret && shown > 0 ? <span className={`caret${shown >= callLength ? " is-done" : ""}`} /> : null;
+    const { call } = useLanguage().t;
+    const mark = caret && shown > 0 ? <span className={`caret${shown >= callLength(call) ? " is-done" : ""}`} /> : null;
     let index = 0;
     return (
-        <h2 id="contact-heading" className="contact-call" ref={headingRef} aria-label={callText}>
+        <h2 id="contact-heading" className="contact-call" ref={headingRef} aria-label={callText(call)}>
             {call.map((line, row) => (
                 <span key={row} aria-hidden="true">
                     {line.map((part) => {
-                        const letters = [...part.text].map((letter) => {
+                        const letters = graphemes(part.text).map((letter) => {
                             const at = index++;
                             return (
                                 <Fragment key={at}>
@@ -52,6 +54,8 @@ export const Contact: FC = () => {
     const ref = useRef<HTMLElement>(null);
     const heading = useRef<HTMLHeadingElement>(null);
     const [typed, setTyped] = useState(0);
+    const { t } = useLanguage();
+    const total = callLength(t.call);
 
     /*
      * Typed by scroll, not by time: the eased --enter of the section places the heading on screen,
@@ -64,17 +68,17 @@ export const Contact: FC = () => {
         const height = window.innerHeight;
         const top = height * (1 - enter) + title.getBoundingClientRect().top - section.getBoundingClientRect().top;
         const progress = clamp((height * typingFrom - top) / (height * (typingFrom - typingTo)));
-        setTyped(Math.floor(progress * callLength));
-    }, []);
+        setTyped(Math.floor(progress * total));
+    }, [total]);
     const reduced = useScene(ref, type);
     const [copied, setCopied] = useState("");
 
     const copy = async () => {
         try {
             await navigator.clipboard.writeText(address);
-            setCopied("Copied");
+            setCopied(t.copied);
         } catch {
-            setCopied("Select the address to copy it");
+            setCopied(t.selectToCopy);
         }
         window.setTimeout(() => setCopied(""), 2500);
     };
@@ -83,8 +87,8 @@ export const Contact: FC = () => {
         <section id="contact" className="contact" ref={ref} aria-labelledby="contact-heading">
             <div className="wrap contact-grid">
                 <div className="contact-copy">
-                    <TypedCall shown={reduced ? callLength : typed} caret={!reduced} headingRef={heading} />
-                    <h3 className="contact-title">Contact me</h3>
+                    <TypedCall shown={reduced ? total : Math.min(typed, total)} caret={!reduced} headingRef={heading} />
+                    <h3 className="contact-title">{t.contactMe}</h3>
                     <p className="address">
                         <a href={links.email}>
                             hashem.wannous
@@ -94,14 +98,14 @@ export const Contact: FC = () => {
                     </p>
                     <p className="actions">
                         <button type="button" className="button" onClick={copy}>
-                            Copy email
+                            {t.copyEmail}
                         </button>
                         <ExternalLink href={links.whatsapp} destination="wa.me/963947233978" icon={MessageCircle}>
                             WhatsApp
                         </ExternalLink>
                         <a href="tel:+963947233978">
                             <Phone className="icon icon-lead" aria-hidden="true" />
-                            +963 947 233 978
+                            <bdi dir="ltr">+963 947 233 978</bdi>
                         </a>
                         <span role="status">{copied}</span>
                     </p>
@@ -112,11 +116,11 @@ export const Contact: FC = () => {
                         <ExternalLink href={links.github} destination="github.com/AshameTheDestroyer" icon={Github}>
                             GitHub
                         </ExternalLink>
-                        <ExternalLink href={asset(links.resume)} destination="Resume PDF" icon={FileText}>
-                            Resume PDF
+                        <ExternalLink href={asset(links.resume)} destination={t.resumePdf} icon={FileText}>
+                            {t.resumePdf}
                         </ExternalLink>
                         <ExternalLink href={links.maps} destination="Google Maps" icon={MapPin}>
-                            Damascus, Syria
+                            {t.city}
                         </ExternalLink>
                     </p>
                 </div>

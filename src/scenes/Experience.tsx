@@ -4,15 +4,17 @@ import { ExternalLink } from "../components/ExternalLink";
 import { Tilt } from "../components/Tilt";
 import { Timeline } from "../components/Timeline";
 import { experience } from "../data/resume";
+import type { Content } from "../i18n/content";
+import { useLanguage } from "../i18n/language";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useScene } from "../hooks/useScene";
 import { asset, clamp, settle } from "../lib";
 
-const jobs = experience.flatMap((job) => job.roles.map((role) => ({ ...job, ...role })));
-type Job = (typeof jobs)[number];
+const jobsOf = (content: Content) => content.experience.flatMap((job) => job.roles.map((role) => ({ ...job, ...role })));
+type Job = ReturnType<typeof jobsOf>[number];
 
 const SCREENS_PER_JOB = 0.45;
-const LAST = jobs.length - 1;
+const LAST = experience.reduce((sum, job) => sum + job.roles.length, 0) - 1;
 const TRAVEL = LAST * SCREENS_PER_JOB;
 
 const JobPicture: FC<{ job: Job }> = ({ job }) => (
@@ -23,22 +25,25 @@ const JobPicture: FC<{ job: Job }> = ({ job }) => (
     </div>
 );
 
-const JobHeading: FC<{ job: Job; titleId?: string }> = ({ job, titleId }) => (
-    <>
-        <h3 id={titleId}>{job.title}</h3>
-        <p className="job-place">
-            {job.employerHref ? (
-                <ExternalLink href={job.employerHref} destination="LinkedIn company page">
-                    {job.employer}
-                </ExternalLink>
-            ) : (
-                <span>{job.employer}</span>
-            )}
-            <span>{job.place}</span>
-            <span>{job.dates}</span>
-        </p>
-    </>
-);
+const JobHeading: FC<{ job: Job; titleId?: string }> = ({ job, titleId }) => {
+    const { t } = useLanguage();
+    return (
+        <>
+            <h3 id={titleId}>{job.title}</h3>
+            <p className="job-place">
+                {job.employerHref ? (
+                    <ExternalLink href={job.employerHref} destination={t.linkedinCompany}>
+                        {job.employer}
+                    </ExternalLink>
+                ) : (
+                    <span>{job.employer}</span>
+                )}
+                <span>{job.place}</span>
+                <span>{job.dates}</span>
+            </p>
+        </>
+    );
+};
 
 const JobBullets: FC<{ job: Job }> = ({ job }) => (
     <ul className="bullets">
@@ -50,6 +55,8 @@ const JobBullets: FC<{ job: Job }> = ({ job }) => (
 
 /** Wide screens: one pinned stage, the jobs take turns on it. */
 const PinnedJobs: FC = () => {
+    const { t, content } = useLanguage();
+    const jobs = jobsOf(content);
     const ref = useRef<HTMLDivElement>(null);
     const listRef = useRef<HTMLOListElement>(null);
     const [current, setCurrent] = useState(0);
@@ -73,11 +80,11 @@ const PinnedJobs: FC = () => {
     return (
         <div className="jobs-pinned" ref={ref} style={{ "--screens": TRAVEL + 1 } as CSSProperties}>
             <div className="stage">
-                <h2 id="experience-heading">Experience</h2>
+                <h2 id="experience-heading">{t.nav.experience}</h2>
                 <ol ref={listRef}>
                     {jobs.map((job, index) => (
                         <li
-                            key={job.dates}
+                            key={job.image}
                             className={index === current ? "is-current" : undefined}
                             style={{ "--offset": Math.min(index, 1), "--distance": Math.min(index, 1) } as CSSProperties}
                             onFocus={(event) => {
@@ -100,6 +107,7 @@ const PinnedJobs: FC = () => {
 
 /** Phones, low windows and reduced motion: the jobs follow each other, details on request. */
 const ListedJob: FC<{ job: Job }> = ({ job }) => {
+    const { t } = useLanguage();
     const ref = useRef<HTMLLIElement>(null);
     const titleId = useId();
     const [openedFrom, setOpenedFrom] = useState<HTMLElement | null>(null);
@@ -117,7 +125,8 @@ const ListedJob: FC<{ job: Job }> = ({ job }) => {
                         aria-haspopup="dialog"
                         onClick={(event) => setOpenedFrom(event.currentTarget)}
                     >
-                        What I did there<span className="visually-hidden"> as {job.title}</span>
+                        {t.whatIDid}
+                        <span className="visually-hidden">{t.asTitle(job.title)}</span>
                     </button>
                 </p>
             </div>
@@ -137,16 +146,17 @@ const ListedJob: FC<{ job: Job }> = ({ job }) => {
 export const Experience: FC = () => {
     const ref = useRef<HTMLElement>(null);
     useScene(ref);
+    const { t, content } = useLanguage();
     const listed = useMediaQuery("(max-width: 1023px), (max-height: 619px), (prefers-reduced-motion: reduce)");
 
     return (
         <section id="experience" className="experience" ref={ref} aria-labelledby="experience-heading">
             {listed ? (
                 <div className="jobs-listed wrap">
-                    <h2 id="experience-heading">Experience</h2>
+                    <h2 id="experience-heading">{t.nav.experience}</h2>
                     <ol>
-                        {jobs.map((job) => (
-                            <ListedJob key={job.dates} job={job} />
+                        {jobsOf(content).map((job) => (
+                            <ListedJob key={job.image} job={job} />
                         ))}
                     </ol>
                 </div>

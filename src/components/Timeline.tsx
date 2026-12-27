@@ -1,4 +1,5 @@
 import type { CSSProperties, FC } from "react";
+import { useLanguage } from "../i18n/language";
 import { Tooltip } from "./Tooltip";
 
 type Entry = { label: string; title: string; dates: string; from: string; to?: string };
@@ -17,6 +18,7 @@ const month = (value: string) => {
 
 /** Every job drawn to its real length. Jobs that overlap go on separate rows. */
 export const Timeline: FC<TimelineProps> = ({ entries, current, onSelect }) => {
+    const { t } = useLanguage();
     const now = new Date();
     const today = now.getFullYear() * 12 + now.getMonth() + 1;
     const spans = entries.map(({ from, to }) => ({ start: month(from), end: to ? month(to) + 1 : today }));
@@ -36,20 +38,20 @@ export const Timeline: FC<TimelineProps> = ({ entries, current, onSelect }) => {
     for (let year = Math.ceil(first / 12); year * 12 < first + length; year++) years.push(year);
 
     return (
-        <nav className="timeline" aria-label="Jobs by date">
+        <nav className="timeline" aria-label={t.jobsByDate}>
             <ul>
                 {entries.map((entry, index) => (
                     <li
-                        key={entry.dates}
+                        key={entry.from}
                         style={
                             {
-                                left: percent(spans[index].start - first),
+                                insetInlineStart: percent(spans[index].start - first),
                                 width: percent(spans[index].end - spans[index].start),
                                 "--row": rows[index],
                             } as CSSProperties
                         }
                     >
-                        <Tooltip content={`${entry.title}, ${entry.dates}`}>
+                        <Tooltip content={t.jobTip(entry.title, entry.dates)}>
                             <button type="button" aria-current={index === current ? "true" : undefined} onClick={() => onSelect(index)}>
                                 {entry.label}
                             </button>
@@ -59,7 +61,7 @@ export const Timeline: FC<TimelineProps> = ({ entries, current, onSelect }) => {
             </ul>
             <div className="years" aria-hidden="true">
                 {years.map((year) => (
-                    <span key={year} style={{ left: percent(year * 12 - first) }}>
+                    <span key={year} style={{ insetInlineStart: percent(year * 12 - first) }}>
                         {year}
                     </span>
                 ))}

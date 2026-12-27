@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, type FC } from "react";
 import { signatureStrokes } from "../data/signature";
 import { useScene } from "../hooks/useScene";
+import { useLanguage } from "../i18n/language";
 import { asset, clamp } from "../lib";
 
 /** Share of the drawing time each stroke takes: upper arc, the name, lower arc. */
@@ -792,6 +793,7 @@ export const Signature: FC = () => {
         paintRef.current(progress);
     }, []);
     const reduced = useScene(ref, onFrame);
+    const { t } = useLanguage();
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -893,18 +895,16 @@ export const Signature: FC = () => {
     }, [reduced]);
 
     return (
-        <footer id="brand" className={`signature${reduced ? " is-still" : ""}`} ref={ref} aria-label="Brand">
+        <footer id="brand" className={`signature${reduced ? " is-still" : ""}`} ref={ref} aria-label={t.brand}>
             <div className="stage">
                 <canvas
                     ref={canvasRef}
                     width={SCENE}
                     height={SCENE}
                     role="img"
-                    aria-label="Monogram logo of Hashem Wannous"
+                    aria-label={t.monogram}
                 />
-                <p>
-                    Hashem Wannous – Damascus, Syria
-                </p>
+                <p>{t.signature}</p>
             </div>
         </footer>
     );
