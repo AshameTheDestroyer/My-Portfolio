@@ -1,7 +1,14 @@
 import type { Plugin } from "vite";
-import { links } from "./src/data/resume";
+import { links, summary } from "./src/data/resume";
+import { ar } from "./src/data/resume.ar";
+import { de } from "./src/data/resume.de";
 import { DEFAULT_LANG, dirOf, LANGS, type Lang } from "./src/i18n/languages";
 import { META } from "./src/i18n/meta";
+import { STRINGS } from "./src/i18n/strings";
+
+const SUMMARY: Record<Lang, string> = { en: summary, de: de.summary.join(""), ar: ar.summary.join("") };
+
+const ROOT = '<div id="root" inert aria-busy="true">';
 
 const IMAGE = { width: 1200, height: 630, type: "image/jpeg" };
 
@@ -25,9 +32,9 @@ const normalise = (value: string | undefined) => {
 };
 
 /**
- * Writes each language's search and share tags into its own page: English into index.html, German into de.html and
- * de/index.html, Arabic into ar.html and ar/index.html, so /de and /ar answer with their own tags before any script
- * runs. Also writes robots.txt and sitemap.xml. Every absolute address comes from VITE_SITE_URL; without it the build
+ * Writes each language's search and share tags, and its name, role and summary, into its own page: English into
+ * index.html, German into de.html and de/index.html, Arabic into ar.html and ar/index.html, so /de and /ar answer with
+ * their own tags and text before any script runs. Also writes robots.txt and sitemap.xml. Every absolute address comes from VITE_SITE_URL; without it the build
  * still works, and only the tags that need an address are left out.
  */
 export function seo(siteUrl: string | undefined): Plugin {
@@ -51,7 +58,7 @@ export function seo(siteUrl: string | undefined): Plugin {
             name,
             alternateName: LANGS.map((other) => META[other].name).filter((other) => other !== name)[0],
             jobTitle: role,
-            ...(site && { url: page, image }),
+            ...(site && { url: site, image }),
             address: { "@type": "PostalAddress", addressLocality: city, addressCountry: "SY" },
             sameAs: [links.github, links.linkedin],
         };
@@ -99,9 +106,16 @@ export function seo(siteUrl: string | undefined): Plugin {
             .join("\n");
     };
 
+    /* What the page is about, for readers that do not run scripts. React replaces it on mount, and until then it sits under the loader */
+    const body = (lang: Lang) =>
+        `<main><h1>${escape(META[lang].name)}</h1><p>${escape(STRINGS[lang].role)}</p><p>${escape(SUMMARY[lang])}</p></main>`;
+
     return {
         name: "portfolio-seo",
-        transformIndexHtml: (html) => html.replace("</head>", `${head(DEFAULT_LANG)}\n    </head>`),
+        transformIndexHtml(html) {
+            if (!html.includes(`${ROOT}</div>`)) throw new Error("index.html has no empty #root to write the page's summary into");
+            return html.replace("</head>", `${head(DEFAULT_LANG)}\n    </head>`).replace(`${ROOT}</div>`, `${ROOT}${body(DEFAULT_LANG)}</div>`);
+        },
         configResolved(config) {
             if (config.command === "build" && !site) {
                 config.logger.warn(
@@ -116,10 +130,13 @@ export function seo(siteUrl: string | undefined): Plugin {
                 if (index?.type !== "asset") this.error("index.html is missing from the bundle, so /de and /ar cannot be written");
                 const english = String(index.source);
                 const block = head(DEFAULT_LANG);
+                const content = body(DEFAULT_LANG);
                 if (!english.includes(block)) this.error("The English tags are missing from index.html");
+                if (!english.includes(content)) this.error("The English summary is missing from index.html");
                 for (const lang of LANGS.filter((other) => other !== DEFAULT_LANG)) {
                     const source = english
                         .replace(block, () => head(lang))
+                        .replace(content, () => body(lang))
                         .replace(/<html lang="[^"]*"/, `<html lang="${lang}" dir="${dirOf(lang)}"`);
                     /* GitHub Pages answers /de with de.html and /de/ with de/index.html */
                     this.emitFile({ type: "asset", fileName: `${lang}.html`, source });
