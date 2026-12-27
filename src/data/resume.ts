@@ -232,7 +232,7 @@ export const projects: ProjectItem[] = [
         title: "Mathware",
         short: "A graduation project that helps engineering students master core mathematics, with an AI assistant and structured learning paths.",
         image: "mathware.webp",
-        imageAlt: "Clay model of a laptop showing the Engineers' Mathematical Guide, with a waving pi character, a sigma, a cone, a cube, a graduation cap and an open book",
+        imageAlt: "Clay model of a laptop showing the Engineers' Mathematical Guide, with a green pi symbol, a sigma, a cone, a cube, a graduation cap and an open book",
         href: links.mathware,
         destination: "github.com/AshameTheDestroyer/Engineers-Mathematical-Guide",
         site: links.mathwareSite,
