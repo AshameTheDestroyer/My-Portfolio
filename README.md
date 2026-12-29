@@ -19,6 +19,8 @@ and Arabic (`/ar`, right-to-left), picked from the language menu in the header.
 
 A short video tour of the site, recorded on desktop and on a phone.
 
+https://github.com/user-attachments/assets/6603ac61-8830-4033-8e6c-13f43904d069
+
 ## Highlights
 
 - **Software Engineer Team Lead** at the Syrian Ministry of Administrative Development (Jun 2026 – present):
