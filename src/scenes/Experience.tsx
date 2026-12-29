@@ -20,8 +20,8 @@ const TRAVEL = LAST * SCREENS_PER_JOB;
 const LISTED = "(max-width: 1023px), (max-height: 619px), (prefers-reduced-motion: reduce)";
 const PHONE = "(max-width: 599px)";
 
-/** AI faces left. The other scenes face right. */
-const FACES_LEFT = new Set(["ai.webp"]);
+/** AI faces right. The other scenes face left. */
+const FACES_RIGHT = new Set(["ai.webp"]);
 
 /**
  * Mirror a scene when it faces away from the text beside it.
@@ -34,8 +34,8 @@ const facingImage = (image: string, lang: string, index: number, listed: boolean
         const even = index % 2 === 1;
         pictureOnLeft = rtl ? even : !even;
     }
-    const facesLeft = FACES_LEFT.has(image);
-    const mirror = facesLeft ? pictureOnLeft : !pictureOnLeft;
+    const facesRight = FACES_RIGHT.has(image);
+    const mirror = facesRight ? !pictureOnLeft : pictureOnLeft;
     return mirror ? image.replace(/\.webp$/, "-mirror.webp") : image;
 };
 
