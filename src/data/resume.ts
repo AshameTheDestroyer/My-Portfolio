@@ -1,5 +1,6 @@
 export const links = {
     github: "https://github.com/AshameTheDestroyer",
+    portfolioRepo: "https://github.com/AshameTheDestroyer/My-Portfolio",
     linkedin: "https://www.linkedin.com/in/ashamethedestroyer/",
     email: "mailto:hashem.wannous@gmail.com",
     whatsapp: "https://wa.me/963947233978",
