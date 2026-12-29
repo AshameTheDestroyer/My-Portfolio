@@ -28,8 +28,8 @@ const pictureSources = (image: string) => {
     };
 };
 
-/** Scenes face right. Arabic puts the picture on the right, so those scenes are mirrored to face the text. */
-const facingImage = (image: string, lang: string) => (lang === "ar" ? image.replace(/\.webp$/, "-mirror.webp") : image);
+/** Every locale uses the mirrored scene. Screen content stays readable on the mirrored assets. */
+const facingImage = (image: string) => image.replace(/\.webp$/, "-mirror.webp");
 
 /** "Visit site" always leads in the primary style; the code link follows in outline. */
 const ProjectLinks: FC<{ project: Project }> = ({ project }) => {
@@ -111,9 +111,9 @@ export const Projects: FC = () => {
                         >
                             <div className="picture">
                                 <Tilt>
-                                    <img {...pictureSources(facingImage(project.image, lang))} alt={project.imageAlt} width={1280} height={768} />
+                                    <img {...pictureSources(facingImage(project.image))} alt={project.imageAlt} width={1280} height={768} />
                                 </Tilt>
-                                <img className="reflection" {...pictureSources(facingImage(project.image, lang))} alt="" aria-hidden="true" />
+                                <img className="reflection" {...pictureSources(facingImage(project.image))} alt="" aria-hidden="true" />
                             </div>
                             <div className="panel-copy">
                                 <h3 className={project.title.length > 14 ? "is-long" : undefined} lang={latinLang(project.title, lang)}>
