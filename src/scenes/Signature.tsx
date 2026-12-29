@@ -1,4 +1,7 @@
+import { Star } from "lucide-react";
 import { useCallback, useEffect, useRef, type FC } from "react";
+import { ExternalLink } from "../components/ExternalLink";
+import { links } from "../data/resume";
 import { useScene } from "../hooks/useScene";
 import { useLanguage } from "../i18n/language";
 import { asset, clamp } from "../lib";
@@ -139,6 +142,14 @@ export const Signature: FC = () => {
                     role="img"
                     aria-label={t.monogram}
                 />
+                <ExternalLink
+                    className="star-link"
+                    href={links.portfolioRepo}
+                    destination="github.com/AshameTheDestroyer/My-Portfolio"
+                    icon={Star}
+                >
+                    {t.starRepo}
+                </ExternalLink>
                 <p>{t.signature}</p>
             </div>
         </footer>
