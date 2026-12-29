@@ -28,8 +28,24 @@ const pictureSources = (image: string) => {
     };
 };
 
-/** Every locale uses the mirrored scene. Screen content stays readable on the mirrored assets. */
-const facingImage = (image: string) => image.replace(/\.webp$/, "-mirror.webp");
+/** Original pictures stay keyed by the drawing name. Each locale loads its own direction. */
+const PROJECT_FILES: Record<string, number> = {
+    "ministry.webp": 1,
+    "bunat.webp": 2,
+    "mathware.webp": 3,
+    "skill-sight.webp": 4,
+    "wellness.webp": 5,
+    "solitaire.webp": 6,
+    "chess.webp": 7,
+    "sudoku.webp": 8,
+};
+
+/** LTR locales use the mirrored scene. Arabic uses the original orientation so the scene faces the text. */
+const facingImage = (image: string, lang: string) => {
+    const n = PROJECT_FILES[image];
+    const direction = lang === "ar" ? "rtl" : "ltr";
+    return `project-${n}-${direction}.webp`;
+};
 
 /** "Visit site" always leads in the primary style; the code link follows in outline. */
 const ProjectLinks: FC<{ project: Project }> = ({ project }) => {
@@ -111,9 +127,9 @@ export const Projects: FC = () => {
                         >
                             <div className="picture">
                                 <Tilt>
-                                    <img {...pictureSources(facingImage(project.image))} alt={project.imageAlt} width={1280} height={768} />
+                                    <img {...pictureSources(facingImage(project.image, lang))} alt={project.imageAlt} width={1280} height={768} />
                                 </Tilt>
-                                <img className="reflection" {...pictureSources(facingImage(project.image))} alt="" aria-hidden="true" />
+                                <img className="reflection" {...pictureSources(facingImage(project.image, lang))} alt="" aria-hidden="true" />
                             </div>
                             <div className="panel-copy">
                                 <h3 className={project.title.length > 14 ? "is-long" : undefined} lang={latinLang(project.title, lang)}>
