@@ -254,7 +254,7 @@ export const projects: ProjectItem[] = [
         title: "Wellness Vet Clinic",
         short: "Core modules of a veterinary clinic management website, including appointment scheduling.",
         image: "wellness.webp",
-        imageAlt: "Clay model of a laptop showing the Wellness Veterinary Clinic website, with a puppy, a calendar, a paw print, a bone and a green cross",
+        imageAlt: "Clay model of a laptop showing the Wellness Veterinary Clinic website, with a puppy, a black-and-white cat, a calendar, a paw print and a bone",
         href: links.wellness,
         destination: "github.com/AshameTheDestroyer/Wellness-Vet-Clinic",
         site: links.wellnessSite,

@@ -17,13 +17,41 @@ const SCREENS_PER_JOB = 0.45;
 const LAST = experience.reduce((sum, job) => sum + job.roles.length, 0) - 1;
 const TRAVEL = LAST * SCREENS_PER_JOB;
 
-const JobPicture: FC<{ job: Job }> = ({ job }) => (
-    <div className="job-picture">
-        <Tilt>
-            <img src={asset(`images/experience/${job.image}`)} alt={job.imageAlt} width={1000} height={920} loading="lazy" />
-        </Tilt>
-    </div>
-);
+const LISTED = "(max-width: 1023px), (max-height: 619px), (prefers-reduced-motion: reduce)";
+const PHONE = "(max-width: 599px)";
+
+/** AI faces left. The other scenes face right. */
+const FACES_LEFT = new Set(["ai.webp"]);
+
+/**
+ * Mirror a scene when it faces away from the text beside it.
+ * A phone stacks the picture above the text, so it keeps the desktop choice for that language.
+ */
+const facingImage = (image: string, lang: string, index: number, listed: boolean, phone: boolean) => {
+    const rtl = lang === "ar";
+    let pictureOnLeft = rtl;
+    if (listed && !phone) {
+        const even = index % 2 === 1;
+        pictureOnLeft = rtl ? even : !even;
+    }
+    const facesLeft = FACES_LEFT.has(image);
+    const mirror = facesLeft ? pictureOnLeft : !pictureOnLeft;
+    return mirror ? image.replace(/\.webp$/, "-mirror.webp") : image;
+};
+
+const JobPicture: FC<{ job: Job; index: number }> = ({ job, index }) => {
+    const { lang } = useLanguage();
+    const listed = useMediaQuery(LISTED);
+    const phone = useMediaQuery(PHONE);
+    const image = facingImage(job.image, lang, index, listed, phone);
+    return (
+        <div className="job-picture">
+            <Tilt>
+                <img src={asset(`images/experience/${image}`)} alt={job.imageAlt} width={1000} height={920} loading="lazy" />
+            </Tilt>
+        </div>
+    );
+};
 
 const JobHeading: FC<{ job: Job; titleId?: string }> = ({ job, titleId }) => {
     const { t } = useLanguage();
@@ -120,7 +148,7 @@ const PinnedJobs: FC = () => {
                                 <JobHeading job={job} />
                                 <JobBullets job={job} />
                             </div>
-                            <JobPicture job={job} />
+                            <JobPicture job={job} index={index} />
                         </li>
                     ))}
                 </ol>
@@ -131,7 +159,7 @@ const PinnedJobs: FC = () => {
 };
 
 /** Phones, low windows and reduced motion: the jobs follow each other, details on request. */
-const ListedJob: FC<{ job: Job }> = ({ job }) => {
+const ListedJob: FC<{ job: Job; index: number }> = ({ job, index }) => {
     const { t } = useLanguage();
     const ref = useRef<HTMLLIElement>(null);
     const titleId = useId();
@@ -140,7 +168,7 @@ const ListedJob: FC<{ job: Job }> = ({ job }) => {
 
     return (
         <li ref={ref}>
-            <JobPicture job={job} />
+            <JobPicture job={job} index={index} />
             <div className="job-copy">
                 <JobHeading job={job} />
                 <p>
@@ -221,7 +249,7 @@ export const Experience: FC = () => {
     useScene(ref);
     const { t, content } = useLanguage();
     const listRef = useRef<HTMLOListElement>(null);
-    const listed = useMediaQuery("(max-width: 1023px), (max-height: 619px), (prefers-reduced-motion: reduce)");
+    const listed = useMediaQuery(LISTED);
 
     return (
         <section id="experience" className="experience" ref={ref} aria-labelledby="experience-heading">
@@ -230,8 +258,8 @@ export const Experience: FC = () => {
                     <h2 id="experience-heading">{t.nav.experience}</h2>
                     <ListedTimeline jobs={jobsOf(content)} listRef={listRef} />
                     <ol ref={listRef}>
-                        {jobsOf(content).map((job) => (
-                            <ListedJob key={job.image} job={job} />
+                        {jobsOf(content).map((job, index) => (
+                            <ListedJob key={job.image} job={job} index={index} />
                         ))}
                     </ol>
                 </div>

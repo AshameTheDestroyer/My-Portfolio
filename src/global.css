@@ -736,6 +736,13 @@ main:focus {
     height: 100%;
 }
 
+/* Arabic puts the figure on the left, so it turns to face the name. Centred, it stays as drawn. */
+@media not (max-aspect-ratio: 23/20) {
+    :root[lang="ar"] .opening-character {
+        transform: translateY(calc(var(--pin) * 14%)) scale(calc(1 + var(--pin) * 0.1)) scaleX(-1);
+    }
+}
+
 /* The lid emblem's three zones run through the same colours a beat apart, like the laptop's wave effect */
 .lid-logo {
     position: absolute;

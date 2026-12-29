@@ -138,7 +138,7 @@ export const de: ResumeText = {
             title: "Wellness-Tierklinik",
             short: "Kernmodule der Verwaltungswebsite einer Tierklinik, einschließlich Terminplanung.",
             imageAlt:
-                "Tonmodell eines Laptops mit der Website der Wellness-Tierklinik, mit einem Welpen, einem Kalender, einem Pfotenabdruck, einem Knochen und einem grünen Kreuz",
+                "Tonmodell eines Laptops mit der Website der Wellness-Tierklinik, mit einem Welpen, einer schwarz-weißen Katze, einem Kalender, einem Pfotenabdruck und einem Knochen",
             note: "Eine Demo meines allerersten Projekts für ein Unternehmen; nur diesen Teil davon kann ich veröffentlichen.",
             bullets: [
                 "Entwarf und erstellte Kernmodule der Website eines Verwaltungssystems für eine Tierklinik, darunter Terminplanung, Benutzeroberflächen und Paginierung. Für ein Unternehmen zur Unterstützung seiner Plattformziele entwickelt, mit React.js, TypeScript, SASS/SCSS und weiteren Technologien.",
