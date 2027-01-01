@@ -76,6 +76,7 @@ const en = {
     monogram: "Monogram logo of Hashem Wannous",
     signature: "Hashem Wannous – Damascus, Syria",
     starRepo: "Give me a star on GitHub",
+    lastUpdated: (date: string) => `Last updated ${date}`,
 
     notFound: "Page not found",
     notFoundText: "This address is not part of the portfolio.",
@@ -160,6 +161,7 @@ const de: Strings = {
     monogram: "Monogramm-Logo von Hashem Wannous",
     signature: "Hashem Wannous – Damaskus, Syrien",
     starRepo: "Geben Sie mir einen Stern auf GitHub",
+    lastUpdated: (date) => `Zuletzt aktualisiert ${date}`,
 
     notFound: "Seite nicht gefunden",
     notFoundText: "Diese Adresse gehört nicht zum Portfolio.",
@@ -242,6 +244,7 @@ const ar: Strings = {
     monogram: "شعار هاشم ونّوس بالأحرف الأولى",
     signature: "هاشم ونّوس – دمشق، سوريا",
     starRepo: "امنحني نجمة على GitHub",
+    lastUpdated: (date) => `آخر تحديث ${date}`,
 
     notFound: "الصفحة غير موجودة",
     notFoundText: "هذا العنوان ليس جزءًا من معرض الأعمال.",

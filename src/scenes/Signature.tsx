@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, type FC } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { links } from "../data/resume";
 import { useScene } from "../hooks/useScene";
+import { formatDay } from "../i18n/dates";
 import { useLanguage } from "../i18n/language";
 import { asset, clamp } from "../lib";
 import { holdPage } from "../pageLoader";
@@ -45,7 +46,7 @@ export const Signature: FC = () => {
         paintRef.current(progress);
     }, []);
     const reduced = useScene(ref, onFrame);
-    const { t } = useLanguage();
+    const { lang, t } = useLanguage();
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -151,6 +152,11 @@ export const Signature: FC = () => {
                     {t.starRepo}
                 </ExternalLink>
                 <p>{t.signature}</p>
+                {__LAST_UPDATED__ ? (
+                    <p className="last-updated">
+                        <time dateTime={__LAST_UPDATED__}>{t.lastUpdated(formatDay(__LAST_UPDATED__, lang))}</time>
+                    </p>
+                ) : null}
             </div>
         </footer>
     );
