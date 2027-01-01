@@ -76,7 +76,7 @@ const en = {
     monogram: "Monogram logo of Hashem Wannous",
     signature: "Hashem Wannous – Damascus, Syria",
     starRepo: "Give me a star on GitHub",
-    lastUpdated: (date: string) => `Last updated ${date}`,
+    lastUpdated: (date: string) => `Last updated on ${date}`,
 
     notFound: "Page not found",
     notFoundText: "This address is not part of the portfolio.",
