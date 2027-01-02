@@ -17,8 +17,8 @@ export const links = {
     mathwareSite: "https://ashamethedestroyer.github.io/Engineers-Mathematical-Guide/",
     wellnessSite: "https://wellness-vet-clinic.vercel.app/",
     solitaireSite: "https://ashamethedestroyer.github.io/Solitaire/",
-    chessSite: "https://github.com/AshameTheDestroyer/Chess",
-    sudokuSite: "https://github.com/AshameTheDestroyer/Sudoku",
+    chessSite: "https://ashamethedestroyer.github.io/Chess/",
+    sudokuSite: "https://ashamethedestroyer.github.io/Sudoku/",
     ministryLinkedin: "https://www.linkedin.com/company/moad-syria",
     subul: "https://www.linkedin.com/company/subul/",
     unifi: "https://www.linkedin.com/company/unifisolutions",
@@ -74,7 +74,7 @@ export const experience: ExperienceItem[] = [
                     "Led and supervised junior developers, assigning and reviewing tasks on Jira and overseeing their execution.",
                     "Reviewed tens of merge requests on GitLab, providing feedback to maintain code quality and consistency.",
                     "Broke down complex technical problems into manageable components and tasks to guide the team's implementation approach.",
-                    "Written documentations, arranged meetings, helped and mentored others in their tasks.",
+                    "Wrote documentation, arranged meetings, helped and mentored others in their tasks.",
                 ],
             },
             {
@@ -289,7 +289,7 @@ export const projects: ProjectItem[] = [
         href: links.chess,
         destination: "github.com/AshameTheDestroyer/Chess",
         site: links.chessSite,
-        siteDestination: "github.com/AshameTheDestroyer/Chess",
+        siteDestination: "ashamethedestroyer.github.io/Chess",
         stack: "React.js, TypeScript, Redux Toolkit, SCSS",
         bullets: [
             "Coded a fully playable Chess game in React.js with extensive customization options, including board and piece themes, gameplay-rule toggles, and move hints. Implemented game logic using Functional Programming (FP), with efficient state management using Redux Toolkit.",
@@ -304,7 +304,7 @@ export const projects: ProjectItem[] = [
         href: links.sudoku,
         destination: "github.com/AshameTheDestroyer/Sudoku",
         site: links.sudokuSite,
-        siteDestination: "github.com/AshameTheDestroyer/Sudoku",
+        siteDestination: "ashamethedestroyer.github.io/Sudoku",
         stack: "HTML, CSS, JavaScript",
         bullets: [
             "Built a responsive Sudoku game in vanilla HTML, CSS, and JavaScript with puzzle generation, input validation, hint system, and a backtracking solver, featuring a clean UI and demonstrating strong algorithmic problem-solving (recursive backtracking, constraint propagation).",
