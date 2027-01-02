@@ -222,7 +222,6 @@ export const projects: ProjectItem[] = [
         destination: "github.com/AshameTheDestroyer/Engineers-Mathematical-Guide",
         site: links.mathwareSite,
         siteDestination: "ashamethedestroyer.github.io/Engineers-Mathematical-Guide",
-        note: "The project wasn't finished and was discontinued until further notice. The plan remains to finish it one day.",
         stack: "MERN Stack, MathJax, OpenAI API, PWA",
         featured: true,
         mathware: true,

@@ -113,7 +113,6 @@ export const de: ResumeText = {
             short: "Ein Abschlussprojekt, das Ingenieurstudierenden hilft, grundlegende Mathematik zu meistern, mit KI-Assistent und strukturierten Lernpfaden.",
             imageAlt:
                 "Tonmodell eines Laptops mit dem Engineers' Mathematical Guide, mit einem grünen Pi-Symbol, einem Sigma, einem Kegel, einem Würfel, einem Absolventenhut und einem aufgeschlagenen Buch",
-            note: "Das Projekt wurde nicht fertiggestellt und bis auf Weiteres eingestellt. Der Plan bleibt, es eines Tages fertigzustellen.",
             bullets: [
                 "Entwickelte als Abschlussprojekt an der Universität Damaskus eine Full-Stack-Lernplattform, die Ingenieurstudierenden mit interaktiven Werkzeugen und strukturierten Lernpfaden hilft, grundlegende mathematische Konzepte zu meistern: über 50 programmierte Komponenten, komplexe Schemata mit Zod, APIs mit React Query, mathematische Formeln mit MathJax und Bereitstellung als installierbare PWA.",
                 "Entstanden in über 1400 Commits mit dem MERN Stack (React.js, Node.js, Express.js, MongoDB) und erweitert um KI-Integration (z. B. OpenAI API) für einen KI-Assistenten, der Studierende stärker einbindet.",
